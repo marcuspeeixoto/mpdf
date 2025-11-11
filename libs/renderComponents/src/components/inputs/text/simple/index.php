@@ -44,6 +44,14 @@
         ? 'disabled' 
         : '';
 
+    $readonly = (isset($variaveisComponents['readonly']) && $variaveisComponents['readonly']) 
+        ? 'readonly' 
+        : '';
+
+    $type = (isset($variaveisComponents['type']) && $variaveisComponents['type']) 
+        ? $variaveisComponents['type']
+        : 'text';
+
     // Inicializa a variável $customAttributes como uma string vazia
     $customAttributes = '';
 
@@ -71,14 +79,15 @@
     </label>
 
     <input
-        <?= (!empty($disabled))?'style="cursor: not-allowed;"':''?>
+        <?= (!empty($disabled) || !empty($readonly))?'style="cursor: not-allowed;"':''?>
         id="<?= $id ?>"
-        type="text"
+        type="<?= $type ?>"
         name="<?= $name ?>"
         value="<?= $value ?>"
         class="<?= $inputClass ?> <?= $size ?>"
         placeholder="<?= $placeholder ?>"
         <?= $disabled ?>
+        <?= $readonly ?>
         <?= $required ?>
         <?= $customAttributes ?>
     >

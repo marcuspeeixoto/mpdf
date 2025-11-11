@@ -20,4 +20,13 @@ class MatUnidRepository implements MatUnidRepositoryInterface{
 
         return $result;
     }
+
+    public function getUnidades(){
+        return $this->model
+                ->select('m61_codmatunid', 'm61_descr')
+                ->orderby('m61_codmatunid', 'asc')
+                ->pluck('m61_descr', 'm61_codmatunid')
+                ->toArray();
+    }
+
 }

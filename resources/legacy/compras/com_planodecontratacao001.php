@@ -1,414 +1,527 @@
 <?php
-    require("libs/db_stdlib.php");
-    require("libs/db_conecta.php");
-    include("libs/db_sessoes.php");
-    include("libs/db_usuariosonline.php");
-    include("dbforms/db_funcoes.php");
-    include("dbforms/db_classesgenericas.php");
-    include("classes/db_pcparam_classe.php");
+    use App\Services\Licitacao\Sicom\StringService;
+    use App\Support\String\StringHelper;
 
-    // $result = null;
-    // parse_str($HTTP_SERVER_VARS['QUERY_STRING'], $result);
-    // db_postmemory($HTTP_GET_VARS);
-
+    require_once("libs/renderComponents/index.php");
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
-    <title>DBSeller Informática Ltda - Página Inicial</title>
-    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <title>E-Cidade Contass - <?= StringHelper::convertToUtf8('Liberar Solicitação') ?></title>
+    <meta charset="ISO-8859-1">
+    <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
     <meta http-equiv="Expires" CONTENT="0">
-    <link href='estilos.css' rel='stylesheet' type='text/css'>
-    <?php
-        db_app::load("scripts.js");
-        db_app::load("prototype.js");
-        db_app::load("datagrid.widget.js");
-        db_app::load("strings.js");
-        db_app::load("grid.style.css");
-        db_app::load("estilos.css");
-        db_app::load("classes/dbViewAvaliacoes.classe.js");
-        db_app::load("widgets/windowAux.widget.js");
-        db_app::load("widgets/dbmessageBoard.widget.js");
-        db_app::load("dbcomboBox.widget.js");
-        db_app::load("estilos.bootstrap.css");
-        db_app::load("sweetalert.js");
-    ?>
-    <style>
-        body {
-            background-color: #CCCCCC;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-        .container {
-            margin-top: 20px; /* Espaï¿½o acima do container */
-            background-color: #FFFFFF;
-            padding: 20px;
-            max-width: 1024px; /* Largura mï¿½xima do conteï¿½do */
-            width: 100%; /* Para garantir responsividade */
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Sombra leve */
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .tdleft {
-            text-align: left;
-        }
-        .tdright {
-            text-align: right;
-        }
-        form {
-            margin-top: 10px;
-        }
-        select{
-            width: 100%;
-        }
-        .DBJanelaIframeTitulo{
-            text-align: left;
-        }
-    </style>
+    <link rel="stylesheet" href="<?= $basePath ?>/public/assets/css/lic_fasedelance.css">
+    <script>
+        const BASE_URL = "<?= $basePath ?>";
+    </script>
+    <script type="text/javascript" src="<?= $basePath ?>/public/assets/js/scripts.js"></script>
 </head>
-    <body class="container">
-        <form name="form1" id="frmFiltroPlanoContratacao" method="post" style="margin-top: 10px;">
-            <div class="row">
-                <div class="col-12" style="margin-bottom: 10px;">
-                    <button type="button" class="btn btn-success" id="btnFiltroPlano" style="margin-top: 20px; margin-bottom: 15px; cursor:pointer">Novo PCA</button>
-                </div>
-                <div class="col-12 col-sm-4 form-group tdleft">
-                    <label for="mpc01_ano"><b>Ano: </b></label>
-                    <select name="mpc01_ano" id="mpc01_ano" class="custom-select">
-                        <option value="0" selected>Selecione</option>
-                    </select>
-                </div>
-                <div class="col-12 col-sm-8 form-group tdleft">
-                    <label for="mpc01_uncompradora"><b>Unidade Compradora: </b></label>
-                    <select name="mpc01_uncompradora" id="mpc01_uncompradora" class="custom-select">
-                        <option value="0">Selecione</option>
-                    </select>
+
+<style>
+    .custom-textarea-class{
+        width: 100%;
+    }
+</style>
+
+<body>
+    <?php $component->render('toast/default') ?>
+    <?php $component->render('icons') ?>
+
+    <div class="container" style="position: relative;">
+        <div class="row">
+            <div class="col-12">
+                <div class="divider-row">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Dados do Plano de Contratação') ?></span>
                 </div>
             </div>
-        </form>
-        <div class="row">
-            <div class="col-12" id="containTabelaPlanoContratacao" style="margin-top: 20px;"></div>
         </div>
-    </body>
-</html>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/simple', [
+                    'id' => 'mpc01_codigo',
+                    'placeholder' => '',
+                    'name' => 'mpc01_codigo',
+                    'label' => StringHelper::convertToUtf8('Código:'),
+                    'disabled' => true,
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id' => 'mpc01_ano',
+                        'name' => 'mpc01_ano',
+                        'label' => 'Ano:',
+                        'startIndex' => 1,
+                        'size' => 'md',
+                        'options' => $anos,
+                        'selected' => $anoAtual
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-6 lg-6 xl-6">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id' => 'mpc01_uncompradora',
+                        'name' => 'mpc01_uncompradora',
+                        'label' => 'Unidade Compradora:',
+                        'startIndex' => 1,
+                        'size' => 'md',
+                        'options' => $unidadeCompradoras,
+                        'selected' => $instit
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/date/simple', [
+                    'id'          => 'mpc01_data',
+                    'name'        => 'mpc01_data',
+                    'placeholder' => StringHelper::convertToUtf8('Preenchimento da data de publicação'),
+                    'label'       => StringHelper::convertToUtf8('Publicação:'),
+                    'size'        => 'md',
+                    'inputClass'  => 'datepicker-input',
+                    'readonly'    => true
+                ]) ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'salvarDadosPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Salvar',
+                'onclick' => "salvarDadosPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'limparDadosPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Limpar'),
+                'onclick' => "limparDadosPlanoContratacao()",
+                'size' => 'sm',
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'publicarDadosPlanoContratacao',
+                'designButton' => 'primary',
+                'message' => StringHelper::convertToUtf8('Publicar'),
+                'onclick' => "publicarDadosPlanoContratacao()",
+                'size' => 'sm',
+                'disabled' => true
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'excluirDadosPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Excluir Publicação'),
+                'onclick' => "excluirDadosPlanoContratacao()",
+                'size' => 'sm',
+                'disabled' => true
+            ]); ?>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="divider-row" style="margin-bottom: 10px;">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Itens do Plano de Contratação') ?></span>
+                </div>
+            </div>
+        </div>
+
+        <?php $component->render('tables/gridJs/serverSideGrid', [
+            'id'                         => 'ListaPlanoContratacao',
+            'emptyTableFirstLoadMessage' => StringHelper::convertToUtf8('Ops, nenhum plano de contratação encontrado.'),
+            'columns'                    => $columns,
+            'apiUrl'                     => route('datagrid.getPlanoContratacao'),
+            'perPage'                    => 15,
+            'search'                     => true,
+            'sort'                       => true,
+            'fixedHeader'                => true,
+            'rowDoubleClick'             => false,
+            'editFunction'               => 'editPlanoContratacao',
+            'deleteFunction'             => 'deletePlanoContratacao',
+            'listFunction'               => 'openModalItens'
+        ]); ?>
+
+    </div>
+
+    <?php $component->render('modais/simpleModal/startModal', [
+        'title' => StringHelper::convertToUtf8('Plano de Contratação'),
+        'id' => 'dialogPlanoContratacao',
+        'size' => 'sm'
+    ], true); ?>
+        <div class="row">
+            <div class="col-12" style="text-align: center;">
+                <i class="icon exclamation-triangle warning" style="margin: 0px; width: 60px; height: 60px;"></i>
+            </div>
+            <div id="contentDialogPlanoContratacao" class="col-12"></div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="margin-top: 20px; max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'aceiteDialogPlanoContratacaoModal',
+                'designButton' => 'success',
+                'message' => 'Sim, continuar!',
+                'onclick' => ""
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'cancelarDialogPlanoContratacaoModal',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Cancelar'),
+                'onclick' => "closeModal(`dialogPlanoContratacao`)"
+            ]); ?>
+        </div>
+    <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+    <?php $component->render('modais/simpleModal/startModal', [
+        'title' => StringHelper::convertToUtf8('Justificativa Para Remoção da Publicação'),
+        'id' => 'justificativaReprovacaoPlanoContratacao',
+        'size' => 'md'
+    ], true); ?>
+        <input type="hidden" name="mpc01_codigo_publicacao" id="mpc01_codigo_publicacao">
+        <div class="row">
+            <div class="col-12">
+                <?php $component->render('inputs/textarea/simple', [
+                    'id' => 'inputJustificativaRemocaoPlanoContratacao',
+                    'placeholder' => StringHelper::convertToUtf8('Informe a justificativa'),
+                    'label' => '',
+                    'name' => 'inputJustificativaRemocaoPlanoContratacao',
+                    'inputClass' => 'custom-textarea-class',
+                    'value' => '',
+                ]) ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="margin-top: 20px; max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'salvarJustificativaPlanoContratacaoModal',
+                'designButton' => 'success',
+                'message' => 'Enviar Justificativa',
+                'onclick' => "salvarJustificativaPlanoContratacao()"
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'cancelarJustificativaPlanoContratacaoModal',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Cancelar'),
+                'onclick' => "closeModal(`justificativaReprovacaoPlanoContratacao`)"
+            ]); ?>
+        </div>
+    <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+    <?= $component->render('loading', ['id' => 'loadingPublicacaoPlanoContratacao', 'show' => false ]); ?>
+</body>
+
 <script>
-    const url = 'com_planodecontratacao.RPC.php';
-    const form = document.getElementById('frmFiltroPlanoContratacao');
-    const button = document.getElementById('btnFiltroPlano');
-    const selectUnidadeCompradora = document.getElementById('mpc01_uncompradora');
-    const selectAno = document.getElementById('mpc01_ano');
-    const oGridPlanoContratacoes = new DBGrid('containTabelaPlanoContratacao');
-    const eventoChange = new Event('change');
-    const formatter = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }));
-    const eventoClick = new Event('click');
-    let limit = 15;
-    // ****************************** ANOS ****************************
+    const anoDefault = '<?= $anoAtual ?>';
+    const institDefault = '<?= $instit ?>';
+    
+    async function editPlanoContratacao(row){
+        const mpc01_codigo = row.cells[0].data;
 
-    js_getAnos();
-    function js_getAnos(){
-        let oParam = {};
-        oParam.exec = "exercicio";
-        oParam.loadmore = 5;
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: js_loadAnos
-            }
-        );
-    }
+        await fetchData(`<?= route('PlanoDeContratacao.get') ?>?mpc01_codigo=${mpc01_codigo}`)
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    document.getElementById('mpc01_codigo').value = data.data.mpc01_codigo ?? '';
+                    setSelectValue_mpc01ano(data.data.mpc01_ano.toString() ?? '');
+                    setSelectValue_mpc01uncompradora(data.data.mpc01_uncompradora.toString() ?? '');
+                    document.getElementById('mpc01_data').value = data.data.mpc01_data ?? '';
 
-    function js_loadAnos(oAjax){
-        let oRetorno = JSON.parse(oAjax.responseText)
+                    const publicarButton = document.getElementById('publicarDadosPlanoContratacao');
+                    const excluirButton = document.getElementById('excluirDadosPlanoContratacao');
+                    const salvarButton = document.getElementById('salvarDadosPlanoContratacao');
 
-        let anos = oRetorno.anos;
-        Object.entries(anos).forEach(([oAno, iSeq]) => {
-            const option = document.createElement('option');
-            option.value = iSeq;
-            option.text = oAno;
+                    if(data.data.mpc01_is_send_pncp == 1){
+                        publicarButton.disabled = true;
+                        publicarButton.classList.add('disabled');
+                        
+                        excluirButton.disabled = false;
+                        excluirButton.classList.remove('disabled');
+                    } else {
+                        publicarButton.disabled = false;
+                        publicarButton.classList.remove('disabled');
 
-            // if(iSeq == oRetorno.anousu){
-            //     option.selected = true;
-            // }
+                        excluirButton.disabled = true;
+                        excluirButton.classList.add('disabled');
+                    }
 
-            selectAno.appendChild(option);
-        });
+                    salvarButton.disabled = true;
+                    salvarButton.classList.add('disabled');
 
-        selectAno.dispatchEvent(eventoChange);
-    }
+                    toggleSelectDisabled_mpc01ano(true);
+                    toggleSelectDisabled_mpc01uncompradora(true);
 
-    // ****************************** UNIDADE COMPRADORA ****************************
-    js_getUnidadeCompradoras();
-    function js_getUnidadeCompradoras(){
-        let oParam = {}
-        oParam.exec = "unidadeCompradora"
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: js_loadUnidadeCompradora
-            }
-        );
-    }
-
-    function js_loadUnidadeCompradora(oAjax) {
-        let oRetorno = JSON.parse(oAjax.responseText)
-
-        let unidades = oRetorno.unidadeCompradora;
-        unidades.forEach((oValue, iSeq) => {
-            const option = document.createElement('option');
-            option.value = oValue.codigo;
-            option.text = oValue.nomeinst;
-
-            if(oRetorno.instit == oValue.codigo){
-                option.selected = true;
-            }
-
-            selectUnidadeCompradora.appendChild(option);
-        });
-
-        selectUnidadeCompradora.dispatchEvent(eventoChange);
-    }
-
-    // ****************************** TABELA ****************************
-    js_gridPlanoContratacoes();
-    function js_gridPlanoContratacoes(){
-        oGridPlanoContratacoes.nameInstance = 'oGridPlanoContratacoes';
-        oGridPlanoContratacoes.setCellAlign([
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center'
-        ]);
-        oGridPlanoContratacoes.setCellWidth([
-            '6%',
-            '6%',
-            '43%',
-            '25%',
-            '10%',
-            '10%',
-        ]);
-        oGridPlanoContratacoes.setHeader([
-            'Código',
-            'Ano',
-            'Unidade Compradora',
-            'ID PNPC',
-            'Status',
-            'Opções'
-        ]);
-        oGridPlanoContratacoes.allowSelectColumns(true);
-        oGridPlanoContratacoes.setHeight(250);
-        oGridPlanoContratacoes.show(document.getElementById('containTabelaPlanoContratacao'));
-        oGridPlanoContratacoes.clearAll(true);
-        oGridPlanoContratacoes.paginatorInitialize((pageNumber) => {
-            loadingPlanoContratacoes(pageNumber, false);
-        });
-    }
-
-    function loadingPlanoContratacoes(offset = 1, reloadGrafico = true){
-        const ano = document.getElementById('mpc01_ano').value;
-        const unidade = document.getElementById('mpc01_uncompradora').value;
-
-        let oParam = new Object();
-        oParam.exec = 'listagemPlanoContracoes';
-        oParam.ano = ano;
-        oParam.unidade = unidade;
-        oParam.offset = offset;
-        oParam.limit = limit;
-        oGridPlanoContratacoes.showLoading();
-        new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: (oAjax) => {
-                    let oRetorno = JSON.parse(oAjax.responseText);
-                    oGridPlanoContratacoes.clearAll(true);
-                    oRetorno.planoContratacoes.forEach(function(oValue, iSeq){
-                        let aLinha = new Array();
-                        aLinha[0] = oValue.mpc01_codigo;
-                        aLinha[1] = oValue.mpc01_ano;
-                        aLinha[2] = oValue.nomeinst;
-                        aLinha[3] = oValue.mpc01_sequencial || '';
-                        aLinha[4] = oValue.mpc01_is_send_pncp == 1 ? 'Enviado' : 'Não Enviado';
-                        aLinha[5] = `
-                            <a
-                                href="#"
-                                style="margin: 0 5px"
-                                onclick="openEdicao(
-                                    event,
-                                    ${oValue.mpc01_codigo},
-                                    ${oValue.mpc01_ano},
-                                    ${oValue.mpc01_uncompradora},
-                                    '${oValue.mpc01_data}',
-                                    '${oValue.mpc01_datacria}',
-                                    ${oValue.mpc01_usuario},
-                                    ${oValue.mpc01_is_send_pncp}
-                                )"
-                            >A</a>
-                            <a
-                                href="#"
-                                style="margin: 0 5px"
-                                onclick="openExclusao(event, ${oValue.mpc01_codigo}, ${oValue.mpc01_is_send_pncp || 0})"
-                            >E</a>
-                        `;
-                        oGridPlanoContratacoes.addRow(aLinha);
-                    })
-
-                    oGridPlanoContratacoes.renderRows();
-                    let totalPages = (oRetorno.total) ? (oRetorno.total / limit) : 0;
-                    oGridPlanoContratacoes.renderPagination(totalPages, offset);
-                    oGridPlanoContratacoes.hideLoading();
+                } else {
+                    createToast(data.message, 'danger', 3000);
                 }
-            }
-        )
-    }
-
-    function openEdicao(
-        event,
-        mpc01_codigo,
-        mpc01_ano,
-        mpc01_uncompradora,
-        mpc01_data,
-        mpc01_datacria,
-        mpc01_usuario,
-        mpc01_is_send_pncp
-    ){
-        event.preventDefault();
-        let currentUrl = new URL('com_planodecontratacao002.php', window.location.href);
-        currentUrl.searchParams.set('mpc01_codigo', mpc01_codigo);
-        currentUrl.searchParams.set('mpc01_ano', mpc01_ano);
-        currentUrl.searchParams.set('mpc01_uncompradora', mpc01_uncompradora);
-        currentUrl.searchParams.set('mpc01_data', mpc01_data);
-        currentUrl.searchParams.set('mpc01_datacria', mpc01_datacria);
-        currentUrl.searchParams.set('mpc01_usuario', mpc01_usuario);
-        currentUrl.searchParams.set('mpc01_is_send_pncp', mpc01_is_send_pncp);
-
-        if(typeof db_iframe_plano_contratacao != 'undefined'){
-            db_iframe_plano_contratacao.jan.location.href = currentUrl.toString();
-            db_iframe_plano_contratacao.show();
-            return false;
-        }
-
-        js_OpenJanelaIframe(
-            'CurrentWindow.corpo',
-            'db_iframe_plano_contratacao',
-            currentUrl.toString(),
-            'Plano de Contratação > Alteração',
-            true
-        )
-    }
-
-    function openExclusao(event, mpc01_codigo, mpc01_is_send_pncp){
-        event.preventDefault();
-        if(mpc01_is_send_pncp == 1){
-            Swal.fire({
-                icon: 'warning',
-                title: 'Atenção!',
-                text: 'Exclusão abortada, Plano de Contratações já enviados ao PNCP não podem ser excluídos, caso necessário remover primeiro do PNCP.',
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao buscar plano de contratação.') ?>', 'danger', 3000);
             });
-            return false;
-        }
 
-        Swal.fire(
-            {
-                title: 'Você tem certeza que deseja excluir o plano de contratação?',
-                text: "Essa ação não pode ser desfeita!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sim, excluir!',
-                cancelButtonText: 'Cancelar',
-            }
-        ).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'Aguarde...',
-                    text: 'Estamos processando sua solicitação.',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
-
-                let oParam = {};
-                oParam.exec = 'removePlanoContratacao';
-                oParam.mpc01_codigo = mpc01_codigo;
-                let oAjax = new Ajax.Request(
-                    url,
-                    {
-                        method: 'post',
-                        parameters: 'json=' + Object.toJSON(oParam),
-                        onComplete: (oAjax) => {
-                            let oResponse = JSON.parse(oAjax.responseText);
-                            if(oResponse.status == 200){
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Sucesso!',
-                                    text: oResponse.message,
-                                });
-                                loadingPlanoContratacoes();
-                                return false;
-                            }
-
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Erro!',
-                                text: oResponse.message,
-                            });
-                        }
-                    }
-                );
-            }
-        });
     }
 
-    selectAno.addEventListener('change', loadingPlanoContratacoes);
-    selectUnidadeCompradora.addEventListener('change', loadingPlanoContratacoes);
-    // ****************************** FORM ****************************
-    button.addEventListener('click', function(e){
-        e.preventDefault();
-        const ano = document.getElementById('mpc01_ano').value;
-        const unidade = document.getElementById('mpc01_uncompradora').value;
-
-        if(ano <= 0){
-            Swal.fire({
-                icon: 'warning',
-                title: 'Atenção!',
-                text: 'Campo exercicio é obrigatório!',
-            });
+    async function salvarDadosPlanoContratacao(){
+        if(!validateSave()){
             return false;
         }
 
-        js_OpenJanelaIframe(
+        let oParam = {
+            mpc01_ano: getSelectValues_mpc01ano(),
+            mpc01_uncompradora: getSelectValues_mpc01uncompradora()
+        };
+
+        await fetchData(`<?= route('PlanoDeContratacao.store') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    createToast('<?= StringHelper::convertToUtf8('Plano de contratação criado com sucesso.') ?>', 'success', 3000);
+                    refreshGridListaPlanoContratacao();
+                    limparDadosPlanoContratacao();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao criar plano de contratação.') ?>', 'danger', 3000);
+            });
+
+    }
+
+    function deletePlanoContratacao(row){
+        const mpc01_codigo = row.cells[0].data;
+        const mpc01_ano = row.cells[1].data;
+        const mpc01_uncompradora = row.cells[2].data;
+
+        document.getElementById('contentDialogPlanoContratacao').innerHTML = `
+            <p><?= StringHelper::convertToUtf8('Você tem certeza que deseja excluir o plano de contratação do ano') ?> <strong>${mpc01_ano}</strong> da unidade compradora <strong>${mpc01_uncompradora}</strong>?</p>
+            <p><?= StringHelper::convertToUtf8('Essa ação não poderá ser desfeita!') ?></p>
+        `;
+
+        document.getElementById('aceiteDialogPlanoContratacaoModal').onclick = function(){
+            remover(mpc01_codigo);
+            closeModal('dialogPlanoContratacao');
+        }
+
+        openModal('dialogPlanoContratacao');
+    }
+
+    async function remover(mpc01_codigo){
+        const oParam = {
+            mpc01_codigo
+        };
+
+        await fetchData(`<?= route('PlanoDeContratacao.destroy') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    createToast('<?= StringHelper::convertToUtf8('Plano de contratação excluído com sucesso.') ?>', 'success', 3000);
+                    refreshGridListaPlanoContratacao();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao excluir plano de contratação.') ?>', 'danger', 3000);
+            });
+    }
+
+    async function publicarDadosPlanoContratacao(){
+        const mpc01_codigo = document.getElementById('mpc01_codigo').value;
+
+        if(mpc01_codigo === '' || mpc01_codigo === null) {
+            createToast('<?= StringHelper::convertToUtf8('Por favor, selecione um plano de contratação para publicar.') ?>', 'warning', 3000);
+            return false;
+        }
+        
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacao.publish') ?>`, 'POST', { mpc01_codigo })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    createToast('<?= StringHelper::convertToUtf8('Plano de contratação publicado com sucesso.') ?>', 'success', 3000);
+                    refreshGridListaPlanoContratacao();
+                    limparDadosPlanoContratacao();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao publicar plano de contratação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            });
+    }
+
+    async function excluirDadosPlanoContratacao(){
+        const mpc01_codigo = document.getElementById('mpc01_codigo').value;
+
+        if(mpc01_codigo === '' || mpc01_codigo === null) {
+            createToast('<?= StringHelper::convertToUtf8('Por favor, selecione um plano de contratação para excluir a publicação.') ?>', 'warning', 3000);
+            return false;
+        }
+
+        document.getElementById('contentDialogPlanoContratacao').innerHTML = `
+            <p><?= StringHelper::convertToUtf8('Você tem certeza que deseja excluir a publicação deste plano de contratação?') ?></p>
+            <p><?= StringHelper::convertToUtf8('Essa ação não poderá ser desfeita!') ?></p>
+        `;
+
+        document.getElementById('aceiteDialogPlanoContratacaoModal').onclick = function(){
+            document.getElementById('mpc01_codigo_publicacao').value = mpc01_codigo;
+            closeModal('dialogPlanoContratacao');
+            document.getElementById('inputJustificativaRemocaoPlanoContratacao').value = '';
+            openModal('justificativaReprovacaoPlanoContratacao');
+        }
+
+        openModal('dialogPlanoContratacao');
+    }
+
+    async function salvarJustificativaPlanoContratacao(){
+        const mpc01_codigo = document.getElementById('mpc01_codigo_publicacao').value;
+        const justificativa = document.getElementById('inputJustificativaRemocaoPlanoContratacao').value;
+
+        if(justificativa === '' || justificativa === null) {
+            createToast('<?= StringHelper::convertToUtf8('Por favor, informe a justificativa para remoção da publicação.') ?>', 'warning', 3000);
+            return false;
+        }
+
+        if(justificativa.length < 10) {
+            createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter pelo menos 10 caracteres.') ?>', 'warning', 3000);
+            return false;
+        }
+
+        closeModal('justificativaReprovacaoPlanoContratacao');
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacao.unpublish') ?>`, 'POST', { mpc01_codigo, justificativa })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    createToast('<?= StringHelper::convertToUtf8('Publicação do plano de contratação excluída com sucesso.') ?>', 'success', 3000);
+                    refreshGridListaPlanoContratacao();
+                    limparDadosPlanoContratacao();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao excluir publicação do plano de contratação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            });
+    }
+
+    function limparDadosPlanoContratacao(){
+        document.getElementById('mpc01_codigo').value = '';
+        setSelectValue_mpc01ano('<?= $anoAtual ?>');
+        setSelectValue_mpc01uncompradora('<?= $instit ?>');
+        document.getElementById('mpc01_data').value = '';
+
+        const publicarButton = document.getElementById('publicarDadosPlanoContratacao');
+        const excluirButton = document.getElementById('excluirDadosPlanoContratacao');
+        const salvarButton = document.getElementById('salvarDadosPlanoContratacao');
+
+        publicarButton.disabled = true;
+        publicarButton.classList.add('disabled');
+        
+        excluirButton.disabled = true;
+        excluirButton.classList.add('disabled');
+
+        salvarButton.disabled = false;
+        salvarButton.classList.remove('disabled');
+
+        toggleSelectDisabled_mpc01ano(false);
+        toggleSelectDisabled_mpc01uncompradora(false);
+    }
+    
+    function validateSave() { 
+        const mpc01_ano = getSelectValues_mpc01ano();
+        const mpc01_uncompradora = getSelectValues_mpc01uncompradora();
+
+        if(mpc01_ano === '' || mpc01_ano === null) {
+            createToast('<?= StringHelper::convertToUtf8('O campo Ano é obrigatório.') ?>', 'warning', 3000);
+            return false;
+        }
+
+        if(mpc01_uncompradora === '' || mpc01_uncompradora === null) {
+            createToast('<?= StringHelper::convertToUtf8('O campo Unidade Compradora é obrigatório.') ?>', 'warning', 3000);
+            return false;
+        }
+
+        return true;
+    }
+
+    function toggleLoading(show = true){
+        const loadingElement = document.getElementById('loadingPublicacaoPlanoContratacao');
+        if(show){
+            loadingElement.style.display = 'flex';
+        } else {
+            loadingElement.style.display = 'none';
+        }
+    }
+
+    function openModalItens(row){
+        let sUrl = `<?= route('PlanoDeContratacaoItem.index') ?>?mpc01_codigo=${row.cells[0].data}&basePath=${encodeURIComponent(BASE_URL)}`;
+        
+        if(typeof iframe_plano_contratacao_itens != 'undefined'){
+            iframe_plano_contratacao_itens.jan.location.href = sUrl;
+            iframe_plano_contratacao_itens.setPosX("0px");
+            iframe_plano_contratacao_itens.setPosY("0px");
+            iframe_plano_contratacao_itens.setAltura("100%");
+            iframe_plano_contratacao_itens.setLargura("100%");
+            iframe_plano_contratacao_itens.show();
+            if(document.querySelector(`div.DBJanelaIframe`)){
+                document.querySelector(`div.DBJanelaIframe`).style.position = 'fixed';
+            }
+            return false;
+        }
+
+        let frame = js_OpenJanelaIframe(
             'CurrentWindow.corpo',
-            'db_iframe_plano_contratacao',
-            `com_planodecontratacao002.php?mpc01_ano=${encodeURIComponent(ano)}&mpc01_uncompradora=${encodeURIComponent(unidade)}`,
-            'Plano de Contratação > Inclusão',
-            true
+            'iframe_plano_contratacao_itens',
+            sUrl,
+            '<?= StringHelper::convertToUtf8('Plano de Contração > Itens') ?>',
+            false
         );
-    });
 
-    function closePlanoContratacao(refresh = false){
-        if(typeof db_iframe_plano_contratacao_remove != 'undefined'){
-            db_iframe_plano_contratacao_remove.hide();
-        }
-
-        if(typeof db_iframe_plano_contratacao != 'undefined'){
-            db_iframe_plano_contratacao.hide();
-        }
-
-        if(refresh){
-            loadingPlanoContratacoes();
+        if(frame){
+            frame.setAltura("100%");
+            frame.setLargura("100%");
+            frame.setPosX("0px");
+            frame.setPosY("0px");
+            frame.hide();
+            iframe_plano_contratacao_itens.show();
+            if(document.querySelector(`div.DBJanelaIframe`)){
+                document.querySelector(`div.DBJanelaIframe`).style.position = 'fixed';
+            }
         }
     }
+
+    async function fetchData(endpoint, method = 'GET', body = null) {
+        try {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+
+            };
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(`${endpoint}`, options);
+            return response;
+        } catch (error) {
+            console.error(`Erro em ${endpoint}:`, error);
+            throw error;
+        }
+    }
+
 </script>
+
+</html>

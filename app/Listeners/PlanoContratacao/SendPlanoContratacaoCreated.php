@@ -82,7 +82,8 @@ class SendPlanoContratacaoCreated extends BasePNCP{
             ];
         }
 
-        $sequencial = end(explode('/', $response->getHeaders()['location']));
+        $location_parts = explode('/', $response->getHeaders()['location']);
+        $sequencial = end($location_parts);
 
         $this->planoContratacaoRepository->update(
             $this->planocontracao->mpc01_codigo,

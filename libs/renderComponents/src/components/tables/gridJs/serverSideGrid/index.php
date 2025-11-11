@@ -108,6 +108,15 @@
         ? $variaveisComponents['listFunction'] 
         : false;
 
+    // Define $observerFunction com o valor de 'observerFunction' ou false (possível erro lógico).
+    $observerFunction = isset($variaveisComponents['observerFunction']) 
+        ? $variaveisComponents['observerFunction'] 
+        : false;
+
+    $infiniteScroll = isset($variaveisComponents['infiniteScroll']) 
+        ? $variaveisComponents['infiniteScroll'] 
+        : false;
+
     // Inclui o arquivos CSS
     includeOnceAsset('css', '/libs/renderComponents/src/components/tables/gridJs/serverSideGrid/serverSide.css');
     includeOnceAsset('css', '/libs/renderComponents/src/components/tables/gridJs/mermaid.min.css');
@@ -121,13 +130,20 @@
     includeOnceAsset('js', '/libs/renderComponents/src/components/tables/gridJs/gridjs.umd.js');
 ?>
 
-<?php if(!empty($fixedHeight)): ?>
-    <style>
+<style>
+    <?php if(!empty($fixedHeight)): ?>
         #<?=$idSanitize?> .gridjs-wrapper {
             max-height: <?=$fixedHeight?> !important;
         }
-    </style>
-<?php endif; ?>
+    <?php endif; ?>
+
+    <?php if(!empty($infiniteScroll)): ?>
+        #<?=$idSanitize?> .gridjs-pages{
+            visibility: hidden;
+        }
+    <?php endif; ?>
+
+</style>
 
 <div id="gridjsContent<?=$uuid?>" class="<?=$class?> <?=(empty($apiUrl))?'hidden-gridjs-component':''?>">
     <div id="contentBox-0a0a" class="content-box-gridjs-component">
@@ -219,11 +235,20 @@
 
                                     <?php foreach ($columns as $i => $column): ?>
                                         <?php
-                                            if(!empty($column['ignore'])) {
+                                            if(!empty($column['ignore']) || !empty($column['label']['hidden'])) {
                                                 continue;
                                             }
+
+                                            $value = $column['name'];
+                                            if(strpos(strtolower($value), ' as ') !== false) {
+                                                $valueExploded = explode(' as ', $value);
+                                                if(!empty($valueExploded[1])) {
+                                                    $value = trim($valueExploded[1]);
+                                                }
+                                            }
+
                                         ?>
-                                        <option value="<?=$column['name']?>">
+                                        <option value="<?= $value ?>">
                                             <?php 
                                                 if (is_array($column['label']) && isset($column['label']['name'])) {
                                                     echo $column['label']['name'];
@@ -266,8 +291,15 @@
                                     <ul class="dropdown-list-gridjs-component">
                                         <?php foreach ($columns as $i => $column): ?>
                                             <?php
-                                                if(!empty($column['ignore'])) {
+                                                if(!empty($column['ignore']) || !empty($column['label']['hidden'])) {
                                                     continue;
+                                                }
+                                                $value = $column['name'];
+                                                if(strpos(strtolower($value), ' as ') !== false) {
+                                                    $valueExploded = explode(' as ', $value);
+                                                    if(!empty($valueExploded[1])) {
+                                                        $value = trim($valueExploded[1]);
+                                                    }
                                                 }
                                             ?>
                                             <li>
@@ -275,7 +307,7 @@
                                                     <?php 
                                                         $displayLabel = is_array($column['label']) && isset($column['label']['name']) ? $column['label']['name'] : $column['label'];
                                                     ?>
-                                                    <input class="checkbox-settings-menu-gridjs-component" id="checkbox-item-<?=$i?>" type="checkbox" data-label="<?=$displayLabel?>" name="gridColumns<?=$uuid?>" value="<?=$column['name']?>" checked>
+                                                    <input class="checkbox-settings-menu-gridjs-component" id="checkbox-item-<?=$i?>" type="checkbox" data-label="<?=$displayLabel?>" name="gridColumns<?=$uuid?>" value="<?= $value ?>" checked>
                                                     
                                                     <label for="checkbox-item-<?=$i?>" class="label-settings-menu-gridjs-component">
                                                         <?=$displayLabel?>
@@ -285,67 +317,7 @@
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>
-                            </div>
-                    
-                            <!-- Acordion de coluna com codição e pesquisa -->
-                            <div class="accordion-item">
-                                <div class="accordion-header-gridjs-component" onclick="toggleAccordionGridjsComponent(event)">
-                                    <span><?= StringHelper::convertToUtf8('Filtragem por Condições') ?></span>
-        
-                                    <div class="icon-toggle">
-                                        <svg class="icon-expand" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-
-                                        <svg class="icon-collapse hidden-gridjs-component" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-                                        </svg>
-                                    </div>
-                                </div>
-
-                                <div class="accordion-content-gridjs-component hidden-gridjs-component">
-                                    <div style="display: flex;">
-
-                                        <select id="select-column-search-condition-<?=$uuid?>" class="select-column-condition-search-gridjs-component">
-                                            <option value="">Selecione uma coluna</option>
-
-                                            <?php foreach ($columns as $i => $column): ?>
-                                                <?php
-                                                    if(!empty($column['ignore'])) {
-                                                        continue;
-                                                    }
-                                                ?>
-                                                <option value="<?=$column['name']?>">
-                                                    <?php 
-                                                    if (is_array($column['label']) && isset($column['label']['name'])) {
-                                                        echo $column['label']['name'];
-                                                    } else {
-                                                        echo $column['label'];
-                                                    }
-                                                    ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-
-                                        <select id="select-search-condition-<?=$uuid?>" class="select-condition-search-gridjs-component">
-                                            <option value=""><?= StringHelper::convertToUtf8('Selecione uma condição') ?></option>
-                                            <option value=">">maior que</option>
-                                            <option value="<">menor que</option>
-                                            <option value=">=">maior ou igual a</option>
-                                            <option value="<=">menor ou igual a</option>
-                                        </select>
-
-                                        <div class="search-condition-column-input-container-gridjs-component">
-                                            <svg class="search-condition-column-icon-gridjs-component" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" />
-                                            </svg>
-
-                                            <input type="text" id="input-search-condition-<?=$uuid?>" placeholder="Informe um valor" class="input-condition-search-gridjs-component">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
+                            </div>                            
                         </div>
                     </div>
 
@@ -384,16 +356,25 @@
     let grid<?=$uuid?>;
     let selectedData<?=$uuid?> = [];
     let totalRegistros<?=$uuid?> = 0;
+    const totalPerPage<?=$uuid?> = <?= $perPage ?>;
+    let urlApiBase<?=$uuid?> = '<?= $apiUrl ?>';
 
-    function initializeGrid<?=$uuid?>() 
-    {
+    const target<?= $uuid ?> = document.getElementById('<?= $id ?>');
+    let timeoutId<?= $uuid ?> = null;
+
+    let currentPage<?=$uuid?> = 0;
+    let allData<?=$uuid?> = [];
+    let cleanupGridJsInfiniteScroll<?=$uuid?> = null;
+
+    function initializeGrid<?=$uuid?>(url = null) {
         let elapsedTime = 0;
 
         if (isGridJsAvailable()) {
             const gridElement<?=$uuid?> = document.getElementById('<?=$id?>');
-            const gridOptions = createGridOptions<?=$uuid?>();
+            gridElement<?=$uuid?>.innerHTML = '';
+            const gridOptions = createGridOptions<?=$uuid?>(url);
 
-            // Renderize o grid
+            // cria e renderiza o grid
             grid<?=$uuid?> = new gridjs.Grid(gridOptions).render(gridElement<?=$uuid?>);
 
             <?php if($rowClick): ?>
@@ -404,12 +385,18 @@
                 setupDoubleClickEvent<?=$uuid?>();
             <?php endif; ?>
 
-            <?php if(!empty($loadFunction)): ?>;
-                setTimeout(() => {
-                    <?= $loadFunction ?>('<?=$uuid?>');
-                }, 2000);
-            <?php endif; ?>
-            
+            setTimeout(() => {
+                <?php if(!empty($loadFunction)): ?>;
+                    <?= $loadFunction ?>('<?=$uuid?>', grid<?=$uuid?>, gridElement<?=$uuid?>);
+                <?php endif; ?>
+                <?php if(!empty($infiniteScroll)): ?>
+                    cleanupGridJsInfiniteScroll<?=$uuid?> = gridJsInfiniteScroll<?=$uuid?>(grid<?=$uuid?>, {
+                        target: document.getElementById('<?=$id?>'),
+                        threshold: 150,
+                        perPage: <?= $perPage ?>
+                    });
+                <?php endif; ?>
+            }, 2000);
         } else if (elapsedTime < maxDuration) {
             elapsedTime += checkInterval;
             setTimeout(initializeGrid<?=$uuid?>, checkInterval);
@@ -423,7 +410,7 @@
         return typeof gridjs !== 'undefined' && typeof gridjs.Grid !== 'undefined';
     }
 
-    function createGridOptions<?=$uuid?>() 
+    function createGridOptions<?=$uuid?>(url = null) 
     {
         // Recebendo labels do PHP
         let labels = <?=json_encode($labels)?>;
@@ -446,18 +433,23 @@
             search: false,
             <?= ($fixedHeader) ? 'fixedHeader: true' : 'fixedHeader: false'; ?>,
             <?= ($sort) ? 'sort: true' : 'sort: false'; ?>,
-            language: getLanguageOptions<?=$uuid?>(),
+            language: getLanguageOptions<?=$uuid?>()
         };
-        
-        const url = '<?=$apiUrl?>';
 
-        if (url.trim()) {
-            options.server = getServerOptions<?=$uuid?>(url);
+        if(!url){
+            urlApiBase<?=$uuid?> = '<?=$apiUrl?>';
+        } else {
+            urlApiBase<?=$uuid?> = url;
+        }
+
+        if (urlApiBase<?=$uuid?>.trim()) {
+            options.server = getServerOptions<?=$uuid?>(urlApiBase<?=$uuid?>);
             
             <?php if($sort): ?>
-                options.sort = getSortOptions<?=$uuid?>(url);
+                options.sort = getSortOptions<?=$uuid?>(urlApiBase<?=$uuid?>);
             <?php endif; ?>
-            options.pagination = getPaginationOptions<?=$uuid?>(url);
+
+            options.pagination = getPaginationOptions<?=$uuid?>(urlApiBase<?=$uuid?>);
         } else {
             options.data = [];
         }
@@ -495,12 +487,12 @@
             
             if(col.action) {
                 return {
+                    id: col.id || col.name || '',
                     name: gridjs.html(`<div style="text-align: ${alignment};">${col.label}</div>`),
                     width: col.width || 'auto',
                     sort: false,
                     formatter: (_, row) => {
                         const actions = [];
-
                         if (col.action.edit) {
                             actions.push(
                                 gridjs.h('button', {
@@ -552,9 +544,12 @@
             }
 
             return {
-                name: gridjs.html(`<div style="text-align: ${alignment};">${col.label}</div>`),
+                id: col.id || col.name || '',
+                name: gridjs.html(col.label),
+                label: gridjs.html(`<div style="text-align: ${alignment};">${col.label}</div>`),
                 width: col.width || 'auto',
                 sort: col.sort !== undefined ? col.sort : true,
+                hidden: col.hidden ? col.hidden : false,
                 formatter: (cell) => {
                     let uuid = generateUUID();
 
@@ -573,6 +568,7 @@
         return labelsFilter.map(item => {
             if(item.action){
                 return {
+                    id: generateUUID(),
                     label: item.label || item.name || '',
                     width: item.width || 'auto',
                     align: item.align || 'center',
@@ -582,13 +578,26 @@
             }
             // Se for string, converte para objeto com label
             if (typeof item === 'string') {
-                return { label: item, align: 'center' };
+                return { id:generateUUID(), name:item, label: item, align: 'center' };
             }
             // Se for objeto, garante que tenha propriedade label
             else if (typeof item === 'object') {
                 // Se tiver propriedade 'name', usa como label
-                if (item.name) {
+                if(item.hidden){
                     return {
+                        id: generateUUID(),
+                        name: item.name,
+                        label: item.name,
+                        width: 'auto',
+                        align: 'center',
+                        sort: false,
+                        hidden: true
+                    };
+                }
+                else if (item.name) {
+                    return {
+                        id: generateUUID(),
+                        name: item.name,
                         label: item.name,
                         width: item.width || 'auto',
                         align: item.align || 'center',
@@ -599,6 +608,8 @@
                 else {
                     const firstKey = Object.keys(item)[0];
                     return {
+                        id: generateUUID(),
+                        name: firstKey || '',
                         label: firstKey || '',
                         width: item.width || 'auto',
                         align: item.align || 'center',
@@ -670,73 +681,16 @@
     }
 
     function getServerOptions<?=$uuid?>(url) 
-    {
+    {   
         return {
             url: url.includes('?') ? url : url + '?',
             method: 'GET',
             then: data => {
-                let dataColumns = JSON.parse('<?=json_encode($columns)?>').map((col, index) => {
-                    if (col.name && col.name.includes(' as ')) {
-                        col.name = col.name.split(' as ')[1].trim();
-                    }
-
-                    // garante um id
-                    if (!col.id) col.id = col.name || `col_${index}`;
-
-                    return col;
-                });
-                
-                const columnsToRemove = dataColumns
-                    .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                    .filter(index => index !== -1);
-                
-                const columnNamesToRemove = columnsToRemove.map(index => {
-                    const fullName = dataColumns[index].name;
-                    if (fullName.includes(' as ')) {
-                        return fullName.split(' as ')[1].trim();
-                    }
-                    return fullName;
-                });
-
-                const filteredData = data.data.map(item => {
-                    const filteredItem = {};
-                    Object.keys(item).forEach(key => {
-                        if (!columnNamesToRemove.includes(key)) {
-                            filteredItem[key] = item[key];
-                        }
-                    });
-                    
-                    return Object.values(filteredItem);
-                });
-
-                document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                data.data.forEach((rowData, rowIndex) => {
-                    const values = Object.values(rowData);
-                    const hiddenSpan = document.createElement('span');
-                    hiddenSpan.classList.add('hidden');
-
-                    values.forEach((cellValue, colIndex) => {
-                        if (colIndex < dataColumns.length) {
-                            const column = dataColumns[colIndex];
-                            hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                        }
-                    });
-                    
-                    document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                });
-
-                // Adiciona o ícone para cada linha
-                return filteredData.map(item => {
-                    <?php if($rowClick): ?>
-                        item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                    <?php endif; ?>
-                    return item;
-                });
+                return processGridData<?=$uuid?>(data)
             },
             total: (data) => {
-                totalRegistros<?=$uuid?> = data.meta.total || 0;
-                return data.meta.total || 0;
+                totalRegistros<?=$uuid?> = (data.meta && data.meta.total) ? data.meta.total : 0;
+                return totalRegistros<?=$uuid?>;
             },
             handle: (res) => res.json(),
         };
@@ -763,14 +717,40 @@
         };
     }
 
-    function getPaginationOptions<?=$uuid?>(url) {
-        return {
-            enabled: true,
-            limit: <?=$perPage?>,
-            server: {
-                url: (prev, page, perPage) => `${prev}&show=<?=$perPage?>&page=${page+1}`,
-            },
-        };
+    function formatGridUrl<?=$uuid?>(baseUrl, page, resetScroll = true) { 
+        <?php if(!empty($infiniteScroll)): ?>
+            if(cleanupGridJsInfiniteScroll<?=$uuid?> && resetScroll) {
+                cleanupGridJsInfiniteScroll<?=$uuid?>.reset();
+            }
+        <?php endif; ?>
+
+        const url = new URL(baseUrl, window.location.origin); 
+        const search = document.getElementById('searchInput<?=$uuid?>').value.trim();
+        const column = document.getElementById("selectColumnSearch<?=$uuid?>").value;
+        const searchTerm = document.getElementById("inputColumnSearch<?=$uuid?>").value.trim().toLowerCase();
+        
+        url.searchParams.set('show', totalPerPage<?=$uuid?>); 
+        url.searchParams.set('page', page + 1);
+        
+        if(search) {
+            url.searchParams.set('search', search);
+        }
+
+        if(column && searchTerm){
+            url.searchParams.set('search', `${column}:${searchTerm}`);
+        }
+
+        return url.toString(); 
+    } 
+    
+    function getPaginationOptions<?=$uuid?>(url) { 
+        return { 
+            enabled: true, 
+            limit: <?= $perPage ?>, 
+            server: { 
+                url: (prev, page, perPage) => formatGridUrl<?=$uuid?>(url, page, perPage), 
+            }, 
+        }; 
     }
 
     function setupRowClickEvent<?=$uuid?>() {
@@ -817,10 +797,17 @@
             } else {
                 if (index !== -1) selectedData<?=$uuid?>.splice(index, 1);
             }
-
+            
             <?php if ($rowClickFunction): ?>
-                const selectedRows = document.querySelectorAll('.rowSelected<?=$idSanitize?>');
-                <?=$rowClickFunction?>(selectedRows);
+                const store = grid<?=$uuid?>.config?.store?.state?.data;
+                const allRows = store?._rows ?? [];
+
+                const selectedRows = allRows.filter(r => selectedData<?=$uuid?>.some(sel => sel._id === r._id)).map(r => ({
+                    _id: r._id,
+                    cells: r.cells.map(c => c.data)
+                }));
+
+                <?= $rowClickFunction ?>(selectedRows);
             <?php endif; ?>
         });
     }
@@ -843,11 +830,19 @@
         <?php endif; ?>
     }
 
-    function refreshGrid<?=$idSanitize?>() 
+    function refreshGrid<?=$idSanitize?>(url = null) 
     {
         if (grid<?=$uuid?>) {
             grid<?=$uuid?>.destroy();
-            initializeGrid<?=$uuid?>();
+            
+            <?php if(!empty($infiniteScroll)): ?>
+                if(cleanupGridJsInfiniteScroll<?=$uuid?>) {
+                    cleanupGridJsInfiniteScroll<?=$uuid?>.clean();
+                    cleanupGridJsInfiniteScroll<?=$uuid?> = null;
+                }
+            <?php endif; ?>
+
+            initializeGrid<?=$uuid?>(url);
         }
     }
 
@@ -874,59 +869,7 @@
             server: {
                 url: `<?=$apiUrl?>?`,
                 then: data => {
-                    let dataColumns = data.columns.map(col => {
-                        if (col.name && col.name.includes(' as ')) {
-                            col.name = col.name.split(' as ')[1].trim();
-                        }
-                        return col;
-                    })
-
-                    // Identifica os índices das colunas com label vazio ou null
-                    const columnsToRemove = dataColumns
-                        .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                        .filter(index => index !== -1);
-
-                    const columnNamesToRemove = columnsToRemove.map(index => {
-                        const fullName = dataColumns[index].name;
-                        if (fullName.includes(' as ')) {
-                            return fullName.split(' as ')[1].trim();
-                        }
-                        return fullName;
-                    });
-
-                    // Filtra os dados
-                    const filteredData = data.data.map(item => {
-                        const filteredItem = {};
-                        Object.keys(item).forEach(key => {
-                            if (!columnNamesToRemove.includes(key)) {
-                                filteredItem[key] = item[key];
-                            }
-                        });
-                        
-                        return Object.values(filteredItem);
-                    });
-
-                    document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                    data.data.forEach((cellValue, colIndex) => {
-                        const values = Object.values(cellValue);
-                        const hiddenSpan = document.createElement('span');
-                        hiddenSpan.classList.add('hidden');
-
-                        values.forEach((cellValue, colIndex) => {
-                            const column = data.columns[colIndex];
-                            hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                            document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                        });
-                    });
-
-                    // Adiciona o ícone para cada linha
-                    return filteredData.map(item => {
-                        <?php if($rowClick): ?>
-                            item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                        <?php endif; ?>
-                        return item;
-                    });
+                    return processGridData<?=$uuid?>(data)
                 },
                 total: data => {
                     totalRegistros<?=$uuid?> = data.meta.total || 0;
@@ -936,228 +879,58 @@
         }).forceRender();
     }
 
-    function toggleSelection() {
-        let gridContainer = document.getElementById(`gridjsContent<?=$uuid?>`);
-        if (!gridContainer) {
-            console.error("Grid container not found!");
-            return;
+function toggleSelection() {
+    const gridContainer = document.getElementById(`gridjsContent<?=$uuid?>`);
+    if (!gridContainer) {
+        console.error("Grid container not found!");
+        return;
+    }
+
+    const allIcons = gridContainer.querySelectorAll(".gridjs-tbody .gridjs-tr span>.icon");
+    if (allIcons.length === 0) return;
+
+    // Verifica se todas estão selecionadas
+    const areAllSelected = Array.from(allIcons).every(icon =>
+        icon.classList.contains("check-8653X")
+    );
+
+    // Alterna ícones e classes de seleção
+    allIcons.forEach(icon => {
+        const row = icon.closest(".gridjs-tr");
+        if (!row) return;
+
+        if (areAllSelected) {
+            icon.classList.remove("check-8653X");
+            icon.classList.add("circle-8653X");
+            row.classList.remove("gridjs-tr-selected", "rowSelected<?=$idSanitize?>");
+        } else {
+            icon.classList.remove("circle-8653X");
+            icon.classList.add("check-8653X");
+            row.classList.add("gridjs-tr-selected", "rowSelected<?=$idSanitize?>");
         }
+    });
 
-        let allRows = gridContainer.querySelectorAll("tbody .gridjs-tr");
-        let allIcons = gridContainer.querySelectorAll("tbody .gridjs-tr .icon");
+    <?php if($rowClickFunction): ?>
+        const selectedTrs = Array.from(gridContainer.querySelectorAll(".gridjs-tbody .gridjs-tr.gridjs-tr-selected"));
+        const store = grid<?=$uuid?>.config?.store?.state?.data;
+        const allRows = store?._rows ?? [];
 
-        if (allIcons.length === 0) return;
+        const selectedRows = selectedTrs.map((tr, index) => {
+            const rowIndex = Array.from(tr.parentNode.children).indexOf(tr);
+            const rowObj = allRows[rowIndex];
 
-        let areAllSelected = Array.from(allIcons).every(icon => icon.classList.contains("check-8653X"));
+            if (!rowObj) return null;
 
-        allIcons.forEach(icon => {
-            let row = icon.closest(".gridjs-tr");
+            return {
+                _id: rowObj._id ?? null,
+                cells: rowObj.cells.map(c => c.data)
+            };
+        }).filter(Boolean);
 
-            if (areAllSelected) {
-                icon.classList.replace("check-8653X", "circle-8653X");
-                row.classList.remove("gridjs-tr-selected", "rowSelected<?=$idSanitize?>");
-            } else {
-                icon.classList.replace("circle-8653X", "check-8653X");
-                row.classList.add("gridjs-tr-selected", "rowSelected<?=$idSanitize?>");
-            }
-        });
+        <?= $rowClickFunction ?>(selectedRows);
+    <?php endif; ?>
+}
 
-        <?php if($rowClickFunction): ?>
-            const selectedRows = document.querySelectorAll('.rowSelected<?=$idSanitize?>');
-            <?=$rowClickFunction?>(selectedRows);
-        <?php endif; ?>
-    }
-
-    function initializeGridjs<?=$idSanitize?>(url, request, noRecordsFoundVar = 'Nenhum registro correspondente encontrado') 
-    {
-        const labels = request.columns.map(col => col.label);
-
-        let labelsFilter = labels.filter(item => item !== undefined && item !== null && item !== "");
-
-        let formattedColumns = formatColumns(labelsFilter);
-
-        const gridColumns = convertToGridJsColumns(formattedColumns);
-
-        <?php if($rowClick): ?>
-            addCustomColumn(gridColumns);
-        <?php endif; ?>
-
-        const names = request.columns.map(column => column.name);
-        const gridjsContent = document.getElementById('gridjsContent<?=$uuid?>');
-        const gridEmptyContent = document.getElementById('gridEmptyContent<?=$uuid?>');
-
-        gridjsContent.classList.remove("hidden-gridjs-component");
-        gridEmptyContent.classList.add("hidden-gridjs-component");
-
-        refreshGrid<?=$idSanitize?>()
-
-        grid<?=$uuid?>.updateConfig({
-            columns: gridColumns,
-            sort: {
-                multiColumn: false,
-                server: {
-                    url: (prev, columns) => {
-                        if (!columns.length) return prev;
-
-                        const col = columns[0];
-                        const dir = col.direction === 1 ? 'asc' : 'desc';
-                        const colName = names[col.index - 1];
-
-                        return `${prev}&order=${colName}&dir=${dir}`;
-                    }
-                }
-            },
-            pagination: {
-                enabled: true,
-                limit: <?=$perPage?>,
-                server: {
-                    url: (prev, page, perPage) => `${prev}&show=<?=$perPage?>&page=${page+1}`
-                }
-            },
-            language: getLanguageOptions<?=$uuid?>(),
-            server: {
-                url: url,
-                method: 'GET',
-                then: data => {
-                    let dataColumns = data.columns.map(col => {
-                        if (col.name && col.name.includes(' as ')) {
-                            col.name = col.name.split(' as ')[1].trim();
-                        }
-                        return col;
-                    })
-
-                    // Identifica os índices das colunas com label vazio ou null
-                    const columnsToRemove = dataColumns
-                        .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                        .filter(index => index !== -1);
-
-                    const columnNamesToRemove = columnsToRemove.map(index => {
-                        const fullName = dataColumns[index].name;
-                        if (fullName.includes(' as ')) {
-                            return fullName.split(' as ')[1].trim();
-                        }
-                        return fullName;
-                    });
-
-                    // Filtra os dados
-                    const filteredData = data.data.map(item => {
-                        const filteredItem = {};
-                        Object.keys(item).forEach(key => {
-                            if (!columnNamesToRemove.includes(key)) {
-                                filteredItem[key] = item[key];
-                            }
-                        });
-                        
-                        return Object.values(filteredItem);
-                    });
-
-                    document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                    data.data.forEach((cellValue, colIndex) => {
-                        const values = Object.values(cellValue);
-                        const hiddenSpan = document.createElement('span');
-                        hiddenSpan.classList.add('hidden');
-
-                        values.forEach((cellValue, colIndex) => {
-                            const column = data.columns[colIndex];
-                            hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                            document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                        });
-                    });
-
-                    // Adiciona o ícone para cada linha
-                    return filteredData.map(item => {
-                        <?php if($rowClick): ?>
-                            item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                        <?php endif; ?>
-                        return item;
-                    });
-                },
-                total: data => {
-                    totalRegistros<?=$uuid?> = data.meta.total || 0;
-                    return data.meta.total || 0;
-                },
-                handle: (res) => res.json(),
-            }
-        }).forceRender();
-
-        <?php if($search): ?>
-            document.getElementById("searchInput<?=$uuid?>").addEventListener("input", debounce<?=$uuid?>(function (event) {
-                const searchTerm = event.target.value.toLowerCase();
-
-                grid<?=$uuid?>.updateConfig({
-                    server: {
-                        url: url+`&search=${searchTerm}`,
-                        then: data => {
-                            let dataColumns = data.columns.map(col => {
-                                if (col.name && col.name.includes(' as ')) {
-                                    col.name = col.name.split(' as ')[1].trim();
-                                }
-                                return col;
-                            })
-
-                            // Identifica os índices das colunas com label vazio ou null
-                            const columnsToRemove = dataColumns
-                                .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                                .filter(index => index !== -1);
-
-                            const columnNamesToRemove = columnsToRemove.map(index => {
-                                const fullName = dataColumns[index].name;
-                                if (fullName.includes(' as ')) {
-                                    return fullName.split(' as ')[1].trim();
-                                }
-                                return fullName;
-                            });
-
-                            // Filtra os dados
-                            const filteredData = data.data.map(item => {
-                                const filteredItem = {};
-                                Object.keys(item).forEach(key => {
-                                    if (!columnNamesToRemove.includes(key)) {
-                                        filteredItem[key] = item[key];
-                                    }
-                                });
-                                
-                                return Object.values(filteredItem);
-                            });
-
-                            document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                            data.data.forEach((cellValue, colIndex) => {
-                                const values = Object.values(cellValue);
-                                const hiddenSpan = document.createElement('span');
-                                hiddenSpan.classList.add('hidden');
-
-                                values.forEach((cellValue, colIndex) => {
-                                    const column = data.columns[colIndex];
-                                    hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                                    document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                                });
-                            });
-
-                            // Adiciona o ícone para cada linha
-                            return filteredData.map(item => {
-                                <?php if($rowClick): ?>
-                                    item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                                <?php endif; ?>
-                                return item;
-                            });
-                        },
-                        total: data => {
-                            totalRegistros<?=$uuid?> = data.meta.total || 0;
-                            return data.meta.total || 0;
-                        }
-                    }
-                }).forceRender();
-            }, 300));
-        <?php endif; ?>
-
-        <?php if(!empty($loadFunction)): ?>;
-            setTimeout(() => {
-                <?= $loadFunction ?>('<?=$uuid?>');
-            }, 2000);
-        <?php endif; ?>
-    }
 
     function debounce<?=$uuid?>(func, delay) 
     {
@@ -1170,56 +943,337 @@
         };
     }
 
+    function gridJsInfiniteScroll<?=$uuid?>(grid, {
+        target,
+        threshold = 100,
+        debounceDelay = 200,
+        perPage = <?= $perPage ?>
+    } = {}) {
+        let gridWrapper = null;
+        let isLoading = false;
+        let currentPage = 1;
+        let lastScrollTop = 0;
+
+        function appendLoadingRow() {
+            const wrapper = target.querySelector('.gridjs-wrapper');
+            if (wrapper && !wrapper.querySelector('.gridjs-loading-footer')) {
+                const footer = document.createElement('div');
+                footer.className = 'gridjs-loading-footer';
+                footer.innerHTML = `
+                    <div>
+                        <span>
+                            <span class="gridjs-loading-spinner"></span>
+                            Carregando...
+                        </span>
+                    </div>
+                `;
+                wrapper.appendChild(footer);
+            }
+        }
+
+        function removeLoadingRow() {
+            const footer = target.querySelector('.gridjs-loading-footer');
+            if (footer) footer.remove();
+        }
+        
+        function debounce(fn, delay) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), delay);
+            };
+        }
+
+        const onScroll = debounce(() => {
+            if (!gridWrapper || isLoading) return;
+            const { scrollTop, scrollHeight, clientHeight } = gridWrapper;
+            if (scrollTop + clientHeight >= scrollHeight - threshold) {
+                goToNextPage();
+            }
+        }, debounceDelay);
+
+        function vnodeToDOM(vnode) {
+            if (vnode == null) return document.createTextNode('');
+
+            if (typeof vnode === 'string' || typeof vnode === 'number') {
+                return document.createTextNode(String(vnode));
+            }
+
+            if (Array.isArray(vnode)) {
+                const fragment = document.createDocumentFragment();
+                vnode.forEach(child => fragment.appendChild(vnodeToDOM(child)));
+                return fragment;
+            }
+
+            if (typeof vnode.type === 'function') {
+                return vnodeToDOM(vnode.type(vnode.props || {}));
+            }
+
+            const el = document.createElement(vnode.type);
+            if (vnode.props) {
+                for (const [key, value] of Object.entries(vnode.props)) {
+                    if (key === 'className') el.className = value;
+                    else if (key === 'children') continue;
+                    else if (key.startsWith('on') && typeof value === 'function') {
+                        el.addEventListener(key.slice(2).toLowerCase(), value);
+                    } else if (value !== false && value != null) {
+                        el.setAttribute(key, value);
+                    }
+                }
+
+                const children = vnode.props.children;
+                if (children != null) {
+                    if (Array.isArray(children)) {
+                        children.forEach(c => el.appendChild(vnodeToDOM(c)));
+                    } else {
+                        el.appendChild(vnodeToDOM(children));
+                    }
+                }
+            }
+
+            return el;
+        }
+
+        function renderRowWithGridFormatters(rowData) {
+            const tr = document.createElement('tr');
+            tr.classList.add('gridjs-tr');
+
+            const rowId = generateUUID();
+            tr.dataset.rowId = rowId;
+
+            const store = grid.config?.store?.state?.data;
+            const rowCells = [];
+            
+            grid.config.columns.forEach((col, i) => {
+                const td = document.createElement('td');
+                td.classList.add('gridjs-td');
+                td.style.textAlign = col.align || 'left';
+
+                if (col.hidden) td.style.display = 'none';
+
+                const cellId = generateUUID();
+                td.dataset.cellId = cellId;
+
+                let formattedValue = rowData[i];
+
+                try {
+                    if (typeof col.formatter === 'function') {
+                        const fakeRow = {
+                            _id: rowId,
+                            cells: grid.config.columns.map((c, idx) => ({
+                                _id: generateUUID(),
+                                data: rowData[idx]
+                            })),
+                        };
+
+                        formattedValue = col.formatter(formattedValue, { row: fakeRow, column: col });
+                    }
+                } catch (err) {
+                    console.warn(`Erro ao aplicar formatter na coluna "${col.name || col.label}":`, err);
+                }
+
+                // Renderização segura e flexível
+                if (formattedValue == null) {
+                    td.textContent = '';
+                } else if (typeof formattedValue === 'object' && formattedValue.type === 'div' && formattedValue.props) {
+                    td.appendChild(vnodeToDOM(formattedValue));
+                } else if (typeof formattedValue === 'object' && formattedValue.props?.content) {
+                    td.innerHTML = formattedValue.props.content;
+                } else if (formattedValue instanceof Node) {
+                    td.appendChild(formattedValue);
+                } else if (typeof formattedValue === 'string' && /<[^>]+>/.test(formattedValue)) {
+                    td.innerHTML = formattedValue;
+                } else {
+                    td.textContent = String(formattedValue);
+                }
+
+                rowCells.push({ _id: cellId, data: formattedValue, column: col });
+                tr.appendChild(td);
+            });
+
+            try {
+                if (store && Array.isArray(store._rows)) {
+                    const newRow = {
+                        _id: generateUUID(),
+                        cells: grid.config.columns.map((col, index) => ({
+                            _id: generateUUID(),
+                            data: rowData[index]
+                        })),
+                    };
+
+                    store._rows.push(newRow);
+
+                    tr.dataset.rowId = newRow._id;
+                    tr.addEventListener('click', (event) => {
+                        grid.emit('rowClick', event, newRow);
+                    });
+                }
+            } catch (err) {
+                console.warn('Erro ao registrar nova linha no Grid.js store:', err);
+            }
+
+            return tr;
+        }
+
+        async function goToNextPage() {
+            if (isLoading) return;
+
+            const store = grid<?= $uuid ?>.config?.store?.state?.data;
+            const reachedEnd = store && store._rows.length >= totalRegistros<?=$uuid?>;
+
+            if (reachedEnd) {
+                removeLoadingRow();
+                return;
+            }
+
+            isLoading = true;
+            appendLoadingRow();
+
+            lastScrollTop = gridWrapper.scrollTop;
+
+            const server = grid.config.server;
+            const url = formatGridUrl<?=$uuid?>(new URL(server.url, window.location.origin), currentPage, false);
+
+            try {
+                const response = await fetch(url);
+                const json = await response.json();
+                const newRows = processGridData<?=$uuid?>(json);
+                const tbody = target.querySelector('.gridjs-tbody');
+
+                if (tbody && Array.isArray(newRows)) {
+                    newRows.forEach(row => tbody.appendChild(renderRowWithGridFormatters(row)));
+                }
+
+                currentPage++;
+                gridWrapper.scrollTop = lastScrollTop;
+
+                if (store && store._rows.length >= totalRegistros<?=$uuid?>) {
+                    removeLoadingRow();
+                }
+            } catch (err) {
+                console.error(err);
+                removeLoadingRow();
+            } finally {
+                updateGridSummary(target);
+                isLoading = false;
+            }
+        }
+
+
+        // Observer para reaplicar scroll listener se wrapper mudar
+        const observer = new MutationObserver(() => {
+            const newWrapper = target.querySelector('.gridjs-wrapper, .gridjs-scrollable');
+            if (newWrapper && newWrapper !== gridWrapper) {
+                if (gridWrapper) gridWrapper.removeEventListener('scroll', onScroll);
+                gridWrapper = newWrapper;
+                gridWrapper.addEventListener('scroll', onScroll);
+            }
+        });
+
+        observer.observe(target, { childList: true, subtree: true });
+
+        return {
+            clean: () => {
+                observer.disconnect();
+                if (gridWrapper) gridWrapper.removeEventListener('scroll', onScroll);
+            },
+            reset: () => {
+                currentPage = 1;
+                isLoading = false;
+                lastScrollTop = 0;
+                gridWrapper = null;
+            }
+        }
+    }
+
+    function processGridData<?=$uuid?>(data) {
+        if(typeof data.data == 'undefined'){
+            return [];
+        }
+        
+        let dataColumns = JSON.parse(`<?=json_encode($columns, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)?>`).map((col, index) => {
+            if (col.name && col.name.includes(' as ')) {
+                col.name = col.name.split(' as ')[1].trim();
+            }
+            if (!col.id) col.id = col.name || `col_${index}`;
+            return col;
+        });
+
+        const columnsToRemove = dataColumns
+            .map((col, index) => (col.label === "" || col.label === null ? index : -1))
+            .filter(index => index !== -1);
+
+        const columnNamesToRemove = columnsToRemove.map(index => {
+            const fullName = dataColumns[index].name;
+            if (fullName.includes(' as ')) {
+                return fullName.split(' as ')[1].trim();
+            }
+            return fullName;
+        });
+
+        // Filtra os dados
+        const filteredData = data.data.map(item => {
+            const filteredItem = {};
+            Object.keys(item).forEach(key => {
+                if (!columnNamesToRemove.includes(key)) {
+                    filteredItem[key] = item[key];
+                }
+            });
+            return Object.values(filteredItem);
+        });
+
+        const auxiliaryContainer = document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>');
+
+        <?php if(!empty($infiniteScroll)): ?>
+            allData<?= $uuid ?> = [...allData<?= $uuid ?>, ...data.data];
+        <?php else: ?>
+            allData<?= $uuid ?> = [...data.data];
+            if (auxiliaryContainer) auxiliaryContainer.innerHTML = "";
+        <?php endif; ?>
+
+        allData<?= $uuid ?>.forEach((rowData) => {
+            const values = Object.values(rowData);
+            const hiddenSpan = document.createElement('span');
+            hiddenSpan.classList.add('hidden');
+
+            dataColumns.forEach((col) => {
+                if (rowData.hasOwnProperty(col.name)) {
+                    hiddenSpan.setAttribute(`data-${col.name}`, rowData[col.name]);
+                }
+            });
+
+            if (auxiliaryContainer) auxiliaryContainer.appendChild(hiddenSpan);
+        });
+
+        // Adiciona ícone se rowClick ativo
+        return filteredData.map(item => {
+            <?php if($rowClick): ?>
+                item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
+            <?php endif; ?>
+            return item;
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         initializeGrid<?=$uuid?>();
 
         <?php if(!empty($columnsNames)): ?>
-            /**
-             * O código abaixo seleciona dois elementos do DOM usando seus respectivos IDs, que incluem um identificador único gerado dinamicamente
-             * através da variável `$uuid`. Esses elementos são usados para controlar a interação de um botão de toggle (abre e fecha) de um dropdown.
-             */
+
             const dropdownToggleButton<?=$uuid?> = document.getElementById("dropdownToggleButton<?=$uuid?>");
             const dropdownToggle<?=$uuid?> = document.getElementById("dropdownToggle<?=$uuid?>");
         
-            /**
-             * Gerencia a pesquisa filtrada por coluna no Grid.js, permitindo ao usuário 
-             * escolher a coluna para pesquisa e fornecer o termo de busca.
-             * 
-             * - Quando o campo de pesquisa ou a seleção de coluna são alterados, 
-             *   a URL da requisição é atualizada com os parâmetros adequados para 
-             *   filtrar os dados no servidor.
-             */
             const selectColumnSearch = document.getElementById("selectColumnSearch<?=$uuid?>");
             const inputColumnSearch = document.getElementById("inputColumnSearch<?=$uuid?>");
 
             <?php if($search): ?>
-                /*
-                * Obtém a referência ao elemento HTML de entrada (input) com o ID "searchInput$uuid".
-                * 
-                * - O "document.getElementById" é usado para selecionar o elemento HTML pelo seu ID.
-                * - "$uuid" é provavelmente uma variável PHP que está sendo interpolada para 
-                *   gerar um identificador único no lado do servidor. 
-                */
                 const inputSearch = document.getElementById("searchInput<?=$uuid?>");
             <?php endif; ?>
 
-            /**
-             * Alterna a visibilidade do menu dropdown ao clicar no botão.
-             *
-             * @param {Event} event - O evento de clique no botão do dropdown.
-             * - Interrompe a propagação para que o clique fora do menu feche o dropdown.
-             */
             dropdownToggleButton<?=$uuid?>.addEventListener("click", function(event) {
                 dropdownToggle<?=$uuid?>.classList.toggle("hidden-gridjs-component");
                 event.stopPropagation();
             });
         
-            /**
-             * Fecha o menu dropdown ao clicar fora dele.
-             *
-             * @param {Event} event - Evento de clique na janela.
-             * - Verifica se o clique ocorreu fora dos elementos dropdown e, se sim, oculta o menu.
-             */
             window.addEventListener("click", function(event) {
                 if (!dropdownToggleButton<?=$uuid?>.contains(event.target) && !dropdownToggle<?=$uuid?>.contains(event.target)) {
                     dropdownToggle<?=$uuid?>.classList.add("hidden-gridjs-component");
@@ -1227,74 +1281,17 @@
             });
 
             <?php if($search): ?>
-                /**
-                 * Configura uma funcionalidade de busca dinâmica no Grid.js.
-                 *
-                 * @param {Event} event - O evento de entrada no campo de busca.
-                 * - Captura o valor digitado, atualiza a configuração de URL do Grid.js
-                 *   para incluir o termo de busca e força a renderização com novos resultados.
-                 */
                 function updateGridWithSearch(event) 
                 {
                     const searchTerm = inputSearch.value.toLowerCase();
+                    const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
+                    url.searchParams.set('search', searchTerm);
 
                     grid<?=$uuid?>.updateConfig({
                         server: {
-                            url: `<?=$apiUrl?>?search=${searchTerm}`,
+                            url: url.toString(),
                             then: data => {
-                                let dataColumns = data.columns.map(col => {
-                                    if (col.name && col.name.includes(' as ')) {
-                                        col.name = col.name.split(' as ')[1].trim();
-                                    }
-                                    return col;
-                                })
-
-                                // Identifica os índices das colunas com label vazio ou null
-                                const columnsToRemove = dataColumns
-                                    .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                                    .filter(index => index !== -1);
-
-                                const columnNamesToRemove = columnsToRemove.map(index => {
-                                    const fullName = dataColumns[index].name;
-                                    if (fullName.includes(' as ')) {
-                                        return fullName.split(' as ')[1].trim();
-                                    }
-                                    return fullName;
-                                });
-
-                                // Filtra os dados
-                                const filteredData = data.data.map(item => {
-                                    const filteredItem = {};
-                                    Object.keys(item).forEach(key => {
-                                        if (!columnNamesToRemove.includes(key)) {
-                                            filteredItem[key] = item[key];
-                                        }
-                                    });
-                                    
-                                    return Object.values(filteredItem);
-                                });
-
-                                document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                                data.data.forEach((cellValue, colIndex) => {
-                                    const values = Object.values(cellValue);
-                                    const hiddenSpan = document.createElement('span');
-                                    hiddenSpan.classList.add('hidden');
-
-                                    values.forEach((cellValue, colIndex) => {
-                                        const column = data.columns[colIndex];
-                                        hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                                        document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                                    });
-                                });
-
-                                // Adiciona o ícone para cada linha
-                                return filteredData.map(item => {
-                                    <?php if($rowClick): ?>
-                                        item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                                    <?php endif; ?>
-                                    return item;
-                                });
+                                return processGridData<?=$uuid?>(data);
                             },
                             total: data => {
                                 totalRegistros<?=$uuid?> = data.meta.total || 0;
@@ -1305,17 +1302,11 @@
                 }
             <?php endif; ?>
 
-            /**
-             * Atualiza a tabela Grid.js com a URL de busca modificada conforme 
-             * o termo de pesquisa e a coluna selecionada.
-             * 
-             * A URL da requisição será composta pelo termo de pesquisa e pela coluna
-             * escolhida, aplicando os filtros no servidor para obter os dados.
-             */
             function updateGridWithColumnSearch() 
             {
                 const column = selectColumnSearch.value;
                 const searchTerm = inputColumnSearch.value.toLowerCase();
+                const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
 
                 document.getElementById("warningLabelColumn<?=$uuid?>").classList.add("hidden-gridjs-component");
                 document.getElementById("warningLabelSearch<?=$uuid?>").classList.add("hidden-gridjs-component");
@@ -1323,63 +1314,14 @@
                 selectColumnSearch.classList.remove("border-color-red-gridjs-component");
 
                 if (column != "" && searchTerm != "") {
+
+                    url.searchParams.set('search', `${column}:${searchTerm}`);
+
                     grid<?=$uuid?>.updateConfig({
                         server: {
-                            url: `<?=$apiUrl?>?search=${column}:${searchTerm}`,
+                            url: url.toString(),
                             then: data => {
-                                let dataColumns = data.columns.map(col => {
-                                    if (col.name && col.name.includes(' as ')) {
-                                        col.name = col.name.split(' as ')[1].trim();
-                                    }
-                                    return col;
-                                })
-
-                                // Identifica os índices das colunas com label vazio ou null
-                                const columnsToRemove = dataColumns
-                                    .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                                    .filter(index => index !== -1);
-
-                                const columnNamesToRemove = columnsToRemove.map(index => {
-                                    const fullName = dataColumns[index].name;
-                                    if (fullName.includes(' as ')) {
-                                        return fullName.split(' as ')[1].trim();
-                                    }
-                                    return fullName;
-                                });
-
-                                // Filtra os dados
-                                const filteredData = data.data.map(item => {
-                                    const filteredItem = {};
-                                    Object.keys(item).forEach(key => {
-                                        if (!columnNamesToRemove.includes(key)) {
-                                            filteredItem[key] = item[key];
-                                        }
-                                    });
-                                    
-                                    return Object.values(filteredItem);
-                                });
-
-                                document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                                data.data.forEach((cellValue, colIndex) => {
-                                    const values = Object.values(cellValue);
-                                    const hiddenSpan = document.createElement('span');
-                                    hiddenSpan.classList.add('hidden');
-
-                                    values.forEach((cellValue, colIndex) => {
-                                        const column = data.columns[colIndex];
-                                        hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                                        document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                                    });
-                                });
-
-                                // Adiciona o ícone para cada linha
-                                return filteredData.map(item => {
-                                    <?php if($rowClick): ?>
-                                        item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                                    <?php endif; ?>
-                                    return item;
-                                });
+                                return processGridData<?=$uuid?>(data)
                             },
                             total: data => {
                                 totalRegistros<?=$uuid?> = data.meta.total;
@@ -1398,23 +1340,12 @@
                 }
             }
 
-            /**
-             * A função `updateGridColumnsWithFilters` é responsável por atualizar a configuração das colunas no Grid.js com base nas colunas selecionadas.
-             * Ela verifica se o usuário selecionou ao menos uma coluna e atualiza a URL da API para refletir as colunas escolhidas.
-             *
-             * - A função captura todos os checkboxes selecionados e obtém seus valores.
-             * - Se nenhum checkbox for selecionado, exibe um alerta.
-             * - Caso contrário, a configuração do grid é atualizada com as colunas selecionadas e os dados são recuperados da API.
-             */
             function updateGridColumnsWithFilters()
             {
                 const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']:checked");
                 const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(','); 
                 const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
-
-                // const labels = request.columns
-                //     .map(column => column.label)
-                //     .filter(label => label && label.trim() !== "");
+                const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
 
                 <?php if($rowClick): ?>
                     addCustomColumn(selectedDataColumns);
@@ -1424,64 +1355,13 @@
                     alert("Por favor, selecione ao menos uma coluna.");
                     return;
                 } else {
+                    url.searchParams.set('only', selectedUriColumns);
                     grid<?=$uuid?>.updateConfig({
                         columns: selectedDataColumns,
                         server: {
-                            url: `<?=$apiUrl?>?only=${selectedUriColumns}`,
+                            url: url.toString(),
                             then: data => {
-                                let dataColumns = data.columns.map(col => {
-                                    if (col.name && col.name.includes(' as ')) {
-                                        col.name = col.name.split(' as ')[1].trim();
-                                    }
-                                    return col;
-                                })
-
-                                // Identifica os índices das colunas com label vazio ou null
-                                const columnsToRemove = dataColumns
-                                    .map((col, index) => (col.label === "" || col.label === null ? index : -1))
-                                    .filter(index => index !== -1);
-
-                                const columnNamesToRemove = columnsToRemove.map(index => {
-                                    const fullName = dataColumns[index].name;
-                                    if (fullName.includes(' as ')) {
-                                        return fullName.split(' as ')[1].trim();
-                                    }
-                                    return fullName;
-                                });
-
-                                // Filtra os dados
-                                const filteredData = data.data.map(item => {
-                                    const filteredItem = {};
-                                    Object.keys(item).forEach(key => {
-                                        if (!columnNamesToRemove.includes(key)) {
-                                            filteredItem[key] = item[key];
-                                        }
-                                    });
-                                    
-                                    return Object.values(filteredItem);
-                                });
-
-                                document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').innerHTML = "";
-
-                                data.data.forEach((cellValue, colIndex) => {
-                                    const values = Object.values(cellValue);
-                                    const hiddenSpan = document.createElement('span');
-                                    hiddenSpan.classList.add('hidden');
-
-                                    values.forEach((cellValue, colIndex) => {
-                                        const column = data.columns[colIndex];
-                                        hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
-                                        document.getElementById('auxiliarySpansServerSideGrid<?=$uuid?>').appendChild(hiddenSpan);
-                                    });
-                                });
-
-                                // Adiciona o ícone para cada linha
-                                return filteredData.map(item => {
-                                    <?php if($rowClick): ?>
-                                        item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
-                                    <?php endif; ?>
-                                    return item;
-                                });
+                                return processGridData<?=$uuid?>(data)
                             },
                             total: data => {
                                 totalRegistros<?=$uuid?> = data.meta.total;
@@ -1496,44 +1376,14 @@
                 }
             }
 
-            /*
-             * Adiciona um ouvinte de evento ("input") ao elemento `inputSearch`.
-             * 
-             * - Similar ao exemplo anterior, o evento "input" aciona a execução da função 
-             *   `updateGridWithSearch`, mas com a limitação do debounce para evitar chamadas 
-             *   excessivas (também configurado para 300ms).
-             */
             <?php if($search): ?>
                 inputSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithSearch, 300));
             <?php endif; ?>
-            
-            /*
-             * Adiciona um ouvinte de evento ("input") ao elemento `inputColumnSearch`.
-             * 
-             * - Quando o usuário digita no campo, o evento "input" é acionado.
-             * - A função `debounce$uuid` é chamada para limitar a frequência com que
-             *   a função `updateGridWithColumnSearch` é executada (neste caso, a cada 300ms).
-             * - O `$uuid` é uma variável PHP interpolada, garantindo um identificador único 
-             *   para funções relacionadas.
-             */
+
             inputColumnSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithColumnSearch, 300));
 
-            /*
-             * Adiciona um ouvinte de evento ("change") ao elemento `selectColumnSearch`.
-             * 
-             * - Diferentemente dos eventos anteriores, este evento é acionado sempre que o usuário
-             *   muda a seleção em um elemento `<select>`.
-             * - A função `updateGridWithColumnSearch` é chamada diretamente, sem debounce.
-             */
             selectColumnSearch.addEventListener("change", updateGridWithColumnSearch);
 
-            /*
-             * Seleciona todos os elementos `input` do tipo checkbox com o atributo `name` igual a 'gridColumns$uuid'.
-             * 
-             * - `document.querySelectorAll` retorna todos os elementos que correspondem ao seletor fornecido.
-             * - O seletor `"input[name='gridColumns$uuid']"` é usado para encontrar os checkboxes que têm o nome 'gridColumns' seguido de um identificador único `$uuid`.
-             * - O `$uuid` é uma variável PHP interpolada que garante que o nome do elemento seja único, evitando conflitos em páginas dinâmicas.
-             */
             document.querySelectorAll("input[name='gridColumns<?=$uuid?>']").forEach(checkbox => {
                 checkbox.addEventListener("change", updateGridColumnsWithFilters);
             });
@@ -1543,6 +1393,65 @@
     function getTotalGridjsRows<?=$idSanitize?>() {
         return totalRegistros<?=$uuid?>;
     }
+
+    <?php if(!empty($observerFunction)): ?>
+        if (target<?= $uuid ?>) {
+            let isHandlingMutation<?= $uuid ?> = false;
+
+            const observer<?= $uuid ?> = new MutationObserver(() => {
+                if (isHandlingMutation<?= $uuid ?>) return; // impede loop
+                isHandlingMutation<?= $uuid ?> = true;
+
+                clearTimeout(timeoutId<?= $uuid ?>);
+                timeoutId<?= $uuid ?> = setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        if (!target<?= $uuid ?>.isConnected) return;
+
+                        try {
+                            triggerGridObserver(grid<?= $uuid ?>, target<?= $uuid ?>, <?= $observerFunction ?>);
+                        } finally {
+                            requestAnimationFrame(() => {
+                                isHandlingMutation<?= $uuid ?> = false;
+                            });
+                        }
+                    });
+                }, 200);
+            });
+
+            observer<?= $uuid ?>.observe(target<?= $uuid ?>, { childList: true, subtree: true });
+        }
+
+        function triggerGridObserver(grid, target, observerFn) {
+            if (!observerFn || !target || !grid) return;
+    
+            updateGridSummary(target);
+
+            try {
+                const rows = target.querySelector('.gridjs-tbody').querySelectorAll('.gridjs-tr');
+                const store = grid.config?.store?.state?.data;
+                const data = store?._rows ?? [];
+
+                if (Array.isArray(data) && rows.length >= 1 && rows.length === data.length) {
+                    for (let i = 0; i < rows.length; i++) {
+                        observerFn(rows[i], data[i]);
+                    }
+                }
+            } catch (err) {
+                console.warn("Erro ao executar triggerGridObserver:", err);
+            }
+        }
+
+        function updateGridSummary(target) {
+            const summary = target.querySelector('.gridjs-summary');
+            if (!summary) return;
+
+            const store = grid<?= $uuid ?>.config?.store?.state?.data;
+
+            summary.innerHTML = `Exibindo <b>${ store._rows.length }</b> de <b>${totalRegistros<?=$uuid?>}</b> resultados`;
+        }
+
+    <?php endif; ?>
+
 </script>
 
 <?php

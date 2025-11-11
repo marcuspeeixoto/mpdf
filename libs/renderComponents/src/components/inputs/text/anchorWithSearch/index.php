@@ -118,12 +118,12 @@
 </div>
 
 <script>
-    const delay = <?= $delay ?>;
+    const delay<?= $uuid ?> = <?= $delay ?>;
     let timerAnchorInput<?= $uuid ?>;
 
     function eventAnchorWithSearch<?=$uuid?>() {
         openModal('<?=$idModal?>');
-        refreshGrid<?=$idGrid?>('{}');
+        refreshGrid<?=$idGrid?>('');
     }
 
     function eventAnchorOnInput<?= $uuid ?>(){
@@ -133,7 +133,7 @@
 
             timerAnchorInput<?= $uuid ?> = setTimeout(() => {
                 <?= $inputChangeFunction ?>(document.getElementById('<?=$id?>').value)
-            }, delay);
+            }, delay<?= $uuid ?>);
         <?php endif; ?>
     }
 </script>

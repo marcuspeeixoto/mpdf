@@ -65,10 +65,16 @@ class SendPlanoContratacaoItemCreated extends BasePNCP{
         if(!in_array($response->getStatusCode(), [200, 201])){
             if(!empty($body['erros'])){
                 $error = array_column($body['erros'], 'mensagem');
-                $errorList = 'Erros: <br>';
+                $errorList = 'Erros: <br><li><b>';
+                $arrayMessage = [];
                 foreach($error as $key => $value){
-                    $errorList .= '<li><b>'.utf8_decode($value).'</b></li>';
+                    if(!in_array($value, $arrayMessage)){
+                        $arrayMessage[] = utf8_decode($value);
+                    }
                 }
+
+                $errorList .= join('</b></li><li><b>', array_unique($arrayMessage));
+                $errorList .= '</b></li>';
                 return [
                     'status' => $response->getStatusCode(),
                     'message' => $errorList
@@ -76,16 +82,9 @@ class SendPlanoContratacaoItemCreated extends BasePNCP{
             }
             return [
                 'status' => $response->getStatusCode(),
-                'message' => utf8_decode($body['message'])
+                'message' => !empty($body['message']) ? utf8_decode($body['message']) : ''
             ];
         }
-
-        $integracao->mpci01_sequencial = $this->planocontracao->mpc01_sequencial;
-        $integracao->mpci01_response_body = json_encode($body);
-        $integracao->mpci01_response_headers = json_encode($response->getHeaders());
-        $integracao->mpci01_status = $response->getStatusCode();
-
-        $this->pcPlanoIntegracaoRepository->save($integracao);
 
         foreach($dataSendIntegration['oDataUpdate'] as $value){
             $this->pcPcItemRepository->update(
@@ -96,6 +95,13 @@ class SendPlanoContratacaoItemCreated extends BasePNCP{
                 ]
             );
         }
+        
+        $integracao->mpci01_sequencial = $this->planocontracao->mpc01_sequencial;
+        $integracao->mpci01_response_body = json_encode($body);
+        $integracao->mpci01_response_headers = json_encode($response->getHeaders());
+        $integracao->mpci01_status = $response->getStatusCode();
+
+        $this->pcPlanoIntegracaoRepository->save($integracao);
 
         return [
             'status' => $response->getStatusCode(),

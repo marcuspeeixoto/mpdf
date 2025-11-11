@@ -3,7 +3,10 @@
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Components\AutocompleteController;
 use App\Http\Controllers\IptuFotosController;
+use App\Http\Controllers\Modules\Patrimonial\Compras\Cadastros\PcMater\PcMaterController;
 use App\Http\Controllers\Modules\Patrimonial\Compras\Cadastros\PerfilAprovacaoSolicitacaoCompras\PerfilAprovacaoSolicitacaoComprasController;
+use App\Http\Controllers\Modules\Patrimonial\Compras\Procedimentos\PlanoDeContratacao\PlanoDeContratacaoController;
+use App\Http\Controllers\Modules\Patrimonial\Compras\Procedimentos\PlanoDeContratacao\PlanoDeContratacaoItensController;
 use App\Http\Controllers\Modules\Patrimonial\Licitacoes\Cadastros\IdentificacaoResponsaveisLicitacao\IdentificacaoResponsaveisLicitacaoController;
 use App\Http\Controllers\Modules\Regulacao\VeiculoDestinoController;
 use App\Http\Controllers\RedesimController;
@@ -72,6 +75,9 @@ Route::group(['middleware' => ['legacySession', 'authEcidadeUser', 'auth.basic']
         Route::get('/get-cgm', [CgmController::class, 'getCgm'])->name('datagrid.getCgm');
         Route::get('/get-tramite-perfil', [PerfilAprovacaoSolicitacaoComprasController::class, 'getTramitePerfil'])->name('datagrid.getTramitePerfil');
         Route::get('/get-tramite-cgm', [PerfilAprovacaoSolicitacaoComprasController::class, 'getTramiteCgm'])->name('datagrid.getTramiteCgm');
+        Route::get('/get-plano-contratacao', [PlanoDeContratacaoController::class, 'getPlanoContratacao'])->name('datagrid.getPlanoContratacao');
+        Route::get('/get-plano-contratacao-itens/{mpc01_codigo}', [PlanoDeContratacaoItensController::class, 'getPlanoContratacaoItens'])->name('datagrid.getPlanoContratacaoItens');
+        Route::get('/get-pc-mater', [PcMaterController::class, 'getPcMater'])->name('datagrid.getPcMater');
     });
 
     Route::prefix('regulacao')->group(function () {

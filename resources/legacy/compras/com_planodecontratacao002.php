@@ -1,1532 +1,1429 @@
 <?php
-    require("libs/db_stdlib.php");
-    require("libs/db_conecta.php");
-    include("libs/db_sessoes.php");
-    include("libs/db_usuariosonline.php");
-    include("dbforms/db_funcoes.php");
-    include("dbforms/db_classesgenericas.php");
-    include("classes/db_pcparam_classe.php");
+    use App\Support\String\StringHelper;
 
-    db_postmemory($HTTP_GET_VARS);
-    db_postmemory($HTTP_POST_VARS);
-
-    if(!empty($mpc01_data)){
-        $m40_data_dia = date('d', strtotime($mpc01_data));
-        $m40_data_mes = date('m', strtotime($mpc01_data));
-        $m40_data_ano = date('Y', strtotime($mpc01_data));
-    }
-
+    require_once("libs/renderComponents/index.php");
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
-    <title>DBSeller Informática Ltda - Página Inicial</title>
-    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <title>E-Cidade Contass - <?= StringHelper::convertToUtf8('Liberar Solicitação') ?></title>
+    <meta charset="ISO-8859-1">
+    <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
     <meta http-equiv="Expires" CONTENT="0">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="../../../FrontController.php" rel="stylesheet" type="text/css">
-    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.bundle.min.js"></script> -->
-    <?php
-        db_app::load("scripts.js");
-        db_app::load("prototype.js");
-        db_app::load("datagrid.widget.js");
-        db_app::load("strings.js");
-        db_app::load("grid.style.css");
-        db_app::load("estilos.css");
-        db_app::load("classes/dbViewAvaliacoes.classe.js");
-        db_app::load("widgets/windowAux.widget.js");
-        db_app::load("widgets/dbmessageBoard.widget.js");
-        db_app::load("dbcomboBox.widget.js");
-        db_app::load("form.js");
-        db_app::load("chart.js");
-        db_app::load("chartjs-randcolors.js");
-        db_app::load("estilos.bootstrap.css");
-        db_app::load("sweetalert.js");
-    ?>
-    <style>
-        body {
-            background-color: #CCCCCC;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-        .container {
-            margin-top: 20px; /* Espaï¿½o acima do container */
-            background-color: #FFFFFF;
-            padding: 20px;
-            max-width: 1024px; /* Largura mï¿½xima do conteï¿½do */
-            width: 100%; /* Para garantir responsividade */
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Sombra leve */
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .tdleft {
-            text-align: left;
-        }
-        .tdright {
-            text-align: right;
-        }
-        form {
-            margin-top: 10px;
-        }
-        select{
-            width: 100%;
-        }
-        .contain-buttons-plano{
-            display: flex;
-            align-items: center;
-        }
-
-        .contain-input-data{
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-        .contain-buttons-plano{
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .qtde-itens,
-        .valor-estimado{
-            font-size: 30px;
-            padding: 15px 10px;
-            display: block;
-            color: white;
-            font-weight: bold;
-        }
-
-        .valor-estimado {
-            background: #689E39;
-        }
-
-        .qtde-itens {
-            background: #2296F3;
-        }
-
-        .DBJanelaIframeTitulo{
-            text-align: left;
-        }
-
-        /* div.body-container{
-            min-height: 250px;
-            overflow-y: visible !important;
-            height: auto !important;
-        } */
-    </style>
+    <link rel="stylesheet" href="<?= url()->to('/') ?>/public/assets/css/lic_fasedelance.css">
+    <script>
+        const BASE_URL = "<?= url()->to('/') ?>";
+    </script>
+    <script type="text/javascript" src="<?= url()->to('/') ?>/public/assets/js/scripts.js"></script>
 </head>
-    <body class="container">
-        <form name="form1" id="frmPca" method="post" style="margin-top: 10px;">
-            <fieldset>
-                <legend><b>Plano de Contratação</b></legend>
-                <input type="hidden" name="mpc01_usuario" id="mpc01_usuario" value="<?= db_getsession("DB_id_usuario") ?>">
-                <input type="hidden" name="exec" id="exec" value="<?= !empty($mpc01_codigo)? 'updatePlanoContratacao' : 'createPlanoContratacao' ?>">
-                <div class="row">
-                    <div class="col-sm-2 form-group tdleft">
-                        <label for="mpc01_codigo"><b>Código: </b></label>
-                        <?php
-                            db_input(
-                                'mpc01_codigo',
-                                10,
-                                $mpc01_codigo,
-                                true,
-                                'text',
-                                3,
-                                "",
-                                "",
-                                "",
-                                "",
-                                null,
-                                "form-control"
-                            );
-                        ?>
-                    </div>
-                    <div class="col-sm-2 form-group tdleft">
-                        <label for="mpc01_ano"><b>Ano: </b></label>
-                        <select name="mpc01_ano" id="mpc01_ano" class="custom-select disabled">
-                            <option value="0">Selecione</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 form-group tdleft">
-                        <label for=""><b>Unidade Compradora: </b></label>
-                        <select name="mpc01_uncompradora" id="mpc01_uncompradora" class="custom-select disabled">
-                            <option value="0">Selecione</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-2 tdleft">
-                    <label for="mpc01_data"><b>Publicação: </b></label>
-                        <div class="contain-input-data">
-                        <?php
-                            db_input(
-                                'mpc01_data',
-                                "",
-                                (!empty($mpc01_data)? $mpc01_data : ''),
-                                true,
-                                'date',
-                                3,
-                                "",
-                                "",
-                                "",
-                                "",
-                                null,
-                                "form-control"
-                            );
-                        ?>
-                        </div>
-                    </div>
-                </div>
-                <div class="row" style="margin-top: 2em;">
-                    <div class="col-12 contain-buttons-plano">
-                        <?php if(empty($mpc01_codigo)): ?>
-                            <button class="btn btn-success" type="button" id="btnSalvar" disabled>Salvar</button>
-                        <?php else: ?>
-                            <button class="btn btn-success" type="button" id="btnPublicar" <?= !empty($mpc01_is_send_pncp) ? 'disabled' : '' ?>>Publicar</button>
-                            <button class="btn btn-danger" type="button" id="btnExcluir">Excluir</button>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </fieldset>
-        </form>
-        <br>
-        <?php if(!empty($mpc01_codigo)): ?>
-            <fieldset>
-                <legend><b>Demonstrativo de dados</b></legend>
-                <div class="row">
-                    <div class="col-12 col-sm-6">
-                        <table>
-                            <tr>
-                                <td width="30%" style="text-align: left;"><b>Valor estimado:</b></td>
-                                <td><span id="valor_estimado" class="valor-estimado"></span></td>
-                            </tr>
-                        </table>
-                        <table>
-                            <tr>
-                                <td width="30%" style="text-align: left;"><b>Qtde. de Itens:</b></td>
-                                <td><span id="qtde_itens" class="qtde-itens"></span></td>
-                            </tr>
-                        </table>
-                    </div>
-                    <div class="col-12 col-sm-6" style="margin-top: 10px;">
-                        <div
-                            id="graficoPca"
-                            data-bg = "d3f0df"
-                            data-border = "8cd8aa"
-                        >
-                            <canvas></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-12" style="text-align: left; margin-bottom: 1em;">
-                        <button class="btn btn-primary" type="button" id="btnDownloadArquivo">Baixar Arquivo</button>
-                    </div>
-                </div>
-            </fieldset>
-            <fieldset>
-                <legend><b>Itens PCA</b></legend>
-                <form id="frmPcaItens" method="post">
-                    <div class="row" style="align-items: end;">
-                        <div class="col-12 col-sm-2 tdleft">
-                            <label for=""><b>Exercicio: </b></label>
-                            <select name="exercicio" id="exercicio" class="custom-select">
-                                <option value="">Selecione</option>
-                            </select>
-                        </div>
 
-                        <div class="col-sm-2 form-group tdleft">
-                            <label for="mpc02_datap"><b>Previsão: </b></label>
-                            <div class="contain-input-data">
-                                <?php
-                                    db_input(
-                                        'mpc02_datap',
-                                        "",
-                                        "",
-                                        true,
-                                        'date',
-                                        1,
-                                        "",
-                                        "",
-                                        "",
-                                        "",
-                                        null,
-                                        "form-control",
-                                        [
-                                            'validate-required' => 'true',
-                                            'validate-date' => 'true',
-                                            'validate-date-message' => 'Informe uma data válida'
-                                        ]
-                                    );
-                                ?>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-3">
-                            <button class="btn btn-primary" type="button" id="btnProcessar" style="margin: 0 8px;">Processar</button>
-                            <button class="btn btn-success" type="button" id="btnNovoItem" style="margin: 0 8px;">Novo Item</button>
-                        </div>
-                        <div class="col-12 col-sm-5">
-                            <fieldset>
-                                <legend>Legenda</legend>
-                                <div class="row">
-                                    <div class="col-12 col-sm-4" style="background: #fff; font-weight: bold; padding: 15px;">
-                                        Itens sem PCA
-                                    </div>
-                                    <div class="col-12 col-sm-4" style="background: #D1F07C; padding: 15px; font-weight: bold;">
-                                        Itens vinculados ao PCA
-                                    </div>
-                                    <div class="col-12 col-sm-4" style="background: #4D4DFF; padding: 15px; font-weight: bold;">
-                                        Itens publicados PNCP
-                                    </div>
-                                </div>
-                            </fieldset>
-                        </div>
+<style>
+    .custom-textarea-class{
+        width: 100%;
+    }
+
+    td.gridjs-td p{
+        display: inline !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #ListaPlanoContratacaoItens table.gridjs-table .gridjs-thead th:first-child,
+    #ListaPlanoContratacaoItens table.gridjs-table .gridjs-tbody td:first-child{
+        width: 25px !important;
+    }
+
+    .custom-textarea-class{
+        width: 100%;
+    }
+    .tr-empty-change td {
+        background-color: rgba(255, 255, 255, 0.5); /* branco com 50% de opacidade */
+    }
+
+    .tr-send-pncp td {
+        background-color: rgba(77, 77, 255, 0.5) !important; /* azul com transparência */
+    }
+
+    .tr-change-pncp td {
+        background-color: rgba(209, 240, 124, 0.5) !important; /* verde-claro com transparência */
+    }
+
+    .table-vlr-estimado-qtde-itens {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .qtde-itens,
+    .valor-estimado{
+        font-size: 30px;
+        padding: 15px 10px;
+        display: block;
+        color: white;
+        font-weight: bold;
+    }
+
+    .valor-estimado {
+        background: #689E39;
+    }
+
+    .qtde-itens {
+        background: #2296F3;
+    }
+
+    .qtd-valor-loading-spinner {
+        display: inline-block;
+        width: 25px;
+        height: 25px;
+        border: 3px solid #fff;
+        border-top: 3px solid transparent;
+        border-radius: 50%;
+        animation: gridjs-spin 0.8s linear infinite;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+
+    @keyframes gridjs-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+</style>
+
+<body>
+    <?php $component->render('toast/default') ?>
+    <?php $component->render('icons') ?>
+
+    <div class="container" style="position: relative;">
+        <div class="row">
+            <div class="col-12">
+                <div class="divider-row">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Demonstrativo de Dados') ?></span>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+            <div class="col xs-12 sm-12 md-4 lg-4 xl-4">
+                <div class="row">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4">
+                        <b>Valor estimado:</b>
                     </div>
-                </form>
-                <div class="row" style="margin-top: 10px; margin-bottom: 20px;">
-                    <div class="col-12" id="containTabelaItensPlanoContratacao">
+                    <div class="col xs-12 sm-12 md-8 lg-8 xl-8">
+                        <span id="valor_estimado" class="valor-estimado">
+                            R$ <span class="qtd-valor-loading-spinner"></span>
+                        </span>
                     </div>
                 </div>
-                <div class="row" style="margin-bottom: 1em;">
-                    <div class="col-12 contain-buttons-plano">
-                        <button class="btn btn-success" type="button" id="btnSalvarItem">Salvar Itens</button>
-                        <button class="btn btn-danger" type="button" id="btnExcluirItem">Remover Itens</button>
-                        <button class="btn btn-warning " type="button" id="btnRetificar">Retificar Itens</button>
+                <div class="row">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4">
+                        <b>Qtde. de Itens:</b>
+                    </div>
+                    <div class="col xs-12 sm-12 md-8 lg-8 xl-8">
+                        <span id="qtde_itens" class="qtde-itens">
+                            <span class="qtd-valor-loading-spinner"></span>
+                        </span>
                     </div>
                 </div>
-            </fieldset>
-        <?php endif; ?>
-    </body>
-</html>
+                <div class="row">
+                    <div class="col xs-12 sm-12 md-12 lg-12 xl-12">
+                        <?php $component->render('buttons/solid', [
+                            'id' => 'downloadItensPlanoContratacao',
+                            'designButton' => 'primary',
+                            'message' => 'Baixar Arquivo',
+                            'onclick' => "downloadItensPlanoContratacao()",
+                            'size' => 'sm',
+                            'disabled' => empty($oPlanoContratacao['mpc01_is_send_pncp'])
+                        ]); ?>
+                    </div>
+                </div>
+            </div>
+            <div class="col xs-12 sm-12 md-8 lg-8 xl-8">
+                <?php $component->render('chart/pie', [
+                    'id'       => 'ChartPlanoContratacaoItems',
+                    'height'   => '255px',
+                    'position' => 'right',
+                    'callback' => 'formatLabelGraficoPlanoContratacao'
+                ]) ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="divider-row">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Dados Item Plano de Contratação') ?></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <input type="hidden" id="mpc01_codigo" name="mpc01_codigo" value="<?= $mpc01_codigo ?>">
+            <input type="hidden" id="mpcpc01_codigo" name="mpcpc01_codigo">
+            <div class="col xs-12 sm-12 md-12 md-1 lg-1 xl-1">
+                 <?php $component->render('inputs/text/simple', [
+                    'id' => 'mpc02_codigo',
+                    'placeholder' => '',
+                    'name' => 'mpc02_codigo',
+                    'label' => 'Cod. Item:',
+                    'disabled' => true
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/anchorWithSearch', [
+                    'id'                  => 'mpc02_codmater',
+                    'idModal'             => 'pcMaterModal',
+                    'idGrid'              => 'ListCodMaterListItem',
+                    'placeholder'         => 'Selecione o Item',
+                    'label'               => StringHelper::convertToUtf8('Cód. Item:'),
+                    'size'                => 'md',
+                    'inputChangeFunction' => 'codMaterSearchByNumber',
+                    'delay'               => 400
+                ]) ?>
+            </div>
+            <?php $component->render('modais/simpleModal/startModal', 
+                    [
+                        'id' => 'pcMaterModal',
+                        'size' => 'full'
+                    ], 
+                    true
+            ); ?>
+            <div style="margin-top: 40px;"></div>
+                <?php $component->render('tables/gridJs/serverSideGrid', [
+                    'id'                     => 'ListCodMaterListItem',
+                    'columns'                => $columnsPcMater,
+                    'apiUrl'                 => route('datagrid.getPcMater'),
+                    'perPage'                => 10,
+                    'search'                 => true,
+                    'sort'                   => true,
+                    'fixedHeader'            => true,
+                    'rowDoubleClick'         => true,
+                    'rowDoubleClickFunction' => 'pcMaterDoubleClick',
+                ]); ?>
+            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+            <div class="col xs-12 sm-12 md-12 md-4 lg-4 xl-4">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                    'id'               => 'descpcmater',
+                    'name'             => 'descpcmater',
+                    'label'            => 'Item:',
+                    'startIndex'       => 1,
+                    'size'             => 'md',
+                    'placeholder'      => 'Digite o item',
+                    'routeAjax'        => route('pcmater.search'),
+                    'onChangeFunction' => 'changePcMater'
+                ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/date/simple', [
+                    'id'          => 'mpcpc01_datap',
+                    'name'        => 'mpcpc01_datap',
+                    'label'       => StringHelper::convertToUtf8('Previsão:'),
+                    'size'        => 'md',
+                    'inputClass'  => 'datepicker-input',
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_categoria',
+                        'name'       => 'mpc02_categoria',
+                        'label'      => 'Categoria:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $categorias
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_qtdd',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_qtdd',
+                    'label'       => StringHelper::convertToUtf8('Qtd.:'),
+                    'placeholder' => 'Informe a quantidade'
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_vlrunit',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_vlrunit',
+                    'label'       => StringHelper::convertToUtf8('Vlr. Unit.:'),
+                    'placeholder' => StringHelper::convertToUtf8('Informe o valor unitário')
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_vlrtotal',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_vlrtotal',
+                    'label'       => StringHelper::convertToUtf8('Vlr. Total:'),
+                    'placeholder' => StringHelper::convertToUtf8('Informe o valor total'),
+                    'readonly'    => true
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_un',
+                        'name'       => 'mpc02_un',
+                        'label'      => 'Unidade:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $unidades
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-12 md-5 lg-5 xl-5">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_depto',
+                        'name'       => 'mpc02_depto',
+                        'label'      => 'Departamento:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $departamento
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_catalogo',
+                        'name'       => 'mpc02_catalogo',
+                        'label'      => StringHelper::convertToUtf8('Catálogo:'),
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $catalogos,
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-4 lg-4 xl-4">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_tproduto',
+                        'name'       => 'mpc02_tproduto',
+                        'label'      => StringHelper::convertToUtf8('Tipo de produto:'),
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $tipoProdutos,
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/anchorWithSearch', [
+                    'id'                  => 'mpc02_subgrupo',
+                    'idModal'             => 'subGrupoModal',
+                    'idGrid'              => 'ListSubGrupoItem',
+                    'placeholder'         => 'Selecione o sub grupo',
+                    'label'               => StringHelper::convertToUtf8('Cód. Sub Grupo:'),
+                    'size'                => 'md',
+                    'inputChangeFunction' => 'codSubGrupoSearchByNumber',
+                    'delay'               => 400
+                ]) ?>
+            </div>
+            <?php $component->render('modais/simpleModal/startModal', 
+                    [
+                        'id' => 'subGrupoModal',
+                        'size' => 'full'
+                    ], 
+                    true
+            ); ?>
+            <div style="margin-top: 40px;"></div>
+                <?php $component->render('tables/gridJs/serverSideGrid', [
+                    'id'                     => 'ListSubGrupoItem',
+                    'columns'                => $columnsPcSubGrupo,
+                    'apiUrl'                 => route('subgrupo.getListPcSubGrupo'),
+                    'perPage'                => 10,
+                    'search'                 => true,
+                    'sort'                   => true,
+                    'fixedHeader'            => true,
+                    'rowDoubleClick'         => true,
+                    'rowDoubleClickFunction' => 'subGrupoDoubleClick',
+                ]); ?>
+            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+            <div class="col xs-12 sm-12 md-12 md-5 lg-5 xl-5">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                        'id'               => 'descsubgrupo',
+                        'name'             => 'descsubgrupo',
+                        'label'            => 'Sub Grupo:',
+                        'startIndex'       => 1,
+                        'size'             => 'md',
+                        'placeholder'      => 'Digite o sub grupo',
+                        'routeAjax'        => route('subgrupo.search'),
+                        'onChangeFunction' => 'changeSubGrupo'
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'salvarItemPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Salvar',
+                'onclick' => "salvarItemPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'LimparItemPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Limpar'),
+                'onclick' => "LimparItemPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="divider-row">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Itens Plano de Contração') ?></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col x-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id' => 'exercicio',
+                        'name' => 'exercicio',
+                        'label' => 'Exercicio:',
+                        'size' => 'md',
+                        'options' => $exercicios,
+                        'selected' => !empty($oPlanoContratacao['mpc01_ano']) ? $oPlanoContratacao['mpc01_ano'] : null
+                    ]) 
+                ?>
+            </div>
+            <div class="col x-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/date/simple', [
+                    'id'          => 'previsao',
+                    'name'        => 'previsao',
+                    'label'       => StringHelper::convertToUtf8('Previsão:'),
+                    'size'        => 'md',
+                    'inputClass'  => 'datepicker-input',
+                ]) ?>
+            </div>
+            <div class="col x-12 sm-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                    'id'               => 'subgrupo',
+                    'name'             => 'subgrupo',
+                    'label'            => 'Subgrupo:',
+                    'startIndex'       => 1,
+                    'size'             => 'md',
+                    'placeholder'      => 'Digite o subgrupo',
+                    'routeAjax'        => route('subgrupo.search'),
+                ]);
+                ?>
+            </div>
+            <div class="col x-12 sm-12 md-5 lg-5 xl-5">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                        'id'          => 'elementoDespesas',
+                        'name'        => 'elementoDespesas',
+                        'label'       => 'Elemento de despesa:',
+                        'startIndex'  => 1,
+                        'size'        => 'md',
+                        'placeholder' => 'Digite o elemento',
+                        'routeAjax'   => route('orcelemento.search'),
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'processarFiltroItensPlanoContratacao',
+                'designButton' => 'primary',
+                'message' => 'Processar',
+                'onclick' => "processarFiltroItensPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+            <?php $component->render('buttons/solid', [
+                'id' => 'limparFiltroItensPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Limpar'),
+                'onclick' => "limparFiltroItensPlanoContratacao()",
+                'size' => 'sm',
+            ]); ?>
+        </div>
+
+        <hr style="border: 1px solid #ccc; margin: 15px 0 25px;">
+
+        <div class="row" style="margin-bottom: 3em;">
+            <div class="col xs-12 sm-12 md-12 lg-12 xl-12">
+                <?php $component->render('tables/gridJs/serverSideGrid', [
+                    'id'                         => 'ListaPlanoContratacaoItens',
+                    'emptyTableFirstLoadMessage' => StringHelper::convertToUtf8('Ops, nenhum item encontrado.'),
+                    'columns'                    => $columns,
+                    'apiUrl'                     => route('datagrid.getPlanoContratacaoItens', $mpc01_codigo),
+                    'perPage'                    => 20,
+                    'search'                     => true,
+                    'sort'                       => true,
+                    'fixedHeight'                => '400px',
+                    'rowClick'                   => true,
+                    'multiSelect'                => true,
+                    'rowClickFunction'           => 'changeItemPlanoContratacao',
+                    'fixedHeader'                => true,
+                    'editFunction'               => 'editItemPlanoContratacao',
+                    'deleteFunction'             => 'deleteItemPlanoContratacao',
+                    'observerFunction'           => 'observerLoadItemPlanoContratacao',
+                    'infiniteScroll'             => true
+                ]); ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-6 lg-6 xl-6">
+            </div>
+            <div class="col xs-12 sm-12 md-6 lg-6 xl-6">
+                <div class="row" style="column-gap: 0;">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #fff; font-weight: bold; padding: 15px;">
+                        Itens sem PCA
+                    </div>
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #D1F07C; padding: 15px; font-weight: bold;">
+                        Itens vinculados ao PCA
+                    </div>
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #4D4DFF; padding: 15px; font-weight: bold;">
+                        Itens publicados PNCP
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'salvarItensPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Salvar Itens',
+                'onclick' => "salvarItensPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+            <?php $component->render('buttons/solid', [
+                'id' => 'retificarItensPlanoContratacao',
+                'designButton' => 'warning',
+                'message' => 'Retificar Itens',
+                'onclick' => "retificarItensPlanoContratacao()",
+                'size' => 'sm',
+            ]); ?>
+            <?php $component->render('buttons/solid', [
+                'id' => 'removerItensPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => 'Remover Itens',
+                'onclick' => "removerItensPlanoContratacao()",
+                'size' => 'sm',
+            ]); ?>
+        </div>
+
+    </div>
+
+    <?php $component->render('modais/simpleModal/startModal', [
+        'title' => StringHelper::convertToUtf8('Remoção'),
+        'id' => 'messageDeleteItemPlanoContratacaoModal',
+        'size' => 'sm'
+    ], true); ?>
+        <div class="row">
+            <div class="col-12" style="text-align: center;">
+                <i class="icon exclamation-triangle warning" style="margin: 0px; width: 60px; height: 60px;"></i>
+            </div>
+            <div id="messageDeleteItem" class="col-12"></div>
+            <div class="col-12" id="containInputTextareaJustificativaItemPlanoContratacao" style="display: none;">
+                <?php $component->render('inputs/textarea/simple', [
+                    'id' => 'inputJustificativaRemocaoItemPlanoContratacao',
+                    'placeholder' => StringHelper::convertToUtf8('Informe a justificativa'),
+                    'label' => '',
+                    'name' => 'inputJustificativaRemocaoItemPlanoContratacao',
+                    'inputClass' => 'custom-textarea-class',
+                    'value' => '',
+                ]) ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="margin-top: 20px; max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'removeItemPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Sim, continuar!',
+                'onclick' => "removeItemPlanoContratacao()"
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'fecharMessageDeleteItemPlanoContratacaoModal',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Fechar'),
+                'onclick' => "closeModal(`messageDeleteItemPlanoContratacaoModal`)"
+            ]); ?>
+        </div>
+    <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+    <?php $component->render('modais/simpleModal/startModal', [
+        'title' => StringHelper::convertToUtf8('Retificação'),
+        'id' => 'messageRetificacaoItemPlanoContratacaoModal',
+        'size' => 'sm'
+    ], true); ?>
+        <div class="row">
+            <div class="col-12" style="text-align: center;">
+                <i class="icon exclamation-triangle warning" style="margin: 0px; width: 60px; height: 60px;"></i>
+            </div>
+            <div class="col-12">
+                <b><?= StringHelper::convertToUtf8('Deseja realmente realizar a retificação dos itens?') ?></b>
+            </div>
+            <div class="col-12" id="containInputTextareaJustificativaItemPlanoContratacao">
+                <?php $component->render('inputs/textarea/simple', [
+                    'id' => 'inputJustificativaRetificacaoItemPlanoContratacao',
+                    'placeholder' => StringHelper::convertToUtf8('Informe a justificativa'),
+                    'label' => '',
+                    'name' => 'inputJustificativaRetificacaoItemPlanoContratacao',
+                    'inputClass' => 'custom-textarea-class',
+                    'value' => '',
+                ]) ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="margin-top: 20px; max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'retificacaoItemPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Sim, continuar!',
+                'onclick' => "retificacaoItemPlanoContratacao()"
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'fecharMessageDeleteItemPlanoContratacaoModal',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Fechar'),
+                'onclick' => "closeModal(`messageRetificacaoItemPlanoContratacaoModal`)"
+            ]); ?>
+        </div>
+    <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+    <?= $component->render('loading', ['id' => 'loadingPublicacaoPlanoContratacao', 'show' => false ]); ?>
+    <?= $component->render('tooltip/default', ['id' => 'tooltipDescricao']) ?>
+    <?= $component->render('mask/cleave') ?>
+</body>
+
 <script>
+    const urlGridItens = '<?= route('datagrid.getPlanoContratacaoItens', $mpc01_codigo) ?>';
     const mpc01_codigo = '<?= $mpc01_codigo ?>';
-    const mpc01_ano = '<?= $mpc01_ano ?>';
-    const mpc01_uncompradora = '<?= $mpc01_uncompradora ?>';
-    const btnSalvar = document.getElementById('btnSalvar');
-    const btnPublicar = document.getElementById('btnPublicar');
-    const btnExcluir = document.getElementById('btnExcluir');
-    const btnRetificar = document.getElementById('btnRetificar');
-    const btnNovoItem = document.getElementById('btnNovoItem');
-    const btnProcessar = document.getElementById('btnProcessar');
-    const btnSalvarItem = document.getElementById('btnSalvarItem');
-    const btnExcluirItem = document.getElementById('btnExcluirItem');
-    const btnDownloadArquivo = document.getElementById('btnDownloadArquivo');
-    const charts = document.getElementById('graficoPca');
-    const formatter = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }));
-    const eventoClick = new Event('click');
-    const oGridPlanoContratacaoItem = new DBGrid('containTabelaItensPlanoContratacao');
-    const url = 'com_planodecontratacao.RPC.php';
-    const colorEmptyChange = '#fff';
-    const colorSendPncp = '#4D4DFF';
-    const colorChangePncp = '#D1F07C';
-    let itensChange = [];
-    let dataChat = null;
-    let limit = 15;
-    let paginaAtual = 1;
+    const wrappers = document.querySelectorAll('#ListaPlanoContratacaoItens, #ListCodMaterListItem');
+    const observer = new MutationObserver(() => {
+        document.querySelectorAll('.content-cell-descricao, .content-cell-descricao, .content-cell-complemento, .content-cell-desc_elemento, .content-cell-sub_grupo, .content-cell-elemento').forEach(cell => {
+            const p = cell.querySelector('p');
+            const span = cell.querySelector('span');
 
-    function js_getAnos(){
-        let oParam = {};
-        oParam.exec = "exercicio";
-        oParam.loadmore = 5;
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: js_loadAnos
-            }
-        );
-    }
+            const pId = p ? p.id : null;
+            const spanId = span ? span.id : null;
 
-    function js_loadAnos(oAjax){
-        let oRetorno = JSON.parse(oAjax.responseText)
-        let selectAno = document.getElementById('mpc01_ano');
-        let selectExercicio = document.getElementById('exercicio');
-
-        let anos = oRetorno.anos;
-        const anoAtual = new Date().getFullYear();
-        Object.entries(anos).forEach(([oAno, iSeq]) => {
-            const option = document.createElement('option');
-            option.value = iSeq;
-            option.text = oAno;
-
-            if(iSeq == mpc01_ano){
-                option.selected = true;
-            }
-            selectAno.appendChild(option);
-
-            if(selectExercicio != null && oAno <= anoAtual){
-                const optionExercicio = document.createElement('option');
-                optionExercicio.value = iSeq;
-                optionExercicio.text = oAno;
-
-                selectExercicio.appendChild(optionExercicio);
-            }
-
-            checkButtonSalvar();
-        })
-    }
-
-    // ****************************** UNIDADE COMPRADORA ****************************
-    function js_getUnidadeCompradoras(){
-        let oParam = {}
-        oParam.exec = "unidadeCompradora"
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: js_loadUnidadeCompradora
-            }
-        );
-    }
-
-    function js_loadUnidadeCompradora(oAjax) {
-        let oRetorno = JSON.parse(oAjax.responseText)
-
-        let selectUnidadeCompradora = document.getElementById('mpc01_uncompradora');
-
-        let unidades = oRetorno.unidadeCompradora;
-        unidades.forEach((oValue, iSeq) => {
-            const option = document.createElement('option');
-            option.value = oValue.codigo;
-            option.text = oValue.nomeinst;
-
-            if(mpc01_uncompradora == oValue.codigo){
-                option.selected = true;
-            }
-
-            selectUnidadeCompradora.appendChild(option);
-        });
-        checkButtonSalvar();
-    }
-
-    // ****************************** DADOS PCA ****************************
-    if(btnSalvar != null){
-        btnSalvar.addEventListener('click', function(e){
-            e.preventDefault();
-            const formData = serializarFormulario(document.getElementById('frmPca'));
-            let oAjax = new Ajax.Request(
-                url,
-                {
-                    method: 'post',
-                    parameters: 'json=' + formData,
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
-                        let currentUrl = new URL(window.location.href);
-
-                        parent.loadingPlanoContratacoes();
-                        currentUrl.searchParams.set('mpc01_codigo', oRetorno.planoContratacao.mpc01_codigo);
-                        currentUrl.searchParams.set('mpc01_ano', oRetorno.planoContratacao.mpc01_ano);
-                        currentUrl.searchParams.set('mpc01_uncompradora', oRetorno.planoContratacao.mpc01_uncompradora);
-                        currentUrl.searchParams.set('mpc01_data', oRetorno.planoContratacao.mpc01_data);
-                        currentUrl.searchParams.set('mpc01_usuario', oRetorno.planoContratacao.mpc01_usuario);
-                        window.location.href = currentUrl.toString();
-                    }
-                }
-            );
-        });
-    }
-
-    if(btnPublicar != null){
-        btnPublicar.addEventListener("click", function(e){
-            e.preventDefault();
-            let oParam = {};
-            oParam.exec = "publicarPlanoContratacao";
-            oParam.mpc01_codigo = mpc01_codigo;
-
-            Swal.fire({
-                title: 'Aguarde...',
-                text: 'Estamos processando sua solicitação.',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-
-            let oAjax = new Ajax.Request(
-                url,
-                {
-                    method: 'post',
-                    parameters: 'json=' + Object.toJSON(oParam),
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
-                        if(oRetorno.status == 201 || oRetorno.status == 200){
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Sucesso!',
-                                text: oRetorno.message,
-                            });
-                            btnPublicar.disabled = true;
-                            btnExcluir.disabled = false;
-                            btnDownloadArquivo.disabled = false;
-                            loadingPlanoContratacaosItens();
-                            parent.loadingPlanoContratacoes();
-                            checkPlano();
-                            return false;
-                        }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro!',
-                            html: oRetorno.message,
-                        });
-                    }
-                }
-            );
-        });
-    }
-
-    if(btnExcluir != null){
-        btnExcluir.addEventListener("click", function(e){
-            e.preventDefault();
-            Swal.fire({
-                title: 'O plano de contratação será removido do PNCP, deseja continuar?',
-                text: "Essa ação não pode ser desfeita!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sim, excluir!',
-                cancelButtonText: 'Cancelar',
-                input: 'textarea',
-                inputLabel: 'Justificativa',
-                inputPlaceholder: 'Digite a justificativa...',
-                inputAttributes: {
-                    'aria-label': 'Digite sua justificativa'
-                },
-                inputValidator: (value) => {
-                    if (!value) {
-                        return 'O texto não pode estar vazio!';
-                    } else if (value.length > 255) {
-                        return 'O texto não pode exceder 255 caracteres!';
-                    }
-                },
-                inputAttributes: {
-                    'aria-label': 'Digite sua justificativa'
-                },
-                didOpen: () => {
-                    const textarea = Swal.getInput();
-                    // Cria um elemento para exibir a contagem de caracteres
-                    const charCountDisplay = document.createElement('div');
-
-                    charCountDisplay.style.marginTop = '0.5em';
-                    charCountDisplay.style.marginLeft = '3em';
-                    charCountDisplay.style.marginRight = '3em';
-                    charCountDisplay.style.marginBottom = '3 px';
-                    charCountDisplay.style.fontSize = '12px';
-                    charCountDisplay.style.color = '#666';
-                    charCountDisplay.style.textAlign = 'right';
-                    charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-
-                    // Adiciona o contador logo após o textarea
-                    textarea.insertAdjacentElement('afterend',charCountDisplay);
-
-                    // Atualiza a contagem de caracteres em tempo real
-                    const updateCharCount = () => {
-                        charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-                    };
-
-                    textarea.addEventListener('input', updateCharCount);
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Aguarde...',
-                        text: 'Estamos processando sua solicitação.',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
-
-                    let oParam = {};
-                    oParam.exec = 'RemovePlanoContratacaoPncp';
-                    oParam.mpc01_codigo = mpc01_codigo;
-                    oParam.justificativa = result.value;
-
-                    new Ajax.Request(
-                        url,
-                        {
-                            method: 'post',
-                            parameters: 'json=' + Object.toJSON(oParam),
-                            onComplete: (oAjax) => {
-                                let oRetorno = JSON.parse(oAjax.responseText);
-                                if(oRetorno.status == 200 || oRetorno.status == 201){
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Sucesso!',
-                                        text: oRetorno.message,
-                                    });
-                                    btnPublicar.disabled = false;
-                                    btnExcluir.disabled = true;
-                                    btnDownloadArquivo.disabled = true;
-                                    loadingPlanoContratacaosItens();
-                                    parent.loadingPlanoContratacoes();
-                                    checkPlano();
-                                    return false;
-                                }
-
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Erro!',
-                                    text: oRetorno.message
-                                });
-                            }
-                        }
-                    );
-                }
-            });
-        });
-    }
-
-    if(btnNovoItem != null){
-        btnNovoItem.addEventListener('click', function(e){
-            e.preventDefault();
-            let currentUrl = new URL('com_planodecontratacao003.php', window.location.href);
-            currentUrl.searchParams.set('mpc01_codigo', mpc01_codigo);
-            currentUrl.searchParams.set('mpc01_uncompradora', mpc01_uncompradora);
-
-            if(typeof db_iframe_plano_item_plano_contratacao != 'undefined'){
-                window.scroll({
-                    top: 0,
-                    left: 0,
-                    behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-                })
-                db_iframe_plano_item_plano_contratacao.jan.location.href = currentUrl.toString();
-                db_iframe_plano_item_plano_contratacao.show();
-                return false;
-            }
-
-            let frame = js_OpenJanelaIframe(
-                '',
-                'db_iframe_plano_item_plano_contratacao',
-                currentUrl.toString(),
-                'Plano de Contratação Item > Inclusão',
-                false
-            );
-
-            if(frame){
-                frame.setAltura("100%");
-                frame.setLargura("100%");
-                frame.hide();
-                btnNovoItem.dispatchEvent(eventoClick);
+            if(pId && spanId){
+                createTooltiptooltipDescricao(pId, spanId, { position: 'bottom' });
             }
         });
+    });
+
+    const eventInput = new Event('input', { bubbles: true });
+    const eventBlur = new Event('blur', { bubbles: true });
+    const colorEmptyChange = 'tr-empty-change'
+    const colorSendPncp = 'tr-send-pncp'
+    const colorChangePncp = 'tr-change-pncp'
+    let itensPlanoContratacaoCheck = [];
+
+    wrappers.forEach(wrapper => {
+        observer.observe(wrapper, { childList: true, subtree: true });
+    })
+
+    new Cleave('#mpcpc01_qtdd', {
+        numeral: true,
+        numeralDecimalScale: 0,
+        numeralThousandsGroupStyle: 'none'
+    });
+
+    new Cleave('#mpcpc01_vlrunit', {
+        numeral: true,
+        numeralThousandsGroupStyle: 'thousand',
+        delimiter: '.',
+        numeralDecimalMark: ',',
+        numeralDecimalScale: 4
+    });
+
+    new Cleave('#mpcpc01_vlrtotal', {
+        numeral: true,
+        numeralThousandsGroupStyle: 'thousand',
+        delimiter: '.',
+        numeralDecimalMark: ',',
+        numeralDecimalScale: 4
+    });
+
+    document.getElementById('mpcpc01_qtdd').addEventListener('blur', calcValorTotal);
+    document.getElementById('mpcpc01_vlrunit').addEventListener('blur', calcValorTotal);
+
+    function calcValorTotal(){
+        let qtd = parseFloat(document.getElementById('mpcpc01_qtdd').value.replace('.', '').replaceAll(',', '.'));
+        let valorUnit = parseFloat(document.getElementById('mpcpc01_vlrunit').value.replace('.', '').replaceAll(',', '.'));
+        let valorTotal = (qtd || 0) * (valorUnit || 0);
+        document.getElementById('mpcpc01_vlrtotal').value = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(valorTotal);
     }
 
-    if(btnProcessar != null){
-        btnProcessar.addEventListener('click', function(e){
-            e.preventDefault();
-            loadingPlanoContratacaosItens();
-        });
-    }
+    function processarFiltroItensPlanoContratacao(){
+        let url = `${urlGridItens}?`;
+        let exercicio = getSelectValues_exercicio();
+        let previsao = document.getElementById('previsao').value;
+        let subgrupo = getSelectValues_subgrupo();
+        let elementoDespesas = getSelectValues_elementoDespesas();
 
-    if(btnSalvarItem != null){
-        btnSalvarItem.addEventListener('click', async function(e){
-            e.preventDefault();
-            if(typeof document.getElementById('mpc02_datap') == 'undefined' || document.getElementById('mpc02_datap').value.length <= 0){
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Para salvar os itens é necessário informar a previsão.',
-                });
-                return false;
-            }
-
-            // let itensChange = getItensChange();
-            if(itensChange.length <= 0){
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Nenhum item selecionado.',
-                });
-                return false;
-            }
-
-            if(!isValidDate(document.getElementById('mpc02_datap').value)){
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Informe uma data válida',
-                });
-                document.getElementById('mpc02_datap').value = '';
-                return false;
-            }
-
-            let oParam = {};
-            oParam.exec = 'createPlanoContratacaoPcPcItem';
-            oParam.mpc01_codigo = mpc01_codigo;
-            oParam.itens = itensChange;
-            oParam.mpc02_datap = document.getElementById('mpc02_datap').value;
-
-            Swal.fire({
-                title: 'Aguarde...',
-                text: 'Estamos processando sua solicitação.',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-            new Ajax.Request(
-                url,
-                {
-                    method: 'post',
-                    parameters: 'json=' + Object.toJSON(oParam),
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
-                        if(oRetorno.planoContratacaoPcPcItem != null && oRetorno.planoContratacaoPcPcItem.length > 0){
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Sucesso!',
-                                text: 'Item(s) salvo(s) com sucesso!',
-                            });
-                            // document.getElementById('exercicio').selectedIndex = 0;
-                            // document.getElementById('mpc02_datap').value = '';
-                            itensChange = [];
-                            loadingPlanoContratacaosItens(paginaAtual);
-                            return false;
-                        }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro!',
-                            text: 'Ops, ocorreu um erro ao salvar os itens por favor tente novamente!',
-                        });
-                    }
-                }
-            );
-        });
-    }
-
-    if(btnRetificar != null){
-        btnRetificar.addEventListener("click", function(e){
-            e.preventDefault();
-            // let itensChange = getItensChange();
-            if(itensChange.length <= 0){
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Nenhum item selecionado.',
-                });
-                return false;
-            }
-
-            Swal.fire({
-                title: 'Deseja realmente realizar a retificação dos itens?',
-                input: 'textarea',
-                inputLabel: 'Justificativa',
-                inputPlaceholder: 'Digite a justificativa...',
-                inputValidator: (value) => {
-                    if (!value) {
-                        return 'O texto não pode estar vazio!';
-                    } else if (value.length > 255) {
-                        return 'O texto não pode exceder 255 caracteres!';
-                    }
-                },
-                inputAttributes: {
-                    'aria-label': 'Digite sua justificativa'
-                },
-                didOpen: () => {
-                    const textarea = Swal.getInput();
-                    // Cria um elemento para exibir a contagem de caracteres
-                    const charCountDisplay = document.createElement('div');
-
-                    charCountDisplay.style.marginTop = '0.5em';
-                    charCountDisplay.style.marginLeft = '3em';
-                    charCountDisplay.style.marginRight = '3em';
-                    charCountDisplay.style.marginBottom = '3 px';
-                    charCountDisplay.style.fontSize = '12px';
-                    charCountDisplay.style.color = '#666';
-                    charCountDisplay.style.textAlign = 'right';
-                    charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-
-                    // Adiciona o contador logo após o textarea
-                    textarea.insertAdjacentElement('afterend',charCountDisplay);
-
-                    // Atualiza a contagem de caracteres em tempo real
-                    const updateCharCount = () => {
-                        charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-                    };
-
-                    textarea.addEventListener('input', updateCharCount);
-                },
-                showCancelButton: true,
-                confirmButtonText: 'Enviar',
-                cancelButtonText: 'Cancelar',
-                preConfirm: (inputValue) => {
-                    if (!inputValue) {
-                        Swal.showValidationMessage('A justificativa é obrigatória.');
-                    }
-                    return inputValue;
-                }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        Swal.fire({
-                            title: 'Aguarde...',
-                            text: 'Estamos processando sua solicitação.',
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            }
-                        });
-
-                        let oParam = {};
-                        oParam.exec = 'retificarPlanoItemContratacao';
-                        oParam.mpc01_codigo = mpc01_codigo;
-                        oParam.justificativa = result.value;
-                        oParam.itens = itensChange;
-
-                        let oAjax = new Ajax.Request(
-                            url,
-                            {
-                                method: 'post',
-                                parameters: 'json=' + Object.toJSON(oParam),
-                                onComplete: (oAjax) => {
-                                    let oRetorno = JSON.parse(oAjax.responseText);
-                                    if(oRetorno.status == 201 || oRetorno.status == 200){
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'Sucesso!',
-                                            text: oRetorno.message,
-                                        });
-
-                                        itensChange = [];
-                                        loadingPlanoContratacaosItens(paginaAtual);
-                                        return false;
-                                    }
-
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Erro!',
-                                        html: oRetorno.message,
-                                    });
-                                }
-                            }
-                        );
-                    }
-                });
-        });
-    }
-
-    if(btnExcluirItem != null){
-        btnExcluirItem.addEventListener('click', function(e){
-            e.preventDefault();
-            // let itens = getItensChange();
-            if(itensChange.length <= 0){
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Nenhum item selecionado.',
-                });
-                return false;
-            }
-
-            let bIsSendPcnp = itensChange.some(function(item){
-                const { mpcpc01_is_send_pncp } = item
-                return mpcpc01_is_send_pncp == 1;
-            });
-
-            let json = {};
-            if(bIsSendPcnp){
-                json = {
-                    title: 'O item também será removido do PNCP, deseja continuar?',
-                    text: "Essa ação não pode ser desfeita!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sim, excluir!',
-                    cancelButtonText: 'Cancelar',
-                    input: 'textarea',
-                    inputLabel: 'Justificativa',
-                    inputPlaceholder: 'Digite a justificativa...',
-                    inputValidator: (value) => {
-                        if (!value) {
-                            return 'O texto não pode estar vazio!';
-                        } else if (value.length > 255) {
-                            return 'O texto não pode exceder 255 caracteres!';
-                        }
-                    },
-                    inputAttributes: {
-                        'aria-label': 'Digite sua justificativa'
-                    },
-                    didOpen: () => {
-                        const textarea = Swal.getInput();
-                        // Cria um elemento para exibir a contagem de caracteres
-                        const charCountDisplay = document.createElement('div');
-
-                        charCountDisplay.style.marginTop = '0.5em';
-                        charCountDisplay.style.marginLeft = '3em';
-                        charCountDisplay.style.marginRight = '3em';
-                        charCountDisplay.style.marginBottom = '3 px';
-                        charCountDisplay.style.fontSize = '12px';
-                        charCountDisplay.style.color = '#666';
-                        charCountDisplay.style.textAlign = 'right';
-                        charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-
-                        // Adiciona o contador logo após o textarea
-                        textarea.insertAdjacentElement('afterend',charCountDisplay);
-
-                        // Atualiza a contagem de caracteres em tempo real
-                        const updateCharCount = () => {
-                            charCountDisplay.textContent = `Caracteres Digitados: ${textarea.value.length} - Limite 255`;
-                        };
-
-                        textarea.addEventListener('input', updateCharCount);
-                    }
-                };
-            } else {
-                json = {
-                    title: 'Você tem certeza que deseja excluir o(s) item(s)?',
-                    text: "Essa ação não pode ser desfeita!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sim, excluir!',
-                    cancelButtonText: 'Cancelar',
-                }
-            }
-
-
-            Swal.fire(json).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Aguarde...',
-                        text: 'Estamos processando sua solicitação.',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
-
-                    let oParam = {};
-                    oParam.exec = 'removePlanoContratacaoPcPcItem';
-                    oParam.mpc01_codigo = mpc01_codigo;
-                    oParam.itens = itensChange;
-                    oParam.justificativa = result.value;
-
-                    new Ajax.Request(
-                        url,
-                        {
-                            method: 'post',
-                            parameters: 'json=' + Object.toJSON(oParam),
-                            onComplete: (oAjax) => {
-                                let oRetorno = JSON.parse(oAjax.responseText);
-                                if(oRetorno.message != null && oRetorno.message.length > 0){
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Sucesso!',
-                                        text: 'Item(s) removido(s) com sucesso!',
-                                    });
-                                    itensChange = [];
-                                    loadingPlanoContratacaosItens();
-                                    return false;
-                                }
-
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Erro!',
-                                    text: 'Ops, ocorreu um erro ao remover os itens por favor tente novamente!',
-                                });
-                            }
-                        }
-                    );
-                }
-            });
-        });
-    }
-
-    if(btnDownloadArquivo != null){
-        btnDownloadArquivo.addEventListener('click', function(e){
-            e.preventDefault();
-            Swal.fire({
-                title: 'Aguarde...',
-                text: 'Estamos processando sua solicitação.',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-
-            let oParam = {};
-            oParam.exec = 'downloadArquivosPlanoContratacao';
-            oParam.mpc01_codigo = mpc01_codigo;
-            new Ajax.Request(
-                url,
-                {
-                    method: 'post',
-                    parameters: 'json=' + Object.toJSON(oParam),
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
-                        if(oRetorno.arquivo && oRetorno.arquivo.length > 0){
-                            const csvContent = oRetorno.arquivo;
-                            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                            const url = URL.createObjectURL(blob);
-
-                            // Cria um link de download e simula um clique
-                            const link = document.createElement("a");
-                            link.href = url;
-                            link.download = oRetorno.name;
-                            link.style.visibility = "hidden";
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-
-                            // Revoga o URL para liberar memória
-                            URL.revokeObjectURL(url);
-
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Sucesso!',
-                                text: 'Download realizado com sucesso!',
-                            });
-                            return false;
-                        }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro!',
-                            text: 'Ops, ocorreu um erro ao realizar o download por favor tente novamente!',
-                        });
-                    }
-                }
-            );
-        })
-    }
-
-    // ****************************** TABELA ****************************´
-
-    function js_gridPlanoContratacoesItens(){
-        oGridPlanoContratacaoItem.nameInstance = 'oGridPlanoContratacaoItem';
-        oGridPlanoContratacaoItem.setCheckbox(0);
-        oGridPlanoContratacaoItem.setCellAlign([
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center',
-            'center'
-        ]);
-
-        oGridPlanoContratacaoItem.setCellWidth([
-            '1%',
-            '10%',
-            '35%',
-            '18%',
-            '6%',
-            '10%',
-            '9%',
-            '8%',
-            '1%',
-            '1%'
-        ]);
-
-        oGridPlanoContratacaoItem.setHeader([
-            'checkbox',
-            'Código',
-            'Descrição',
-            'Unidade',
-            'Qtd.',
-            'Vlr. Unitário',
-            'Vlr Total',
-            'Opção',
-            'lineColor',
-            'json'
-        ]);
-
-        oGridPlanoContratacaoItem.allowSelectColumns(true);
-        oGridPlanoContratacaoItem.setHeight(250);
-        oGridPlanoContratacaoItem.aHeaders[1].lDisplayed = false;
-        oGridPlanoContratacaoItem.aHeaders[9].lDisplayed = false;
-        oGridPlanoContratacaoItem.aHeaders[10].lDisplayed = false;
-        oGridPlanoContratacaoItem.show(document.getElementById('containTabelaItensPlanoContratacao'));
-        oGridPlanoContratacaoItem.clearAll(true);
-        oGridPlanoContratacaoItem.inicializaTooltip();
-
-        oGridPlanoContratacaoItem.selectSingle = function(oCheckbox, sRow, oRow){
-            getItensChange(oRow);
+        if(exercicio){
+            url += `&exercicio=${exercicio}`
         }
 
-        oGridPlanoContratacaoItem.paginatorInitialize((pageNumber) => {
-            loadingPlanoContratacaosItens(pageNumber, false);
-        });
+        if(previsao){
+            url += `&mpc02_datap=${previsao}`;
+        }
+
+        if(subgrupo){
+            url += `&subgrupo=${subgrupo}`
+        }
+
+        if(elementoDespesas){
+            url += `&elementoDespesas=${elementoDespesas}`;
+        }
+
+        refreshGridListaPlanoContratacaoItens(url);
     }
 
-    function loadingPlanoContratacaosItens(offset = 1, reloadGrafico = true){
-        let oParam = {};
-        oParam.exec = 'listagemPlanoContratacaoItens';
-        oParam.exercicio = document.getElementById('exercicio').value;
-        oParam.mpc01_codigo = mpc01_codigo;
-        oParam.offset = offset;
-        oParam.limit = limit;
-        oGridPlanoContratacaoItem.showLoading();
-        paginaAtual = offset;
-        new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: function(oAjax){
-                    let oRetorno = JSON.parse(oAjax.responseText)
-                    oGridPlanoContratacaoItem.clearAll(true);
-                    if((oRetorno.planoContratacaoItens == null || oRetorno.planoContratacaoItens.length <= 0) && document.getElementById('exercicio').value){
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Atenção!',
-                            text: 'Ops, não existem itens para o exercicio selecionado!',
-                        });
-                        oGridPlanoContratacaoItem.hideLoading();
-                        return false;
-                    }
-                    oRetorno.planoContratacaoItens.forEach(function(oValue, iSeq){
-                        let aLinha = new Array();
-                        aLinha[0] = iSeq;
-                        aLinha[1] = oValue.mpc02_codmater || '-';
-                        aLinha[2] = `<div class="tooltip-target" data-tooltip="${oValue.pc01_descrmater}">${oValue.pc01_descrmater}</div>`;
-                        aLinha[3] = oValue.m61_descr;
-                        aLinha[4] = parseInt(oValue.mpcpc01_qtdd || oValue.mpc02_qtdd);
-                        aLinha[5] = formatter.format(oValue.mpcpc01_vlrunit || oValue.mpc02_vlrunit);
-                        aLinha[6] = formatter.format(oValue.mpcpc01_vlrtotal || oValue.mpc02_vlrtotal);
-                        aLinha[7] = (oValue.mpc02_codigo != null && oValue.mpcpc01_codigo != null) ? `
-                            <a
-                                href="#"
-                                style="margin: 0 5px; color: #000; font-weigth: bold;"
-                                onclick="openEdicao(
-                                    event,
-                                    ${oValue.mpc02_codigo},
-                                    ${mpc01_codigo}
-                                )"
-                            >A</a>
-                            <a
-                                href="#"
-                                style="margin: 0 5px; color: #000; font-weigth: bold;"
-                                onclick="openExclusao(
-                                    event,
-                                    ${oValue.mpc02_codigo},
-                                    '${oValue.pc01_descrmater}',
-                                    ${oValue.mpcpc01_is_send_pncp || 0},
-                                    ${oValue.mpcpc01_codigo}
-                                )"
-                            >E</a>
-                        ` : '';
+    function limparFiltroItensPlanoContratacao(){
+        resetSelectToDefault_exercicio();
+        document.getElementById('previsao').value = '';
+        resetSelectToDefault_subgrupo();
+        resetSelectToDefault_elementoDespesas();
 
-                        let corLinha = colorEmptyChange;
-                        if(oValue.mpcpc01_codigo != null){
-                            corLinha = colorChangePncp;
-                            if(oValue.mpcpc01_is_send_pncp === 1){
-                                corLinha = colorSendPncp;
-                            }
-                        }
-
-                        aLinha[8] = corLinha;
-                        aLinha[9] = JSON.stringify(oValue);
-                        oGridPlanoContratacaoItem.addRow(aLinha);
-                    });
-
-                    oGridPlanoContratacaoItem.renderRows();
-                    oGridPlanoContratacaoItem.aRows.each(function(aRow, iIndice){
-                        const corLinha = aRow.aCells[9].getValue();
-                        const id = aRow.sId;
-                        const json = JSON.parse(aRow.aCells[10].getValue());
-
-                        document.getElementById(id).style.backgroundColor = corLinha;
-                        const index = itensChange.findIndex(
-                            item => (
-                                item.mpc02_codmater === json.mpc02_codmater
-                                && item.mpc02_un === json.mpc02_un
-                            ));
-
-                        if(index !== -1){
-                            document.getElementById(id).querySelector('input[type=checkbox]').checked = true;
-                        }
-                    });
-
-                    js_removeObj('msgbox');
-                    let totalPages = (oRetorno.total) ? Math.ceil(oRetorno.total / limit) : 0;
-                    oGridPlanoContratacaoItem.renderPagination(totalPages, offset);
-
-                    if(reloadGrafico){
-                        loadingDadosValores();
-                        loadingDadosGrafico();
-                    }
-                    oGridPlanoContratacaoItem.hideLoading();
-                }
-            }
-        )
+        processarFiltroItensPlanoContratacao();
     }
 
-    function openEdicao(event, mpc02_codigo, mpc01_codigo){
-        event.preventDefault();
-        let currentUrl = new URL('com_planodecontratacao003.php', window.location.href);
-        currentUrl.searchParams.set('mpc02_codigo', mpc02_codigo);
-        currentUrl.searchParams.set('mpc01_codigo', mpc01_codigo);
-        currentUrl.searchParams.set('mpc01_uncompradora', mpc01_uncompradora);
+    function changePcMater(value){
+        document.getElementById('mpc02_codmater').value = value;
+    }
 
-        if(typeof db_iframe_plano_item_plano_contratacao_edit != 'undefined'){
-            window.scroll({
-                top: 0,
-                left: 0,
-                behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-            });
-            db_iframe_plano_item_plano_contratacao_edit.jan.location.href = currentUrl.toString();
-            db_iframe_plano_item_plano_contratacao_edit.show();
+    async function codMaterSearchByNumber(codPcmater){
+        if(!codPcmater){
+            document.getElementById('descpcmater').value = '';
+            resetSelectToDefault_descpcmater();
             return false;
         }
 
-        let frame = js_OpenJanelaIframe(
-            '',
-            'db_iframe_plano_item_plano_contratacao_edit',
-            currentUrl.toString(),
-            'Atualização Item PCA',
-            false
-        );
-
-        if(frame){
-            frame.setAltura("100%");
-            frame.setLargura("100%");
-            frame.hide();
-            event.target.dispatchEvent(eventoClick);
-        }
+        await fetchData(`<?= route('pcmater.find') ?>?pcmater=${codPcmater}`)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.data && data.data.pc01_descrmater){
+                    setSelectValue_descpcmater(codPcmater, data.data.pc01_descrmater);
+                } else {
+                    document.getElementById('mpc02_codmater').value = '';
+                    resetSelectToDefault_descpcmater();
+                }
+            })
+            .catch(error => {
+                document.getElementById('mpc02_codmater').value = '';
+                resetSelectToDefault_descpcmater();
+                createToast('Erro ao buscar Item', 'danger', 3000)
+            });
     }
 
-    function openExclusao(event, mpc02_codigo, pc01_descrmater, mpcpc01_is_send_pncp, mpcpc01_codigo){
-        let json = {};
-        if(mpcpc01_is_send_pncp == 1){
-            json = {
-                title: 'O item também será removido do PNCP, deseja continuar?',
-                text: "Essa ação não pode ser desfeita!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sim, excluir!',
-                cancelButtonText: 'Cancelar',
-                input: 'textarea',
-                inputLabel: 'Justificativa',
-                inputPlaceholder: 'Digite a justificativa...',
-                inputValidator: (value) => {
-                    if (!value) {
-                        return 'O texto não pode estar vazio!';
-                    } else if (value.length > 255) {
-                        return 'O texto não pode exceder 250 caracteres!';
-                    }
-                },
-                inputAttributes: {
-                    'aria-label': 'Digite sua justificativa'
-                },
-                didOpen: () => {
-                    const textarea = Swal.getInput();
-                    const charCountDisplay = document.createElement('div');
-                    charCountDisplay.style.marginTop = '10px';
-                    charCountDisplay.style.fontSize = '12px';
-                    charCountDisplay.style.color = '#666';
-                    textarea.parentNode.appendChild(charCountDisplay);
+    function pcMaterDoubleClick(row){
+        const pc01_codmater = row.cells[0].data;
+        const pc01_descrmater = row.cells[1].data;
+        const pc01_complmater = row.cells[2].data;
+        
+        document.getElementById('mpc02_codmater').value = pc01_codmater;
+        setSelectValue_descpcmater(pc01_codmater, [pc01_descrmater, pc01_complmater].join(' - '));
 
-                    const updateCharCount = () => {
-                        const charCount = textarea.value.length;
-                        charCountDisplay.textContent = `Caracteres Digitados: ${charCount} - Limite 255`;
-                    };
+        closeModal('pcMaterModal');
+    }
 
-                    textarea.addEventListener('input', updateCharCount);
-                    updateCharCount(); // Inicializa a contagem de caracteres
-                }
-            };
-        } else {
-            json = {
-                title: 'Deseja remover o item?',
-                text: "Essa ação não pode ser desfeita!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sim, excluir!',
-                cancelButtonText: 'Cancelar',
-            }
+    function changeSubGrupo(value){
+        document.getElementById('mpc02_subgrupo').value = value;
+    }
+
+    async function codSubGrupoSearchByNumber(codSubgrupo) { 
+        if(!codSubgrupo){
+            document.getElementById('descsubgrupo').value = '';
+            resetSelectToDefault_descsubgrupo();
+            return false;
         }
 
-        Swal.fire(json).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'Aguarde...',
-                    text: 'Estamos processando sua solicitação.',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
+        await fetchData(`<?= route('subgrupo.find') ?>?subgrupo=${codSubgrupo}`)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.data && data.data.pc04_descrsubgrupo){
+                    setSelectValue_descsubgrupo(codSubgrupo, data.data.pc04_descrsubgrupo);
+                } else {
+                    document.getElementById('mpc02_subgrupo').value = '';
+                    resetSelectToDefault_descsubgrupo();
+                }
+            })
+            .catch(error => {
+                document.getElementById('mpc02_subgrupo').value = '';
+                resetSelectToDefault_descsubgrupo();
+                createToast('Erro ao buscar Item', 'danger', 3000)
+            });
+    }
+
+    function subGrupoDoubleClick(row){
+        const pc04_codsubgrupo = row.cells[0].data;
+        const pc04_descrsubgrupo = row.cells[1].data;
+        
+        document.getElementById('mpc02_subgrupo').value = pc04_codsubgrupo;
+        setSelectValue_descsubgrupo(pc04_codsubgrupo, pc04_descrsubgrupo);
+
+        closeModal('subGrupoModal');
+    }
+
+    function salvarItemPlanoContratacao(){
+        const oParam = {
+            mpc01_codigo: document.getElementById('mpc01_codigo').value,
+            mpc02_codigo: document.getElementById('mpc02_codigo').value,
+            mpc02_codmater: document.getElementById('mpc02_codmater').value,
+            mpcpc01_datap: document.getElementById('mpcpc01_datap').value,
+            mpc02_categoria: getSelectValues_mpc02categoria(),
+            mpcpc01_qtdd: document.getElementById('mpcpc01_qtdd').value,
+            mpcpc01_vlrunit: document.getElementById('mpcpc01_vlrunit').value,
+            mpcpc01_vlrtotal: document.getElementById('mpcpc01_vlrtotal').value,
+            mpc02_un: getSelectValues_mpc02un(),
+            mpc02_depto: getSelectValues_mpc02depto(),
+            mpc02_catalogo: getSelectValues_mpc02catalogo(),
+            mpc02_tproduto: getSelectValues_mpc02tproduto(),
+            mpc02_subgrupo: document.getElementById('mpc02_subgrupo').value,
+            mpcpc01_codigo: document.getElementById('mpcpc01_codigo').value
+        }
+
+        if(!validateSave(oParam)){
+            return false;
+        }
+
+        if(!oParam.mpc02_codigo){
+            create(oParam);
+            return false;
+        }
+
+        update(oParam);
+    }
+
+    async function create(oParam){
+        await fetchData(`<?= route('PlanoDeContratacaoItem.create') ?>`, 'POST', oParam)
+                .then(response => response.json())
+                .then(data => {
+                    if(data && data.success){
+                        createToast('Item salvo com sucesso', 'success', 3000);
+                        LimparItemPlanoContratacao();
+                        refreshGridListaPlanoContratacaoItens();
+                    } else {
+                        createToast(data.message, 'danger', 3000);
                     }
+                })
+                .catch(error => {
+                    createToast('Erro ao salvar Item', 'danger', 3000);
                 });
-
-                let oParam = {};
-                oParam.exec = 'removeItemPlanoContratacao';
-                oParam.mpc01_codigo = mpc01_codigo;
-                oParam.mpc02_codigo = mpc02_codigo;
-                oParam.mpcpc01_codigo = mpcpc01_codigo;
-                oParam.justificativa = result.value;
-                new Ajax.Request(
-                    url,
-                    {
-                        method: 'post',
-                        parameters: 'json=' + Object.toJSON(oParam),
-                        onComplete: (oAjax) => {
-                            let oRetorno = JSON.parse(oAjax.responseText);
-                            if(oRetorno.message != null && oRetorno.message.length > 0){
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Sucesso!',
-                                    text: 'Item removido com sucesso!',
-                                });
-                                loadingPlanoContratacaosItens();
-                                return false;
-                            }
-
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Erro!',
-                                text: 'Ops, ocorreu um erro ao remover o item por favor tente novamente!',
-                            });
-                        }
-                    }
-                );
-            }
-        });
     }
 
-    function closePlanoContratacaoItem(refresh = false){
-        if(typeof db_iframe_plano_item_plano_contratacao != 'undefined'){
-            db_iframe_plano_item_plano_contratacao.hide();
-            window.scroll({
-                top: document.body.scrollHeight,
-                left: 0,
-                behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-            });
-        }
-
-        if(typeof db_iframe_plano_item_plano_contratacao_edit != 'undefined'){
-            db_iframe_plano_item_plano_contratacao_edit.hide();
-            window.scroll({
-                top: document.body.scrollHeight,
-                left: 0,
-                behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-            });
-        }
-
-        if(typeof db_iframe_plano_item_plano_contratacao_remove != 'undefined'){
-            db_iframe_plano_item_plano_contratacao_remove.hide();
-        }
-
-        if(typeof db_iframe_plano_contratacao_item_remove != 'undefined'){
-            db_iframe_plano_contratacao_item_remove.hide();
-            window.scroll({
-                top: document.body.scrollHeight,
-                left: 0,
-                behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-            });
-        }
-
-        if(typeof db_iframe_plano_contratacao_item_retificacao != 'undefined'){
-            db_iframe_plano_contratacao_item_retificacao.hide();
-            window.scroll({
-                top: document.body.scrollHeight,
-                left: 0,
-                behavior: 'smooth' // Opções: 'auto' ou 'smooth'
-            });
-        }
-
-        if(refresh){
-            loadingPlanoContratacaosItens();
-        }
-    }
-
-    function loadingDadosGrafico(){
-        let oParam = {};
-        oParam.exec = 'getDadosGraficoPlanoContratacao';
-        oParam.mpc01_codigo = mpc01_codigo;
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: async function(oAjax){
-                    let oRetorno = JSON.parse(oAjax.responseText);
-                    let data = [];
-                    let label = [];
-                    if(oRetorno.data != null){
-                        Object.entries(oRetorno.data).forEach(([key, value]) => {
-                            data.push(value);
-                            label.push(key);
-                        });
-                        loadChart(data, label);
-                        return false;
-                    }
-                    loadChart(data, label);
+    async function update(oParam){
+        await fetchData(`<?= route('PlanoDeContratacaoItem.update') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.success){
+                    createToast('Item salvo com sucesso', 'success', 3000);
+                    LimparItemPlanoContratacao();
+                    refreshGridListaPlanoContratacaoItens();
+                } else {
+                    createToast(data.message, 'danger', 3000);
                 }
-            }
-        );
+            })
+            .catch(error => {
+                createToast('Erro ao salvar item', 'danger', 3000)
+            })
     }
 
-    function loadingDadosValores(){
-        let oParam = {};
-        oParam.exec = 'getDadosValoresPlanoContratacao';
-        oParam.mpc01_codigo = mpc01_codigo;
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: async function(oAjax){
-                    let oRetorno = JSON.parse(oAjax.responseText);
-                    if(!oRetorno.valores){
-                        document.getElementById('valor_estimado').textContent = 'R$ ' + formatter.format(0);
-                        document.getElementById('qtde_itens').textContent = 0;
-                        return false;
-                    }
-                    document.getElementById('valor_estimado').textContent = 'R$ ' + formatter.format(oRetorno.valores.vlrestimado);
-                    document.getElementById('qtde_itens').textContent = oRetorno.valores.qtdeitens;
-                }
-            }
-        );
-    }
-
-    function loadChart(data, labels){
-        if (dataChat) {
-            dataChat.destroy();
+    function validateSave(oData){
+        if(!oData.mpc02_codmater){
+            createToast('<?= StringHelper::convertToUtf8('Item não informado') ?>', 'danger', 3000);
+            return false;
         }
 
-        let canvas = charts.querySelector('canvas');
-        let ctx = canvas.getContext('2d');
-
-        let pieChartData = {
-            labels : labels,
-            datasets : [
-                {
-                    backgroundColor: generateColors(data.length),
-                    data: data,
-                }
-            ]
+        if(!oData.mpcpc01_datap){
+            createToast('<?= StringHelper::convertToUtf8('Previsão não informado') ?>', 'danger', 3000);
+            return false;
         }
 
-        dataChat = new Chart(ctx, {
-            type: "pie",
-            data: pieChartData,
-            options: {
-                legend: {
-                    position: 'right',
-                    display: true,
-                }
-            }
-        });
+        if(!dataValida(oData.mpcpc01_datap)){
+            createToast('<?= StringHelper::convertToUtf8('Por favor, informe uma data válida') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_categoria){
+            createToast('<?= StringHelper::convertToUtf8('Categoria não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpcpc01_qtdd){
+            createToast('<?= StringHelper::convertToUtf8('Quantidade não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(oData.mpcpc01_qtdd <= 0){
+            createToast('<?= StringHelper::convertToUtf8('Por favor, informe uma quantidade maior que 0') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpcpc01_vlrunit){
+            createToast('<?= StringHelper::convertToUtf8('Valor unitário não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(oData.mpcpc01_vlrunit <= 0){
+            createToast('<?= StringHelper::convertToUtf8('Por favor, informe o valor unitário maior que 0') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpcpc01_vlrtotal){
+            createToast('<?= StringHelper::convertToUtf8('Valor total não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_un){
+            createToast('<?= StringHelper::convertToUtf8('Unidade não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_depto){
+            createToast('<?= StringHelper::convertToUtf8('Departamento não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_catalogo){
+            createToast('<?= StringHelper::convertToUtf8('Catálogo não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_tproduto){
+            createToast('<?= StringHelper::convertToUtf8('Tipo de produto não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(!oData.mpc02_subgrupo){
+            createToast('<?= StringHelper::convertToUtf8('Sub grupo não informado') ?>', 'danger', 3000);
+            return false;
+        }
+
+        return true;
     }
 
-    function getItensChange(oRow = null){
-        oGridPlanoContratacaoItem.aRows.each(function(aRow, iIndice){
-            let checked = aRow.aCells[0].getValue();
-            let id = aRow.sId;
-            const json = JSON.parse(aRow.aCells[10].getValue());
+    function dataValida(dataString) {
+        const data = new Date(dataString);
 
-            delete json.m61_descr;
-            delete json.mpc03_pcdesc;
-            delete json.mpc04_pcdesc;
-            delete json.nomeinst;
-            delete json.pc01_descrmater;
-            delete json.pc04_descrsubgrupo;
-            delete json.mpc05_pcdesc;
+        return data instanceof Date && !isNaN(data);
+    }
 
-            const index = itensChange.findIndex(
-                item => (
-                    item.mpc02_codmater === json.mpc02_codmater
-                    && item.mpc02_un === json.mpc02_un
-                ))
+    function LimparItemPlanoContratacao(){
+        document.getElementById('mpc02_codigo').value = '';
+        document.getElementById('mpc02_codmater').value = '';
+        resetSelectToDefault_descpcmater();
 
-            if(checked){
-                if(index === -1){
-                    itensChange.push(json);
+        document.getElementById('mpcpc01_datap').value = '';
+        resetSelectToDefault_mpc02categoria();
+
+        document.getElementById('mpcpc01_qtdd').value = '';
+        document.getElementById('mpcpc01_vlrunit').value = '';
+        document.getElementById('mpcpc01_vlrtotal').value = '';
+
+        resetSelectToDefault_mpc02un();
+        resetSelectToDefault_mpc02depto();
+        resetSelectToDefault_mpc02catalogo();
+        resetSelectToDefault_mpc02tproduto();
+
+        document.getElementById('mpc02_subgrupo').value = '';
+        resetSelectToDefault_descsubgrupo();
+
+        document.getElementById('mpcpc01_codigo').value = '';
+    }
+
+    async function editItemPlanoContratacao(row){
+        const mpc01_pcplanocontratacao_codigo = row.cells[row.cells.length - 3].data
+        const mpc02_pcpcitem_codigo = row.cells[row.cells.length - 2].data
+        
+        await fetchData(`<?= route('PlanoDeContratacaoItem.get'); ?>?mpc02_codigo=${mpc02_pcpcitem_codigo}&mpc01_codigo=${mpc01_pcplanocontratacao_codigo}`)
+            .then(response => response.json())
+            .then( data => {
+                const pcitem = data.data;
+                
+                if(!pcitem){
+                    createToast(data.message || 'Erro ao buscar Item', 'danger', 3000);
+                    return false
+                }
+
+                document.getElementById('mpc02_codigo').value = pcitem.mpc02_codigo;
+                document.getElementById('mpc02_codmater').value = pcitem.mpc02_codmater;
+                setSelectValue_descpcmater(pcitem.mpc02_codmater, pcitem.pc01_descrmater);
+
+                document.getElementById('mpcpc01_datap').value = pcitem.mpcpc01_datap;
+                setSelectValue_mpc02categoria(pcitem.mpc02_categoria.toString());
+
+                document.getElementById('mpcpc01_qtdd').value = pcitem.mpcpc01_qtdd;
+                document.getElementById('mpcpc01_vlrunit').value = pcitem.mpcpc01_vlrunit;
+                document.getElementById('mpcpc01_vlrtotal').value = pcitem.mpcpc01_vlrtotal;
+
+                setSelectValue_mpc02un(pcitem.mpc02_un.toString());
+                setSelectValue_mpc02depto(pcitem.mpc02_depto.toString());
+                setSelectValue_mpc02catalogo(pcitem.mpc02_catalogo.toString());
+                setSelectValue_mpc02tproduto(pcitem.mpc02_tproduto.toString());
+
+                document.getElementById('mpc02_subgrupo').value = pcitem.mpc02_subgrupo;
+                setSelectValue_descsubgrupo(pcitem.mpc02_subgrupo, pcitem.pc04_descrsubgrupo);
+
+                document.getElementById('mpcpc01_codigo').value = pcitem.mpcpc01_codigo;
+
+                document.getElementById('mpcpc01_qtdd').dispatchEvent(eventInput);
+                document.getElementById('mpcpc01_vlrunit').dispatchEvent(eventInput);
+                document.getElementById('mpcpc01_vlrunit').dispatchEvent(eventBlur);
+            })
+            .catch(error => {
+                createToast('Erro ao buscar Item', 'danger', 3000);
+            })
+    }
+
+    async function deleteItemPlanoContratacao(row){
+        const send = row.cells[row.cells.length - 5].data
+        const mpcpc01_codigo = row.cells[row.cells.length - 4].data
+        const mpc01_pcplanocontratacao_codigo = row.cells[row.cells.length - 3].data
+        const mpc02_pcpcitem_codigo = row.cells[row.cells.length - 2].data
+        const containInput = document.getElementById('containInputTextareaJustificativaItemPlanoContratacao');
+        
+        document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value = '';
+
+        if(send){
+            containInput.style.display = 'block';
+            document.getElementById('messageDeleteItem').innerHTML = `
+                <p><b><?= StringHelper::convertToUtf8('O item também será removido do PNCP, deseja continuar?') ?></b></p>
+                <p><?= StringHelper::convertToUtf8('Essa ação não pode ser desfeita!') ?></p>
+            `;
+        } else {
+            document.getElementById('messageDeleteItem').innerHTML = `
+                <p><b>Deseja remover o item?</b></p>
+                <p><?= StringHelper::convertToUtf8('Essa ação não pode ser desfeita!') ?></p>
+            `;
+            containInput.style.display = 'none';
+        }
+        
+        document.getElementById('removeItemPlanoContratacao').onclick = function(){
+            deleteItem(send, mpc01_pcplanocontratacao_codigo, mpc02_pcpcitem_codigo, mpcpc01_codigo);
+            closeModal('messageDeleteItemPlanoContratacaoModal');
+        }
+
+        openModal('messageDeleteItemPlanoContratacaoModal');
+    }
+
+    async function deleteItem(send, mpc01_pcplanocontratacao_codigo, mpc02_pcpcitem_codigo, mpcpc01_codigo){
+        const justificativa = document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value;
+        if(send){
+            if(justificativa.length < 10){
+                createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no minimo 10 caracteres') ?>', 'danger', 3000);
+                return false;
+            }
+
+            if(justificativa.length > 255){
+                createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 255 caracteres') ?>', 'danger', 3000);
+                return false;
+            }
+        }
+
+        const oParam = {
+            mpc01_pcplanocontratacao_codigo, 
+            mpc02_pcpcitem_codigo, 
+            mpcpc01_codigo,
+            justificativa
+        }
+
+        closeModal('messageDeleteItemPlanoContratacaoModal');
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacaoItem.destroy') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.success){
+                    createToast('Item removido com sucesso', 'success', 3000);
+                    LimparItemPlanoContratacao();
+                    refreshGridListaPlanoContratacaoItens();
+                    updateValoresPlano();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao excluir o item do plano de contratação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            })
+    }
+
+    function toggleLoading(show = true){
+        const loadingElement = document.getElementById('loadingPublicacaoPlanoContratacao');
+        if(show){
+            loadingElement.style.display = 'flex';
+        } else {
+            loadingElement.style.display = 'none';
+        }
+    }
+
+    function observerLoadItemPlanoContratacao(tr, row) { 
+        let send = null;
+        let mpcpc01_codigo = null;
+
+        if(row && row.cells){
+            send = row.cells[row.cells.length - 5].data
+            mpcpc01_codigo = row.cells[row.cells.length - 4].data
+
+            let corLinha = colorEmptyChange;
+            if(mpcpc01_codigo != null){
+                corLinha = colorChangePncp;
+                if(send == 1){
+                    corLinha = colorSendPncp;
                 }
             } else {
-                if(index !== -1){
-                    itensChange.splice(index, 1);
-                }
+                tr.querySelectorAll('button').forEach(btn => btn.classList.add('disabled'));
             }
-        });
-        // return itensChange;
-    }
-
-    function checkPlano(){
-        let oParam = {};
-        oParam.exec = 'getPlanoDeContratacao';
-        oParam.mpc01_codigo = mpc01_codigo;
-        let oAjax = new Ajax.Request(
-            url,
-            {
-                method: 'post',
-                parameters: 'json=' + Object.toJSON(oParam),
-                onComplete: async function(oAjax){
-                    let oRetorno = JSON.parse(oAjax.responseText);
-                    if(oRetorno.planoContratacao){
-                        document.getElementById('mpc01_codigo').value = oRetorno.planoContratacao.mpc01_codigo || '';
-                        document.getElementById('mpc01_ano').value = oRetorno.planoContratacao.mpc01_ano || '';
-                        document.getElementById('mpc01_uncompradora').value = oRetorno.planoContratacao.mpc01_uncompradora || '';
-                        document.getElementById('mpc01_data').value = oRetorno.planoContratacao.mpc01_data || '';
-                    }
-                    if(oRetorno.planoContratacao && oRetorno.planoContratacao.mpc01_is_send_pncp != 1){
-                        btnPublicar.disabled = false;
-                        btnExcluir.disabled = true;
-                        btnDownloadArquivo.disabled = true;
-                        return false;
-                    }
-
-                    btnPublicar.disabled = true;
-                    btnExcluir.disabled = false;
-                    btnDownloadArquivo.disabled = false;
-                }
-            }
-        );
-    }
-
-    function checkButtonSalvar(){
-        if(document.getElementById('mpc01_ano').value > 0 && document.getElementById('mpc01_uncompradora').value > 0 && btnSalvar != null){
-            btnSalvar.disabled = false;
-        } else if(btnSalvar != null){
-            btnSalvar.disabled = true;
+    
+            tr.classList.add(corLinha);
         }
+    }
+
+    function changeItemPlanoContratacao(rows){
+        let itens = [];
+
+        rows.forEach(row => {
+            itens.push({
+                mpc02_codmater: row.cells[2],
+                mpcpc01_qtdd: row.cells[6],
+                mpcpc01_vlrunit: row.cells[7],
+                mpcpc01_vlrtotal: row.cells[8],
+                o56_codele: row.cells[row.cells.length - 13],
+                mpc02_codigo: row.cells[row.cells.length - 12],
+                mpc02_categoria: row.cells[row.cells.length - 11],
+                mpc02_depto: row.cells[row.cells.length - 10],
+                mpc02_catalogo: row.cells[row.cells.length - 9],
+                mpc02_tproduto: row.cells[row.cells.length - 8],
+                mpc02_subgrupo: row.cells[row.cells.length - 7],
+                mpc02_un: row.cells[row.cells.length - 6],
+                mpcpc01_codigo: row.cells[row.cells.length - 4],
+                mpc01_pcplanocontratacao_codigo: row.cells[row.cells.length - 3],
+                mpc02_pcpcitem_codigo: row.cells[row.cells.length - 2],
+                mpcpc01_is_send_pncp: row.cells[row.cells.length - 5]
+            });
+        });
+
+        itensPlanoContratacaoCheck = itens;
+    }
+
+    async function loadDadosGrafico() {
+        await fetchData(`<?= route('PlanoDeContratacao.getGraficos', $mpc01_codigo) ?>`)
+            .then(response => response.json())
+            .then(data => {
+                const grafico = data.data;
+                let values = [];
+                let qtdes = [];
+                let label = [];
+                if(grafico){
+                    Object.entries(grafico).forEach(([key, value]) => {
+                        values.push(value.total);
+                        qtdes.push(value.qtd);
+                        label.push(key);
+                    });
+                }
+                loadChartChartPlanoContratacaoItems(values, label, qtdes);
+            })
+            .catch(error => {
+                createToast('Erro ao carregar dados do gráfico', 'danger', 3000);
+            });
+    }
+
+    async function loadValoresPlano(){
+        document.getElementById('valor_estimado').innerHTML = `R$ <span class="qtd-valor-loading-spinner"></span>`;
+        document.getElementById('qtde_itens').innerHTML = `<span class="qtd-valor-loading-spinner"></span>`;
+        await fetchData(`<?= route('PlanoDeContratacao.getValores', $mpc01_codigo) ?>`)
+            .then(response => response.json())
+            .then(data => {
+                const valores = data.data;
+                let qtde = 0;
+                let vlr = 0;
+                if(valores){
+                    qtde = valores.qtdeitens || 0;
+                    vlr = valores.vlrestimado || 0;
+                }
+                document.getElementById('valor_estimado').textContent = 'R$ ' + (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(vlr);
+                document.getElementById('qtde_itens').textContent = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(qtde);
+            })
+            .catch(error => {
+                createToast('Erro ao carregar valores do plano de contratação', 'danger', 3000);
+            });
+    }
+
+    function updateValoresPlano() { 
+        loadDadosGrafico();
+        loadValoresPlano();
+    }
+
+    function formatLabelGraficoPlanoContratacao(tooltipItem, chartData, quantidades = []){
+        const dataset = chartData.datasets[tooltipItem.datasetIndex];
+        const value = dataset.data[tooltipItem.index];
+        const valor = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(value)
+        const qtd = quantidades[tooltipItem.index] || 0;
+        return chartData.labels[tooltipItem.index] + ': ' + valor + ' Qtd: ' + qtd;
+    }
+
+    async function salvarItensPlanoContratacao(){
+        if(typeof document.getElementById('previsao') == 'undefined' || document.getElementById('previsao').value.length <= 0){
+            createToast('<?= StringHelper::convertToUtf8('Para salvar os itens é necessário informar a previsão!') ?>', 'warning', 3000);
+            return false;
+        }
+
+        if(itensPlanoContratacaoCheck.length <= 0){
+            createToast('<?= StringHelper::convertToUtf8('Nenhum item selecionado!') ?>', 'warning', 3000);
+            return false;
+        }
+
+        if(!isValidDate(document.getElementById('previsao').value)){
+            createToast('<?= StringHelper::convertToUtf8('Informe uma data válida!') ?>', 'warning', 3000);
+            document.getElementById('previsao').value = '';
+            return false;
+        }
+
+         const oParam = {
+            itens: itensPlanoContratacaoCheck,
+            mpc02_datap: document.getElementById('previsao').value,
+            mpc01_codigo: mpc01_codigo
+        }
+
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacaoItem.createItens') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.success){
+                    createToast('Item(s) salvo(s) com sucesso!', 'success', 3000);
+                    updateValoresPlano();
+                    refreshGridListaPlanoContratacaoItens();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao salvar o(s) item(s).') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            })
+    }
+
+    async function retificarItensPlanoContratacao(){        
+        document.getElementById('retificacaoItemPlanoContratacao').onclick = function(){
+            retificarItens(itensPlanoContratacaoCheck);
+        }
+
+        document.getElementById('inputJustificativaRetificacaoItemPlanoContratacao').value= '';
+        openModal('messageRetificacaoItemPlanoContratacaoModal');
+    }
+
+    async function retificarItens(itens){
+        const justificativa = document.getElementById('inputJustificativaRetificacaoItemPlanoContratacao').value;
+        if(justificativa.length < 10){
+            createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no minimo 10 caracteres') ?>', 'danger', 3000);
+            return false;
+        }
+
+        if(justificativa.length > 255){
+            createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 255 caracteres') ?>', 'danger', 3000);
+            return false;
+        }
+
+        closeModal('messageRetificacaoItemPlanoContratacaoModal');
+         const oParam = {
+            itens: itens,
+            justificativa: justificativa,
+            mpc01_codigo: mpc01_codigo
+        }
+
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacaoItem.updateItens') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.success){
+                    createToast('Item(s) retificado(s) com sucesso!', 'success', 3000);
+                    updateValoresPlano();
+                    refreshGridListaPlanoContratacaoItens();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao retificar o(s) item(s).') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            })
+    }
+
+    async function removerItensPlanoContratacao(){
+        const containInput = document.getElementById('containInputTextareaJustificativaItemPlanoContratacao');
+        
+        document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value = '';
+        
+        let bIsSendPcnp = itensPlanoContratacaoCheck.some(function(item){
+            const { mpcpc01_is_send_pncp } = item
+            return mpcpc01_is_send_pncp == 1;
+        });
+
+        if(bIsSendPcnp){
+            containInput.style.display = 'block';
+            document.getElementById('messageDeleteItem').innerHTML = `
+                <p><b><?= StringHelper::convertToUtf8('O(s) item(s) também será(ão) removido(s) do PNCP, deseja continuar?') ?></b></p>
+                <p><?= StringHelper::convertToUtf8('Essa ação não pode ser desfeita!') ?></p>
+            `;
+        } else {
+            document.getElementById('messageDeleteItem').innerHTML = `
+                <p><b>Deseja remover o(s) item(s)?</b></p>
+                <p><?= StringHelper::convertToUtf8('Essa ação não pode ser desfeita!') ?></p>
+            `;
+            containInput.style.display = 'none';
+        }
+        
+        document.getElementById('removeItemPlanoContratacao').onclick = function(){
+            deleteItems(bIsSendPcnp, itensPlanoContratacaoCheck);
+        }
+
+        openModal('messageDeleteItemPlanoContratacaoModal');
+    }
+
+    async function deleteItems(send, itens){
+        const justificativa = document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value;
+        if(send){
+            if(justificativa.length < 10){
+                createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no minimo 10 caracteres') ?>', 'danger', 3000);
+                return false;
+            }
+    
+            if(justificativa.length > 255){
+                createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 255 caracteres') ?>', 'danger', 3000);
+                return false;
+            }
+        }
+
+        const oParam = {
+            mpc01_codigo,
+            itens,
+            justificativa
+        }
+
+        closeModal('messageDeleteItemPlanoContratacaoModal');
+        toggleLoading(true);
+
+         await fetchData(`<?= route('PlanoDeContratacaoItem.deleteItens') ?>`, 'POST', oParam)
+            .then(response => response.json())
+            .then(data => {
+                if(data && data.success){
+                    createToast('Item(s) removido(s) com sucesso', 'success', 3000);
+                    LimparItemPlanoContratacao();
+                    refreshGridListaPlanoContratacaoItens();
+                    updateValoresPlano();
+                } else {
+                    createToast(data.message, 'danger', 3000);
+                }
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao excluir o(s) item(s) do plano de contratação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            })
+    }
+
+    async function downloadItensPlanoContratacao(){
+        toggleLoading(true);
+
+        await fetchData(`<?= route('PlanoDeContratacao.downloadItens', $mpc01_codigo) ?>`)
+            .then(response => response.json())
+            .then(data => {
+                if(data.data.arquivo && data.data.arquivo.length > 0){
+                    const csvContent = data.data.arquivo;
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = data.data.name;
+                    link.style.visibility = "hidden";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    URL.revokeObjectURL(url);
+
+                    createToast('<?= StringHelper::convertToUtf8('Download realizado com sucesso!') ?>', 'success', 3000);
+                    return false;
+                }
+
+                createToast('<?= StringHelper::convertToUtf8('Ops, ocorreu um erro ao realizar o download por favor tente novamente!') ?>', 'danger', 3000);
+            })
+            .catch(error => {
+                createToast('<?= StringHelper::convertToUtf8('Erro ao baixar o arquivo de itens do plano de contratação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
+            })
     }
 
     function isValidDate(dateString) {
-      if (!dateString) {
-        return false;
-      }
+        if (!dateString) {
+            return false;
+        }
 
-      const regex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!regex.test(dateString)) {
-        return false;
-      }
+        const regex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!regex.test(dateString)) {
+            return false;
+        }
 
-      const date = new Date(dateString);
+        const date = new Date(dateString);
 
-      if (date.toString() === 'Invalid Date') {
-        return false;
-      }
+        if (date.toString() === 'Invalid Date') {
+            return false;
+        }
 
-      const [year, month, day] = dateString.split('-');
-      if (date.getUTCFullYear() !== parseInt(year) ||
-          date.getUTCMonth() + 1 !== parseInt(month) ||
-          date.getUTCDate() !== parseInt(day)) {
-        return false;
-      }
+        const [year, month, day] = dateString.split('-');
+        if (date.getUTCFullYear() !== parseInt(year) ||
+            date.getUTCMonth() + 1 !== parseInt(month) ||
+            date.getUTCDate() !== parseInt(day)) {
+            return false;
+        }
 
-      if (year < 1900 || year > 2099) {
-        return false;
-      }
+        if (year < 1900 || year > 2099) {
+            return false;
+        }
 
-      return true;
+        return true;
     }
 
-    if(mpc01_codigo && mpc01_codigo.length > 0){
-        js_gridPlanoContratacoesItens();
-        loadingPlanoContratacaosItens();
-        // loadingDadosGrafico();
-        checkPlano();
+    async function fetchData(endpoint, method = 'GET', body = null) {
+        try {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+
+            };
+
+            if (body) options.body = JSON.stringify(body);
+
+            const response = await fetch(`${endpoint}`, options);
+            return response;
+        } catch (error) {
+            console.error(`Erro em ${endpoint}:`, error);
+            throw error;
+
+        }
     }
 
-    js_getAnos();
-    js_getUnidadeCompradoras();
+    limparFiltroItensPlanoContratacao()
+    LimparItemPlanoContratacao()
+    updateValoresPlano();
+
 </script>
+
+</html>
