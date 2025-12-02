@@ -52,7 +52,7 @@ class PlanoDeContratacaoController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('ID PNPC'),              'width' => '50px', 'align' => 'left'],     'name' => 'mpc01_sequencial'],
             ['label' => ['name' => StringHelper::convertToUtf8('Status'),               'width' => '100px', 'align' => 'left'],     'name' => 'mpc01_is_send_pncp'],
             ['label' => ['name' => StringHelper::convertToUtf8('Data Publicação'),      'width' => '100px', 'align' => 'left'],     'name' => 'mpc01_data'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),                'width' => '90px',  'align' => 'center', 'action' => ['edit' => true, 'delete' => true, 'list' => true]], 'ignore' => true]
+            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),                'width' => '90px',  'align' => 'center', 'action' => ['edit' => true, 'delete' => true, 'list' => false]], 'ignore' => true]
         ];
     }
 
@@ -100,7 +100,7 @@ class PlanoDeContratacaoController extends DataGridController {
             $planoContratacao = (object)$this->getPcPlanoContratacaoService->execute((object)[
                 'mpc01_codigo' => $mpc01_codigo
             ]);
-            
+
             if($planoContratacao->status != 200){
                 throw new \Exception($planoContratacao->message);
             }
@@ -118,7 +118,7 @@ class PlanoDeContratacaoController extends DataGridController {
             $data['mpc01_usuario'] = Session::get('DB_id_usuario');
 
             $planoContratacao = (object)$this->createPlanoContratacaoService->execute((object)$data);
-            
+
             if($planoContratacao->status != 200){
                 throw new \Exception($planoContratacao->message);
             }
@@ -177,14 +177,14 @@ class PlanoDeContratacaoController extends DataGridController {
         //     '=',
         //     $request->query('mpc01_uncompradora', Session::get('DB_instit'))
         // );
-        
+
         // $query->where(
         //     'mpc01_ano',
         //     '=',
         //     $request->query('mpc01_ano', (Session::get('DB_anousu') ?? date('Y')))
         // );
 
-        $this->order($request, $query); 
+        $this->order($request, $query);
 
         $page = $request->query('page', 1);
         $show = $request->query('show', $query->getModel()->getPerPage());
@@ -264,7 +264,7 @@ class PlanoDeContratacaoController extends DataGridController {
             $planoContratacaoGrafico = (object)$this->getGraficoPlanoContratacaoService->execute((object)[
                 'mpc01_codigo' => $mpc01_codigo
             ]);
-            
+
             if($planoContratacaoGrafico->status != 200){
                 throw new \Exception($planoContratacaoGrafico->message);
             }
@@ -281,7 +281,7 @@ class PlanoDeContratacaoController extends DataGridController {
             $valoresPlanoContratacao = (object)$this->getValoresPlanoContratacaoService->execute((object)[
                 'mpc01_codigo' => $mpc01_codigo
             ]);
-            
+
             if($valoresPlanoContratacao->status != 200){
                 throw new \Exception($valoresPlanoContratacao->message);
             }
@@ -297,13 +297,13 @@ class PlanoDeContratacaoController extends DataGridController {
             $planoContratacao = (object)$this->getArquivosPontratacaoService->execute((object)[
                 'mpc01_codigo' => $mpc01_codigo
             ]);
-            
+
             if($planoContratacao->status != 200){
                 throw new \Exception($planoContratacao->message);
             }
 
             return response()->json([
-                'success' => true, 
+                'success' => true,
                 'data' => [
                     'arquivo' => StringHelper::convertToUtf8($planoContratacao->data['arquivo']),
                     'name' => $planoContratacao->data['name']

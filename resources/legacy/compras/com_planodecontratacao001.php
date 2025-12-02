@@ -56,7 +56,7 @@
                         'startIndex' => 1,
                         'size' => 'md',
                         'options' => $anos,
-                        'selected' => $anoAtual
+                        // 'selected' => $anoAtual
                     ]);
                 ?>
             </div>
@@ -68,7 +68,7 @@
                         'startIndex' => 1,
                         'size' => 'md',
                         'options' => $unidadeCompradoras,
-                        'selected' => $instit
+                        // 'selected' => $instit
                     ]);
                 ?>
             </div>
@@ -137,10 +137,10 @@
             'search'                     => true,
             'sort'                       => true,
             'fixedHeader'                => true,
-            'rowDoubleClick'             => false,
-            'editFunction'               => 'editPlanoContratacao',
+            'rowDoubleClick'             => true,
+            'rowDoubleClickFunction'     => 'editPlanoContratacao',
+            'editFunction'               => 'openModalItens',
             'deleteFunction'             => 'deletePlanoContratacao',
-            'listFunction'               => 'openModalItens'
         ]); ?>
 
     </div>
@@ -214,7 +214,7 @@
 <script>
     const anoDefault = '<?= $anoAtual ?>';
     const institDefault = '<?= $instit ?>';
-    
+
     async function editPlanoContratacao(row){
         const mpc01_codigo = row.cells[0].data;
 
@@ -234,7 +234,7 @@
                     if(data.data.mpc01_is_send_pncp == 1){
                         publicarButton.disabled = true;
                         publicarButton.classList.add('disabled');
-                        
+
                         excluirButton.disabled = false;
                         excluirButton.classList.remove('disabled');
                     } else {
@@ -333,7 +333,7 @@
             createToast('<?= StringHelper::convertToUtf8('Por favor, selecione um plano de contratação para publicar.') ?>', 'warning', 3000);
             return false;
         }
-        
+
         toggleLoading(true);
 
         await fetchData(`<?= route('PlanoDeContratacao.publish') ?>`, 'POST', { mpc01_codigo })
@@ -416,8 +416,12 @@
 
     function limparDadosPlanoContratacao(){
         document.getElementById('mpc01_codigo').value = '';
-        setSelectValue_mpc01ano('<?= $anoAtual ?>');
-        setSelectValue_mpc01uncompradora('<?= $instit ?>');
+        // setSelectValue_mpc01ano('<?= $anoAtual ?>');
+        // setSelectValue_mpc01uncompradora('<?= $instit ?>');
+
+        resetSelectToDefault_mpc01ano();
+        resetSelectToDefault_mpc01uncompradora();
+
         document.getElementById('mpc01_data').value = '';
 
         const publicarButton = document.getElementById('publicarDadosPlanoContratacao');
@@ -426,7 +430,7 @@
 
         publicarButton.disabled = true;
         publicarButton.classList.add('disabled');
-        
+
         excluirButton.disabled = true;
         excluirButton.classList.add('disabled');
 
@@ -436,8 +440,8 @@
         toggleSelectDisabled_mpc01ano(false);
         toggleSelectDisabled_mpc01uncompradora(false);
     }
-    
-    function validateSave() { 
+
+    function validateSave() {
         const mpc01_ano = getSelectValues_mpc01ano();
         const mpc01_uncompradora = getSelectValues_mpc01uncompradora();
 
@@ -465,7 +469,7 @@
 
     function openModalItens(row){
         let sUrl = `<?= route('PlanoDeContratacaoItem.index') ?>?mpc01_codigo=${row.cells[0].data}&basePath=${encodeURIComponent(BASE_URL)}`;
-        
+
         if(typeof iframe_plano_contratacao_itens != 'undefined'){
             iframe_plano_contratacao_itens.jan.location.href = sUrl;
             iframe_plano_contratacao_itens.setPosX("0px");

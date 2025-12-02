@@ -104,7 +104,7 @@
                 </div>
             </div>
         </div>
-        <div class="row" style="margin-top: 10px;">
+        <div class="row" style="margin-top: 10px; margin-bottom: 10px">
             <div class="col xs-12 sm-12 md-4 lg-4 xl-4">
                 <div class="row">
                     <div class="col xs-12 sm-12 md-4 lg-4 xl-4">
@@ -148,233 +148,8 @@
                 ]) ?>
             </div>
         </div>
-        <div class="row">
-            <div class="col-12">
-                <div class="divider-row">
-                    <span class="divider-label"><?= StringHelper::convertToUtf8('Dados Item Plano de Contratação') ?></span>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <input type="hidden" id="mpc01_codigo" name="mpc01_codigo" value="<?= $mpc01_codigo ?>">
-            <input type="hidden" id="mpcpc01_codigo" name="mpcpc01_codigo">
-            <div class="col xs-12 sm-12 md-12 md-1 lg-1 xl-1">
-                 <?php $component->render('inputs/text/simple', [
-                    'id' => 'mpc02_codigo',
-                    'placeholder' => '',
-                    'name' => 'mpc02_codigo',
-                    'label' => 'Cod. Item:',
-                    'disabled' => true
-                ]) ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
-                <?php $component->render('inputs/text/anchorWithSearch', [
-                    'id'                  => 'mpc02_codmater',
-                    'idModal'             => 'pcMaterModal',
-                    'idGrid'              => 'ListCodMaterListItem',
-                    'placeholder'         => 'Selecione o Item',
-                    'label'               => StringHelper::convertToUtf8('Cód. Item:'),
-                    'size'                => 'md',
-                    'inputChangeFunction' => 'codMaterSearchByNumber',
-                    'delay'               => 400
-                ]) ?>
-            </div>
-            <?php $component->render('modais/simpleModal/startModal', 
-                    [
-                        'id' => 'pcMaterModal',
-                        'size' => 'full'
-                    ], 
-                    true
-            ); ?>
-            <div style="margin-top: 40px;"></div>
-                <?php $component->render('tables/gridJs/serverSideGrid', [
-                    'id'                     => 'ListCodMaterListItem',
-                    'columns'                => $columnsPcMater,
-                    'apiUrl'                 => route('datagrid.getPcMater'),
-                    'perPage'                => 10,
-                    'search'                 => true,
-                    'sort'                   => true,
-                    'fixedHeader'            => true,
-                    'rowDoubleClick'         => true,
-                    'rowDoubleClickFunction' => 'pcMaterDoubleClick',
-                ]); ?>
-            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
 
-            <div class="col xs-12 sm-12 md-12 md-4 lg-4 xl-4">
-                <?php $component->render('inputs/selects/choices/ajax', [
-                    'id'               => 'descpcmater',
-                    'name'             => 'descpcmater',
-                    'label'            => 'Item:',
-                    'startIndex'       => 1,
-                    'size'             => 'md',
-                    'placeholder'      => 'Digite o item',
-                    'routeAjax'        => route('pcmater.search'),
-                    'onChangeFunction' => 'changePcMater'
-                ]);
-                ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
-                <?php $component->render('inputs/date/simple', [
-                    'id'          => 'mpcpc01_datap',
-                    'name'        => 'mpcpc01_datap',
-                    'label'       => StringHelper::convertToUtf8('Previsão:'),
-                    'size'        => 'md',
-                    'inputClass'  => 'datepicker-input',
-                ]) ?>
-            </div>
-            <div class="col xs-12 sm-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/selects/choices/simple', [
-                        'id'         => 'mpc02_categoria',
-                        'name'       => 'mpc02_categoria',
-                        'label'      => 'Categoria:',
-                        'startIndex' => 1,
-                        'size'       => 'md',
-                        'options'    => $categorias
-                    ]);
-                ?>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/text/simple', [
-                    'id'          => 'mpcpc01_qtdd',
-                    'placeholder' => '',
-                    'name'        => 'mpcpc01_qtdd',
-                    'label'       => StringHelper::convertToUtf8('Qtd.:'),
-                    'placeholder' => 'Informe a quantidade'
-                ]) ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/text/simple', [
-                    'id'          => 'mpcpc01_vlrunit',
-                    'placeholder' => '',
-                    'name'        => 'mpcpc01_vlrunit',
-                    'label'       => StringHelper::convertToUtf8('Vlr. Unit.:'),
-                    'placeholder' => StringHelper::convertToUtf8('Informe o valor unitário')
-                ]) ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/text/simple', [
-                    'id'          => 'mpcpc01_vlrtotal',
-                    'placeholder' => '',
-                    'name'        => 'mpcpc01_vlrtotal',
-                    'label'       => StringHelper::convertToUtf8('Vlr. Total:'),
-                    'placeholder' => StringHelper::convertToUtf8('Informe o valor total'),
-                    'readonly'    => true
-                ]) ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/selects/choices/simple', [
-                        'id'         => 'mpc02_un',
-                        'name'       => 'mpc02_un',
-                        'label'      => 'Unidade:',
-                        'startIndex' => 1,
-                        'size'       => 'md',
-                        'options'    => $unidades
-                    ]);
-                ?>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col xs-12 sm-12 md-12 md-5 lg-5 xl-5">
-                <?php $component->render('inputs/selects/choices/simple', [
-                        'id'         => 'mpc02_depto',
-                        'name'       => 'mpc02_depto',
-                        'label'      => 'Departamento:',
-                        'startIndex' => 1,
-                        'size'       => 'md',
-                        'options'    => $departamento
-                    ]);
-                ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
-                <?php $component->render('inputs/selects/choices/simple', [
-                        'id'         => 'mpc02_catalogo',
-                        'name'       => 'mpc02_catalogo',
-                        'label'      => StringHelper::convertToUtf8('Catálogo:'),
-                        'startIndex' => 1,
-                        'size'       => 'md',
-                        'options'    => $catalogos,
-                    ]);
-                ?>
-            </div>
-            <div class="col xs-12 sm-12 md-12 md-4 lg-4 xl-4">
-                <?php $component->render('inputs/selects/choices/simple', [
-                        'id'         => 'mpc02_tproduto',
-                        'name'       => 'mpc02_tproduto',
-                        'label'      => StringHelper::convertToUtf8('Tipo de produto:'),
-                        'startIndex' => 1,
-                        'size'       => 'md',
-                        'options'    => $tipoProdutos,
-                    ]);
-                ?>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
-                <?php $component->render('inputs/text/anchorWithSearch', [
-                    'id'                  => 'mpc02_subgrupo',
-                    'idModal'             => 'subGrupoModal',
-                    'idGrid'              => 'ListSubGrupoItem',
-                    'placeholder'         => 'Selecione o sub grupo',
-                    'label'               => StringHelper::convertToUtf8('Cód. Sub Grupo:'),
-                    'size'                => 'md',
-                    'inputChangeFunction' => 'codSubGrupoSearchByNumber',
-                    'delay'               => 400
-                ]) ?>
-            </div>
-            <?php $component->render('modais/simpleModal/startModal', 
-                    [
-                        'id' => 'subGrupoModal',
-                        'size' => 'full'
-                    ], 
-                    true
-            ); ?>
-            <div style="margin-top: 40px;"></div>
-                <?php $component->render('tables/gridJs/serverSideGrid', [
-                    'id'                     => 'ListSubGrupoItem',
-                    'columns'                => $columnsPcSubGrupo,
-                    'apiUrl'                 => route('subgrupo.getListPcSubGrupo'),
-                    'perPage'                => 10,
-                    'search'                 => true,
-                    'sort'                   => true,
-                    'fixedHeader'            => true,
-                    'rowDoubleClick'         => true,
-                    'rowDoubleClickFunction' => 'subGrupoDoubleClick',
-                ]); ?>
-            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
-            <div class="col xs-12 sm-12 md-12 md-5 lg-5 xl-5">
-                <?php $component->render('inputs/selects/choices/ajax', [
-                        'id'               => 'descsubgrupo',
-                        'name'             => 'descsubgrupo',
-                        'label'            => 'Sub Grupo:',
-                        'startIndex'       => 1,
-                        'size'             => 'md',
-                        'placeholder'      => 'Digite o sub grupo',
-                        'routeAjax'        => route('subgrupo.search'),
-                        'onChangeFunction' => 'changeSubGrupo'
-                    ]);
-                ?>
-            </div>
-        </div>
-        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
-            <?php $component->render('buttons/solid', [
-                'id' => 'salvarItemPlanoContratacao',
-                'designButton' => 'success',
-                'message' => 'Salvar',
-                'onclick' => "salvarItemPlanoContratacao()",
-                'size' => 'sm'
-            ]); ?>
-
-            <?php $component->render('buttons/solid', [
-                'id' => 'LimparItemPlanoContratacao',
-                'designButton' => 'danger',
-                'message' => StringHelper::convertToUtf8('Limpar'),
-                'onclick' => "LimparItemPlanoContratacao()",
-                'size' => 'sm'
-            ]); ?>
-        </div>
-        <div class="row">
+        <div class="row" style="margin-bottom: 5px;">
             <div class="col-12">
                 <div class="divider-row">
                     <span class="divider-label"><?= StringHelper::convertToUtf8('Itens Plano de Contração') ?></span>
@@ -390,7 +165,7 @@
                         'size' => 'md',
                         'options' => $exercicios,
                         'selected' => !empty($oPlanoContratacao['mpc01_ano']) ? $oPlanoContratacao['mpc01_ano'] : null
-                    ]) 
+                    ])
                 ?>
             </div>
             <div class="col x-12 sm-12 md-2 lg-2 xl-2">
@@ -429,6 +204,13 @@
         </div>
         <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
             <?php $component->render('buttons/solid', [
+                'id' => 'novoItemPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Novo Item',
+                'onclick' => "novoItemPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+            <?php $component->render('buttons/solid', [
                 'id' => 'processarFiltroItensPlanoContratacao',
                 'designButton' => 'primary',
                 'message' => 'Processar',
@@ -443,10 +225,8 @@
                 'size' => 'sm',
             ]); ?>
         </div>
-
         <hr style="border: 1px solid #ccc; margin: 15px 0 25px;">
-
-        <div class="row" style="margin-bottom: 3em;">
+        <div class="row" style="margin-bottom: 0.5em;">
             <div class="col xs-12 sm-12 md-12 lg-12 xl-12">
                 <?php $component->render('tables/gridJs/serverSideGrid', [
                     'id'                         => 'ListaPlanoContratacaoItens',
@@ -468,21 +248,21 @@
                 ]); ?>
             </div>
         </div>
-        <div class="row">
-            <div class="col xs-12 sm-12 md-6 lg-6 xl-6">
-            </div>
-            <div class="col xs-12 sm-12 md-6 lg-6 xl-6">
+        <div class="row" style="margin-bottom: 1.5em;">
+            <div class="col xs-12 sm-12 md-7 lg-7 xl-7">
                 <div class="row" style="column-gap: 0;">
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #fff; font-weight: bold; padding: 15px;">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #fff; font-weight: bold; padding: 6px 6px 0 6px; font-size: 13px;">
                         Itens sem PCA
                     </div>
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #D1F07C; padding: 15px; font-weight: bold;">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #D1F07C; padding: 6px 6px 0 6px; font-weight: bold; font-size: 13px;">
                         Itens vinculados ao PCA
                     </div>
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #4D4DFF; padding: 15px; font-weight: bold;">
+                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #4D4DFF; padding: 6px 6px 0 6px; font-weight: bold; font-size: 13px;">
                         Itens publicados PNCP
                     </div>
                 </div>
+            </div>
+            <div class="col xs-12 sm-12 md-5 lg-5 xl-5">
             </div>
         </div>
         <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
@@ -508,8 +288,8 @@
                 'size' => 'sm',
             ]); ?>
         </div>
-
     </div>
+
 
     <?php $component->render('modais/simpleModal/startModal', [
         'title' => StringHelper::convertToUtf8('Remoção'),
@@ -585,6 +365,237 @@
                 'designButton' => 'danger',
                 'message' => StringHelper::convertToUtf8('Fechar'),
                 'onclick' => "closeModal(`messageRetificacaoItemPlanoContratacaoModal`)"
+            ]); ?>
+        </div>
+    <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+    <?php $component->render('modais/simpleModal/startModal', [
+        'title' => StringHelper::convertToUtf8('Item'),
+        'id' => 'addItemModal',
+        'size' => 'full'
+    ], true); ?>
+        <div class="row">
+            <div class="col-12" style="margin-bottom: 5px;">
+                <div class="divider-row">
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Dados Item Plano de Contratação') ?></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <input type="hidden" id="mpc01_codigo" name="mpc01_codigo" value="<?= $mpc01_codigo ?>">
+            <input type="hidden" id="mpcpc01_codigo" name="mpcpc01_codigo">
+            <div class="col xs-12 sm-12 md-12 md-1 lg-1 xl-1">
+                    <?php $component->render('inputs/text/simple', [
+                    'id' => 'mpc02_codigo',
+                    'placeholder' => '',
+                    'name' => 'mpc02_codigo',
+                    'label' => 'Cod. Item:',
+                    'disabled' => true
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-1 lg-1 xl-1">
+                <?php $component->render('inputs/text/anchorWithSearch', [
+                    'id'                  => 'mpc02_codmater',
+                    'idModal'             => 'pcMaterModal',
+                    'idGrid'              => 'ListCodMaterListItem',
+                    'placeholder'         => 'Selecione o Item',
+                    'label'               => StringHelper::convertToUtf8('Cód. Item:'),
+                    'size'                => 'md',
+                    'inputChangeFunction' => 'codMaterSearchByNumber',
+                    'delay'               => 400
+                ]) ?>
+            </div>
+            <?php $component->render('modais/simpleModal/startModal',
+                    [
+                        'id' => 'pcMaterModal',
+                        'size' => 'full'
+                    ],
+                    true
+            ); ?>
+            <div style="margin-top: 40px;"></div>
+                <?php $component->render('tables/gridJs/serverSideGrid', [
+                    'id'                     => 'ListCodMaterListItem',
+                    'columns'                => $columnsPcMater,
+                    'apiUrl'                 => route('datagrid.getPcMater'),
+                    'perPage'                => 10,
+                    'search'                 => true,
+                    'sort'                   => true,
+                    'fixedHeader'            => true,
+                    'rowDoubleClick'         => true,
+                    'rowDoubleClickFunction' => 'pcMaterDoubleClick',
+                ]); ?>
+            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+
+            <div class="col xs-12 sm-12 md-12 md-6 lg-6 xl-6">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                    'id'               => 'descpcmater',
+                    'name'             => 'descpcmater',
+                    'label'            => 'Item:',
+                    'startIndex'       => 1,
+                    'size'             => 'md',
+                    'placeholder'      => 'Digite o item',
+                    'routeAjax'        => route('pcmater.search'),
+                    'onChangeFunction' => 'changePcMater'
+                ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/date/simple', [
+                    'id'          => 'mpcpc01_datap',
+                    'name'        => 'mpcpc01_datap',
+                    'label'       => StringHelper::convertToUtf8('Previsão:'),
+                    'size'        => 'md',
+                    'inputClass'  => 'datepicker-input',
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_categoria',
+                        'name'       => 'mpc02_categoria',
+                        'label'      => 'Categoria:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $categorias
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_qtdd',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_qtdd',
+                    'label'       => StringHelper::convertToUtf8('Qtd.:'),
+                    'placeholder' => 'Informe a quantidade'
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_vlrunit',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_vlrunit',
+                    'label'       => StringHelper::convertToUtf8('Vlr. Unit.:'),
+                    'placeholder' => StringHelper::convertToUtf8('Informe o valor unitário')
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/simple', [
+                    'id'          => 'mpcpc01_vlrtotal',
+                    'placeholder' => '',
+                    'name'        => 'mpcpc01_vlrtotal',
+                    'label'       => StringHelper::convertToUtf8('Vlr. Total:'),
+                    'placeholder' => StringHelper::convertToUtf8('Informe o valor total'),
+                    'readonly'    => true
+                ]) ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_un',
+                        'name'       => 'mpc02_un',
+                        'label'      => 'Unidade:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $unidades
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-4 lg-4 xl-4">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_depto',
+                        'name'       => 'mpc02_depto',
+                        'label'      => 'Departamento:',
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $departamento
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col xs-12 sm-12 md-12 md-3 lg-3 xl-3">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_catalogo',
+                        'name'       => 'mpc02_catalogo',
+                        'label'      => StringHelper::convertToUtf8('Catálogo:'),
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $catalogos,
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/selects/choices/simple', [
+                        'id'         => 'mpc02_tproduto',
+                        'name'       => 'mpc02_tproduto',
+                        'label'      => StringHelper::convertToUtf8('Tipo de produto:'),
+                        'startIndex' => 1,
+                        'size'       => 'md',
+                        'options'    => $tipoProdutos,
+                    ]);
+                ?>
+            </div>
+            <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
+                <?php $component->render('inputs/text/anchorWithSearch', [
+                    'id'                  => 'mpc02_subgrupo',
+                    'idModal'             => 'subGrupoModal',
+                    'idGrid'              => 'ListSubGrupoItem',
+                    'placeholder'         => 'Selecione o sub grupo',
+                    'label'               => StringHelper::convertToUtf8('Cód. Sub Grupo:'),
+                    'size'                => 'md',
+                    'inputChangeFunction' => 'codSubGrupoSearchByNumber',
+                    'delay'               => 400
+                ]) ?>
+            </div>
+            <?php $component->render('modais/simpleModal/startModal',
+                    [
+                        'id' => 'subGrupoModal',
+                        'size' => 'full'
+                    ],
+                    true
+            ); ?>
+            <div style="margin-top: 40px;"></div>
+                <?php $component->render('tables/gridJs/serverSideGrid', [
+                    'id'                     => 'ListSubGrupoItem',
+                    'columns'                => $columnsPcSubGrupo,
+                    'apiUrl'                 => route('subgrupo.getListPcSubGrupo'),
+                    'perPage'                => 10,
+                    'search'                 => true,
+                    'sort'                   => true,
+                    'fixedHeader'            => true,
+                    'rowDoubleClick'         => true,
+                    'rowDoubleClickFunction' => 'subGrupoDoubleClick',
+                ]); ?>
+            <?php $component->render('modais/simpleModal/endModal', [], true); ?>
+            <div class="col xs-12 sm-12 md-12 md-4 lg-5 xl-5">
+                <?php $component->render('inputs/selects/choices/ajax', [
+                        'id'               => 'descsubgrupo',
+                        'name'             => 'descsubgrupo',
+                        'label'            => 'Sub Grupo:',
+                        'startIndex'       => 1,
+                        'size'             => 'md',
+                        'placeholder'      => 'Digite o sub grupo',
+                        'routeAjax'        => route('subgrupo.search'),
+                        'onChangeFunction' => 'changeSubGrupo'
+                    ]);
+                ?>
+            </div>
+        </div>
+        <div class="group-of-buttons-bid-phase" style="max-width: 100%; flex-wrap: wrap;">
+            <?php $component->render('buttons/solid', [
+                'id' => 'salvarItemPlanoContratacao',
+                'designButton' => 'success',
+                'message' => 'Salvar',
+                'onclick' => "salvarItemPlanoContratacao()",
+                'size' => 'sm'
+            ]); ?>
+
+            <?php $component->render('buttons/solid', [
+                'id' => 'LimparItemPlanoContratacao',
+                'designButton' => 'danger',
+                'message' => StringHelper::convertToUtf8('Cancelar'),
+                'onclick' => "LimparItemPlanoContratacao()",
+                'size' => 'sm'
             ]); ?>
         </div>
     <?php $component->render('modais/simpleModal/endModal', [], true); ?>
@@ -722,7 +733,7 @@
         const pc01_codmater = row.cells[0].data;
         const pc01_descrmater = row.cells[1].data;
         const pc01_complmater = row.cells[2].data;
-        
+
         document.getElementById('mpc02_codmater').value = pc01_codmater;
         setSelectValue_descpcmater(pc01_codmater, [pc01_descrmater, pc01_complmater].join(' - '));
 
@@ -733,7 +744,7 @@
         document.getElementById('mpc02_subgrupo').value = value;
     }
 
-    async function codSubGrupoSearchByNumber(codSubgrupo) { 
+    async function codSubGrupoSearchByNumber(codSubgrupo) {
         if(!codSubgrupo){
             document.getElementById('descsubgrupo').value = '';
             resetSelectToDefault_descsubgrupo();
@@ -760,7 +771,7 @@
     function subGrupoDoubleClick(row){
         const pc04_codsubgrupo = row.cells[0].data;
         const pc04_descrsubgrupo = row.cells[1].data;
-        
+
         document.getElementById('mpc02_subgrupo').value = pc04_codsubgrupo;
         setSelectValue_descsubgrupo(pc04_codsubgrupo, pc04_descrsubgrupo);
 
@@ -912,6 +923,7 @@
     }
 
     function LimparItemPlanoContratacao(){
+        closeModal('addItemModal')
         document.getElementById('mpc02_codigo').value = '';
         document.getElementById('mpc02_codmater').value = '';
         resetSelectToDefault_descpcmater();
@@ -937,12 +949,12 @@
     async function editItemPlanoContratacao(row){
         const mpc01_pcplanocontratacao_codigo = row.cells[row.cells.length - 3].data
         const mpc02_pcpcitem_codigo = row.cells[row.cells.length - 2].data
-        
+
         await fetchData(`<?= route('PlanoDeContratacaoItem.get'); ?>?mpc02_codigo=${mpc02_pcpcitem_codigo}&mpc01_codigo=${mpc01_pcplanocontratacao_codigo}`)
             .then(response => response.json())
             .then( data => {
                 const pcitem = data.data;
-                
+
                 if(!pcitem){
                     createToast(data.message || 'Erro ao buscar Item', 'danger', 3000);
                     return false
@@ -972,6 +984,8 @@
                 document.getElementById('mpcpc01_qtdd').dispatchEvent(eventInput);
                 document.getElementById('mpcpc01_vlrunit').dispatchEvent(eventInput);
                 document.getElementById('mpcpc01_vlrunit').dispatchEvent(eventBlur);
+
+                openModal('addItemModal');
             })
             .catch(error => {
                 createToast('Erro ao buscar Item', 'danger', 3000);
@@ -984,7 +998,7 @@
         const mpc01_pcplanocontratacao_codigo = row.cells[row.cells.length - 3].data
         const mpc02_pcpcitem_codigo = row.cells[row.cells.length - 2].data
         const containInput = document.getElementById('containInputTextareaJustificativaItemPlanoContratacao');
-        
+
         document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value = '';
 
         if(send){
@@ -1000,7 +1014,7 @@
             `;
             containInput.style.display = 'none';
         }
-        
+
         document.getElementById('removeItemPlanoContratacao').onclick = function(){
             deleteItem(send, mpc01_pcplanocontratacao_codigo, mpc02_pcpcitem_codigo, mpcpc01_codigo);
             closeModal('messageDeleteItemPlanoContratacaoModal');
@@ -1024,8 +1038,8 @@
         }
 
         const oParam = {
-            mpc01_pcplanocontratacao_codigo, 
-            mpc02_pcpcitem_codigo, 
+            mpc01_pcplanocontratacao_codigo,
+            mpc02_pcpcitem_codigo,
             mpcpc01_codigo,
             justificativa
         }
@@ -1062,7 +1076,7 @@
         }
     }
 
-    function observerLoadItemPlanoContratacao(tr, row) { 
+    function observerLoadItemPlanoContratacao(tr, row) {
         let send = null;
         let mpcpc01_codigo = null;
 
@@ -1079,7 +1093,7 @@
             } else {
                 tr.querySelectorAll('button').forEach(btn => btn.classList.add('disabled'));
             }
-    
+
             tr.classList.add(corLinha);
         }
     }
@@ -1154,7 +1168,7 @@
             });
     }
 
-    function updateValoresPlano() { 
+    function updateValoresPlano() {
         loadDadosGrafico();
         loadValoresPlano();
     }
@@ -1211,7 +1225,7 @@
             })
     }
 
-    async function retificarItensPlanoContratacao(){        
+    async function retificarItensPlanoContratacao(){
         document.getElementById('retificacaoItemPlanoContratacao').onclick = function(){
             retificarItens(itensPlanoContratacaoCheck);
         }
@@ -1262,9 +1276,9 @@
 
     async function removerItensPlanoContratacao(){
         const containInput = document.getElementById('containInputTextareaJustificativaItemPlanoContratacao');
-        
+
         document.getElementById('inputJustificativaRemocaoItemPlanoContratacao').value = '';
-        
+
         let bIsSendPcnp = itensPlanoContratacaoCheck.some(function(item){
             const { mpcpc01_is_send_pncp } = item
             return mpcpc01_is_send_pncp == 1;
@@ -1283,7 +1297,7 @@
             `;
             containInput.style.display = 'none';
         }
-        
+
         document.getElementById('removeItemPlanoContratacao').onclick = function(){
             deleteItems(bIsSendPcnp, itensPlanoContratacaoCheck);
         }
@@ -1298,7 +1312,7 @@
                 createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no minimo 10 caracteres') ?>', 'danger', 3000);
                 return false;
             }
-    
+
             if(justificativa.length > 255){
                 createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 255 caracteres') ?>', 'danger', 3000);
                 return false;
@@ -1418,6 +1432,10 @@
             throw error;
 
         }
+    }
+
+    function novoItemPlanoContratacao(){
+        openModal('addItemModal');
     }
 
     limparFiltroItensPlanoContratacao()

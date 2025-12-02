@@ -70,7 +70,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('Vlr. Unitário'),'width' => '100px',   'align' => 'left'],      'name' => 'mpcpc01_vlrunit as vlrunit'],
             ['label' => ['name' => StringHelper::convertToUtf8('Vlr. Total'),   'width' => '100px',   'align' => 'left'],      'name' => 'mpcpc01_vlrtotal as vlrtotal'],
             ['label' => ['name' => StringHelper::convertToUtf8('Status'),       'width' => '80px',    'align' => 'left'],      'name' => 'mpcpc01_is_send_pncp'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),        'width' => '90px',    'align' => 'center',     'action' => ['edit' => true, 'delete' => true, 'list' => false]], 'ignore' => true],
+            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),        'width' => '100px',    'align' => 'center',     'action' => ['edit' => true, 'delete' => true, 'list' => false]], 'ignore' => true],
             ['label' => ['name' => 'o56_codele',                        'hidden' => true], 'name' => 'o56_codele'],
             ['label' => ['name' => 'mpc02_codigo',                      'hidden' => true], 'name' => 'mpc02_codigo'],
             ['label' => ['name' => 'mpc02_categoria',                   'hidden' => true], 'name' => 'mpc02_categoria'],
@@ -126,7 +126,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
         $departamento = $this->getUnidadeCompradoraService->execute((object)[
             'id_usuario' => $idUsuario
         ])['data']['dbdepart'];
-        
+
         $tipoProdutos = $this->getTipoProdutosService->execute((object)[])['data']['tipos_produtos'];
 
         return view()->file(base_path('resources/legacy/compras/com_planodecontratacao002.php'), [
@@ -147,15 +147,15 @@ class PlanoDeContratacaoItensController extends DataGridController {
 
     public function getPlanoContratacaoItens($mpc01_codigo, PcpcItem $model, Request $request){
         DB::statement("SET NAMES 'UTF8'");
-        
+
         $exercicio = $request->query('exercicio', null);
-        
+
         $mpc02_datap = $request->query('mpc02_datap', null);
         $subgrupo = $request->query('subgrupo', null);
         $elementoDespesas = $request->query('elementoDespesas', null);
 
         $query = $model->newQuery();
-        
+
         $columnsNames = $this->columns($request, $query, $this->columns);
         $this->includeColumns($columnsNames, $query);
 
@@ -199,7 +199,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             $item->mpcpc01_is_send_pncp = ($item->mpcpc01_is_send_pncp == 1 ? 'Enviado' : StringHelper::convertToUtf8('Não Enviado'));
             return $item;
         });
-        
+
         return $this->newCollection($collection, $this->columns);
     }
 
@@ -304,7 +304,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                     ->on('o56_anousu', '=', DB::raw(!empty($exercicio) ? $exercicio : (Session::get('DB_anousu') ?? date('Y'))));
             })
             ->orderBy(
-                'compras.pcpcitem.mpc02_codmater', 
+                'compras.pcpcitem.mpc02_codmater',
                 'ASC'
             )->groupBy(
                 'pcpcitem.mpc02_codigo',
@@ -489,7 +489,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 $join->on('o56_codele', '=', DB::raw('COALESCE(mpc02_codele, pc07_codele)'))
                     ->on('o56_anousu', '=', DB::raw(!empty($exercicio) ? $exercicio : (Session::get('DB_anousu') ?? date('Y'))));
             });
-        
+
         $queryLiclicitem
             ->where('liclicita.l20_licsituacao', 10)
             ->where('liclicita.l20_anousu', $exercicio)
@@ -534,7 +534,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
 
         // Combine as subconsultas usando UNION ALL
         $combinedSql = "
-            SELECT  
+            SELECT
                 ROW_NUMBER() OVER (ORDER BY source_order, mpc02_codmater) AS ordem,
                 mpc02_codmater,
                 COALESCE(pc01_descrmater, '') as pc01_descrmater,
@@ -558,7 +558,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 mpc01_pcplanocontratacao_codigo,
                 mpc02_pcpcitem_codigo,
                 pc04_codsubgrupo
-            FROM 
+            FROM
                 (
                     SELECT * FROM ({$subQuery1Sql}) sub1
                     UNION ALL
@@ -679,7 +679,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                     ->on('o56_anousu', '=', DB::raw(Session::get('DB_anousu') ?? date('Y')));
             })
             ->orderBy(
-                'compras.pcpcitem.mpc02_codmater', 
+                'compras.pcpcitem.mpc02_codmater',
                 'ASC'
             )
             ->groupBy(
@@ -716,11 +716,11 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'o56_codele',
                 DB::raw("o56_elemento || ' - ' || o56_descr")
             );
-        
+
         $subQuery1Sql = $queryItem->toSql();
         $bindings = $queryItem->getBindings();
         $combinedSql = "
-            SELECT  
+            SELECT
                 ROW_NUMBER() OVER (ORDER BY source_order, mpc02_codmater) AS ordem,
                 mpc02_codmater,
                 COALESCE(pc01_descrmater, '') as pc01_descrmater,
@@ -744,7 +744,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 mpc01_pcplanocontratacao_codigo,
                 mpc02_pcpcitem_codigo,
                 pc04_codsubgrupo
-            FROM 
+            FROM
                 (
                     {$subQuery1Sql}
                 ) as base
@@ -774,7 +774,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             $data = $request->all();
 
             $planoContratacaoItem = (object)$this->createPcPcItemService->execute((object)$data);
-            
+
             if($planoContratacaoItem->status != 200){
                 throw new \Exception($planoContratacaoItem->message);
             }
@@ -794,7 +794,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc02_codigo' => $mpc02_codigo,
                 'mpc01_codigo' => $mpc01_codigo
             ]);
-            
+
             if($pcpcitem->status != 200){
                 throw new \Exception($pcpcitem->message);
             }
@@ -810,7 +810,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             $data = $request->all();
 
             $planoContratacaoItem = (object)$this->updatePcPcItemService->execute((object)$data);
-            
+
             if($planoContratacaoItem->status != 200){
                 throw new \Exception($planoContratacaoItem->message);
             }
@@ -824,14 +824,14 @@ class PlanoDeContratacaoItensController extends DataGridController {
     public function destroy(Request $request){
         try{
             $data = $request->all();
-            
+
             $data['anousu'] = Session::get('DB_anousu') ?? date('Y');
             $data['instit'] = Session::get('DB_instit');
             $data['id_usuario'] = Session::get('DB_id_usuario');
             $data['datausu'] = date('Y-m-d', (Session::get('DB_datausu') ?? time()));
 
             $planoContratacaoItem = (object)$this->deletePcPcItemService->execute((object)$data);
-            
+
             if($planoContratacaoItem->status != 200){
                 throw new \Exception($planoContratacaoItem->message);
             }
@@ -852,7 +852,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             $data['datausu'] = date('Y-m-d', (Session::get('DB_datausu') ?? time()));
 
             $planoContratacaoItem = (object)$this->createPcPcItemsService->execute((object)$data);
-            
+
             if($planoContratacaoItem->status != 200){
                 throw new \Exception($planoContratacaoItem->message);
             }

@@ -6,77 +6,77 @@
     $uuid = bin2hex(random_bytes(16));
 
     // Define o ID do componente, utilizando um valor padrão caso não esteja definido nas variáveis do componente.
-    $id = isset($variaveisComponents['id']) 
-        ? $variaveisComponents['id'] 
+    $id = isset($variaveisComponents['id'])
+        ? $variaveisComponents['id']
         : 'server-side-grid';
 
     // Define $multiSelect com o valor de 'multiSelect' ou false se não existir.
-    $multiSelect = isset($variaveisComponents['multiSelect']) 
-        ? $variaveisComponents['multiSelect'] 
+    $multiSelect = isset($variaveisComponents['multiSelect'])
+        ? $variaveisComponents['multiSelect']
         : false;
-    
+
     // Define $rowClick com o valor de 'multiSelect' ou false (possível erro lógico).
-    $rowClick = isset($variaveisComponents['rowClick']) 
-        ? $variaveisComponents['rowClick'] 
+    $rowClick = isset($variaveisComponents['rowClick'])
+        ? $variaveisComponents['rowClick']
         : false;
 
     // Define $rowClickFunction com o valor de 'rowClickFunction' ou false se não existir.
-    $rowClickFunction = isset($variaveisComponents['rowClickFunction']) 
-        ? $variaveisComponents['rowClickFunction'] 
-        : false;
-    
-    // Define $rowDoubleClick com o valor de 'multiSelect' ou false (possível erro lógico).
-    $rowDoubleClick = isset($variaveisComponents['rowDoubleClick']) 
-        ? $variaveisComponents['rowDoubleClick'] 
+    $rowClickFunction = isset($variaveisComponents['rowClickFunction'])
+        ? $variaveisComponents['rowClickFunction']
         : false;
 
-    $loadFunction = isset($variaveisComponents['loadFunction']) 
-        ? $variaveisComponents['loadFunction'] 
+    // Define $rowDoubleClick com o valor de 'multiSelect' ou false (possível erro lógico).
+    $rowDoubleClick = isset($variaveisComponents['rowDoubleClick'])
+        ? $variaveisComponents['rowDoubleClick']
+        : false;
+
+    $loadFunction = isset($variaveisComponents['loadFunction'])
+        ? $variaveisComponents['loadFunction']
         : null;
 
     // Define $rowDoubleClickFunction com o valor de 'rowDoubleClickFunction' ou false se não existir.
-    $rowDoubleClickFunction = isset($variaveisComponents['rowDoubleClickFunction']) 
-        ? $variaveisComponents['rowDoubleClickFunction'] 
+    $rowDoubleClickFunction = isset($variaveisComponents['rowDoubleClickFunction'])
+        ? $variaveisComponents['rowDoubleClickFunction']
         : false;
 
     // Define a classe CSS do componente, com um valor padrão caso não esteja definido.
-    $class = isset($variaveisComponents['class']) 
-        ? $variaveisComponents['class'] 
+    $class = isset($variaveisComponents['class'])
+        ? $variaveisComponents['class']
         : 'grid-container-3b7d7b0517f09';
 
     // Define as colunas do grid. Caso não haja definição, utiliza um array padrão com três elementos "#".
-    $columns = isset($variaveisComponents['columns']) 
-        ? $variaveisComponents['columns'] 
+    $columns = isset($variaveisComponents['columns'])
+        ? $variaveisComponents['columns']
         : ['#', '#', '#'];
 
     // Define a URL da API que será usada pelo grid, com valor padrão vazio.
-    $apiUrl = isset($variaveisComponents['apiUrl']) 
-        ? $variaveisComponents['apiUrl'] 
+    $apiUrl = isset($variaveisComponents['apiUrl'])
+        ? $variaveisComponents['apiUrl']
         : '';
 
     // Define o número de registros por página no grid. O padrão é 10.
-    $perPage = isset($variaveisComponents['perPage']) 
-        ? $variaveisComponents['perPage'] 
+    $perPage = isset($variaveisComponents['perPage'])
+        ? $variaveisComponents['perPage']
         : 10;
 
     // Define se a altura da tabela de listegem será automatica ou limitada
-    $fixedHeight = isset($variaveisComponents['fixedHeight']) 
-        ? $variaveisComponents['fixedHeight'] 
+    $fixedHeight = isset($variaveisComponents['fixedHeight'])
+        ? $variaveisComponents['fixedHeight']
         : '';
 
     // Indica se a funcionalidade de busca está habilitada. O padrão é true (desabilitado).
-    $search = isset($variaveisComponents['search']) 
-        ? $variaveisComponents['search'] 
+    $search = isset($variaveisComponents['search'])
+        ? $variaveisComponents['search']
         : false;
 
     // Indica se a funcionalidade de ordenação está habilitada. O padrão é true (desabilitado).
-    $sort = isset($variaveisComponents['sort']) 
-        ? $variaveisComponents['sort'] 
+    $sort = isset($variaveisComponents['sort'])
+        ? $variaveisComponents['sort']
         : false;
 
     // Indica se a funcionalidade de fixedHeader está habilitada. O padrão é true (desabilitado).
-    $fixedHeader = isset($variaveisComponents['fixedHeader']) 
-        ? $variaveisComponents['fixedHeader'] 
+    $fixedHeader = isset($variaveisComponents['fixedHeader'])
+        ? $variaveisComponents['fixedHeader']
         : false;
 
     // Sanitiza o valor do ID, transformando-o para minúsculas e removendo caracteres não alfanuméricos.
@@ -89,32 +89,32 @@
     $columnsNames = array_column($columns, 'name');
 
     // Define a mensagem exibida quando a tabela está vazia na primeira carga. O padrão é 'Mensagem de teste'.
-    $emptyTableFirstLoadMessage = isset($variaveisComponents['emptyTableFirstLoadMessage']) 
+    $emptyTableFirstLoadMessage = isset($variaveisComponents['emptyTableFirstLoadMessage'])
         ? StringHelper::convertToUtf8($variaveisComponents['emptyTableFirstLoadMessage'])
         : 'Mensagem de teste';
 
     // Define $editFunction com o valor de 'multiSelect' ou false (possível erro lógico).
-    $editFunction = isset($variaveisComponents['editFunction']) 
-        ? $variaveisComponents['editFunction'] 
+    $editFunction = isset($variaveisComponents['editFunction'])
+        ? $variaveisComponents['editFunction']
         : false;
 
     // Define $deleteFunction com o valor de 'multiSelect' ou false (possível erro lógico).
-    $deleteFunction = isset($variaveisComponents['deleteFunction']) 
-        ? $variaveisComponents['deleteFunction'] 
+    $deleteFunction = isset($variaveisComponents['deleteFunction'])
+        ? $variaveisComponents['deleteFunction']
         : false;
 
     // Define $listFunction com o valor de 'multiSelect' ou false (possível erro lógico).
-    $listFunction = isset($variaveisComponents['listFunction']) 
-        ? $variaveisComponents['listFunction'] 
+    $listFunction = isset($variaveisComponents['listFunction'])
+        ? $variaveisComponents['listFunction']
         : false;
 
     // Define $observerFunction com o valor de 'observerFunction' ou false (possível erro lógico).
-    $observerFunction = isset($variaveisComponents['observerFunction']) 
-        ? $variaveisComponents['observerFunction'] 
+    $observerFunction = isset($variaveisComponents['observerFunction'])
+        ? $variaveisComponents['observerFunction']
         : false;
 
-    $infiniteScroll = isset($variaveisComponents['infiniteScroll']) 
-        ? $variaveisComponents['infiniteScroll'] 
+    $infiniteScroll = isset($variaveisComponents['infiniteScroll'])
+        ? $variaveisComponents['infiniteScroll']
         : false;
 
     // Inclui o arquivos CSS
@@ -124,7 +124,7 @@
     includeOnceAsset('css', '/libs/renderComponents/src/components/icons/cursor-arrow-ripple/cursor-arrow-ripple.css');
     includeOnceAsset('css', '/libs/renderComponents/src/components/icons/pencil-square/pencil-square.css');
     includeOnceAsset('css', '/libs/renderComponents/src/components/icons/list-bullet/list-bullet.css');
-    
+
     // Inclui o arquivos JavaScript
     includeOnceAsset('js', '/libs/renderComponents/src/components/tables/gridJs/serverSideGrid/serverSide.js');
     includeOnceAsset('js', '/libs/renderComponents/src/components/tables/gridJs/gridjs.umd.js');
@@ -186,7 +186,7 @@
                         </span>
                     <?php endif; ?>
                 </div>
-                
+
                 <?php if(!empty($columnsNames)): ?>
                     <!-- Botão de configurações -->
                     <button id="dropdownToggleButton<?=$uuid?>" class="dropdown-settings-button-gridjs-component" type="button">
@@ -196,7 +196,7 @@
 
                         <?= StringHelper::convertToUtf8('Configurações') ?>
                     </button>
-                    
+
                     <!-- Menu dropdown -->
                     <div id="dropdownToggle<?=$uuid?>" class="dropdown-settings-menu-gridjs-component hidden-gridjs-component">
 
@@ -213,7 +213,7 @@
                                 <span class="span-label-search-column-gridjs-component">
                                     Pesquisa por colunas:
                                 </span>
-                                
+
                                 <div id="warningLabelColumn<?=$uuid?>" class="warning-label-search-column-gridjs-component hidden-gridjs-component">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
@@ -249,7 +249,7 @@
 
                                         ?>
                                         <option value="<?= $value ?>">
-                                            <?php 
+                                            <?php
                                                 if (is_array($column['label']) && isset($column['label']['name'])) {
                                                     echo $column['label']['name'];
                                                 } else {
@@ -275,7 +275,7 @@
                             <div class="accordion-item">
                                 <div class="accordion-header-gridjs-component" onclick="toggleAccordionGridjsComponent(event)">
                                     <span>Visibilidade das Colunas</span>
-                                    
+
                                     <div class="icon-toggle">
                                         <svg class="icon-expand" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -304,11 +304,11 @@
                                             ?>
                                             <li>
                                                 <div class="dropdown-item-gridjs-component">
-                                                    <?php 
+                                                    <?php
                                                         $displayLabel = is_array($column['label']) && isset($column['label']['name']) ? $column['label']['name'] : $column['label'];
                                                     ?>
                                                     <input class="checkbox-settings-menu-gridjs-component" id="checkbox-item-<?=$i?>" type="checkbox" data-label="<?=$displayLabel?>" name="gridColumns<?=$uuid?>" value="<?= $value ?>" checked>
-                                                    
+
                                                     <label for="checkbox-item-<?=$i?>" class="label-settings-menu-gridjs-component">
                                                         <?=$displayLabel?>
                                                     </label>
@@ -317,7 +317,7 @@
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>
-                            </div>                            
+                            </div>
                         </div>
                     </div>
 
@@ -325,7 +325,7 @@
             </div>
         </div>
     </div>
-            
+
     <div id="<?=$id?>"></div>
 </div>
 
@@ -405,19 +405,19 @@
         }
     }
 
-    function isGridJsAvailable() 
+    function isGridJsAvailable()
     {
         return typeof gridjs !== 'undefined' && typeof gridjs.Grid !== 'undefined';
     }
 
-    function createGridOptions<?=$uuid?>(url = null) 
+    function createGridOptions<?=$uuid?>(url = null)
     {
         // Recebendo labels do PHP
         let labels = <?=json_encode($labels)?>;
-        
+
         // Filtrando itens vazios ou nulos
         let labelsFilter = labels.filter(item => item !== undefined && item !== null && item !== "");
-        
+
         // Converte para o formato padronizado
         let formattedColumns = formatColumns(labelsFilter)
 
@@ -427,7 +427,7 @@
         <?php if($rowClick): ?>
             addCustomColumn(gridColumns);
         <?php endif; ?>
-        
+
         const options = {
             columns: gridColumns,
             search: false,
@@ -444,7 +444,7 @@
 
         if (urlApiBase<?=$uuid?>.trim()) {
             options.server = getServerOptions<?=$uuid?>(urlApiBase<?=$uuid?>);
-            
+
             <?php if($sort): ?>
                 options.sort = getSortOptions<?=$uuid?>(urlApiBase<?=$uuid?>);
             <?php endif; ?>
@@ -484,7 +484,7 @@
                 console.error("Erro: Parâmetro 'label' é obrigatório para colunas Grid.js");
                 return null;
             }
-            
+
             if(col.action) {
                 return {
                     id: col.id || col.name || '',
@@ -496,7 +496,7 @@
                         if (col.action.edit) {
                             actions.push(
                                 gridjs.h('button', {
-                                    className: 'btn-UU78HH solid-UU78HH info-UU78HH sm-UU78HH',
+                                    className: 'btn-UU78HH solid-UU78HH info-UU78HH sm-UU78HH btn-edit',
                                     onClick: () => {
                                         <?= $editFunction ?>(row)
                                     }
@@ -511,7 +511,7 @@
                         if (col.action.delete) {
                             actions.push(
                                 gridjs.h('button', {
-                                    className: 'btn-UU78HH solid-UU78HH danger-UU78HH sm-UU78HH',
+                                    className: 'btn-UU78HH solid-UU78HH danger-UU78HH sm-UU78HH btn-delete',
                                     onClick: () => {
                                         <?= $deleteFunction ?>(row)
                                     }
@@ -526,7 +526,7 @@
                         if(col.action.list){
                             actions.push(
                                 gridjs.h('button', {
-                                    className: 'btn-UU78HH solid-UU78HH success-UU78HH sm-UU78HH',
+                                    className: 'btn-UU78HH solid-UU78HH success-UU78HH sm-UU78HH btn-list',
                                     onClick: () => {
                                         <?= $listFunction ?>(row)
                                     }
@@ -631,23 +631,23 @@
         });
     }
 
-    function getLanguageOptions<?=$uuid?>(customMessages = {}) 
+    function getLanguageOptions<?=$uuid?>(customMessages = {})
     {
         // Definição das mensagens padrão
         const defaultMessages = {
             search: { placeholder: 'Digite uma palavra-chave...' },
             sort: { sortAsc: 'Ordenar coluna em ordem crescente', sortDesc: 'Ordenar coluna em ordem decrescente' },
             pagination: {
-                previous: 'Anterior', 
+                previous: 'Anterior',
                 next: '<?=StringHelper::convertToUtf8('Próximo')?>',
                 navigate: (page, pages) => `Página ${page} de ${pages}`,
-                page: (page) => `Página ${page}`, 
+                page: (page) => `Página ${page}`,
                 showing: 'Exibindo',
-                of: 'de', 
-                to: 'a', 
+                of: 'de',
+                to: 'a',
                 results: 'resultados',
             },
-            loading: 'Carregando...', 
+            loading: 'Carregando...',
             noRecordsFound: '<?= !empty($emptyTableFirstLoadMessage) ? $emptyTableFirstLoadMessage : 'Nenhum registro correspondente encontrado'; ?>',
             error: 'Ocorreu um erro ao buscar os dados',
         };
@@ -655,11 +655,11 @@
         // Função para mesclar objetos profundamente
         const mergeDeep = (target, source) => {
             const isObject = obj => obj && typeof obj === 'object' && !Array.isArray(obj);
-            
+
             if (!source) return target;
-            
+
             const output = Object.assign({}, target);
-            
+
             if (isObject(target) && isObject(source)) {
                 Object.keys(source).forEach(key => {
                     if (isObject(source[key])) {
@@ -672,7 +672,7 @@
                     }
                 });
             }
-            
+
             return output;
         };
 
@@ -680,8 +680,8 @@
         return mergeDeep(defaultMessages, customMessages);
     }
 
-    function getServerOptions<?=$uuid?>(url) 
-    {   
+    function getServerOptions<?=$uuid?>(url)
+    {
         return {
             url: url.includes('?') ? url : url + '?',
             method: 'GET',
@@ -696,13 +696,13 @@
         };
     }
 
-    function getSortOptions<?=$uuid?>(url) 
+    function getSortOptions<?=$uuid?>(url)
     {
         return {
             multiColumn: false,
             server: {
                 url: (prev, columns) => {
-                    
+
                     if (!columns.length) {
                         return prev;
                     }
@@ -717,21 +717,21 @@
         };
     }
 
-    function formatGridUrl<?=$uuid?>(baseUrl, page, resetScroll = true) { 
+    function formatGridUrl<?=$uuid?>(baseUrl, page, resetScroll = true) {
         <?php if(!empty($infiniteScroll)): ?>
             if(cleanupGridJsInfiniteScroll<?=$uuid?> && resetScroll) {
                 cleanupGridJsInfiniteScroll<?=$uuid?>.reset();
             }
         <?php endif; ?>
 
-        const url = new URL(baseUrl, window.location.origin); 
+        const url = new URL(baseUrl, window.location.origin);
         const search = document.getElementById('searchInput<?=$uuid?>').value.trim();
         const column = document.getElementById("selectColumnSearch<?=$uuid?>").value;
         const searchTerm = document.getElementById("inputColumnSearch<?=$uuid?>").value.trim().toLowerCase();
-        
-        url.searchParams.set('show', totalPerPage<?=$uuid?>); 
+
+        url.searchParams.set('show', totalPerPage<?=$uuid?>);
         url.searchParams.set('page', page + 1);
-        
+
         if(search) {
             url.searchParams.set('search', search);
         }
@@ -740,23 +740,47 @@
             url.searchParams.set('search', `${column}:${searchTerm}`);
         }
 
-        return url.toString(); 
-    } 
-    
-    function getPaginationOptions<?=$uuid?>(url) { 
-        return { 
-            enabled: true, 
-            limit: <?= $perPage ?>, 
-            server: { 
-                url: (prev, page, perPage) => formatGridUrl<?=$uuid?>(url, page, perPage), 
-            }, 
-        }; 
+        return url.toString();
+    }
+
+    function getPaginationOptions<?=$uuid?>(url) {
+        return {
+            enabled: true,
+            limit: <?= $perPage ?>,
+            server: {
+                url: (prev, page, perPage) => formatGridUrl<?=$uuid?>(url, page, perPage),
+            },
+        };
     }
 
     function setupRowClickEvent<?=$uuid?>() {
         let selectedRow = null;
 
         grid<?=$uuid?>.on('rowClick', (event, row) => {
+            const target = event.target;
+
+            if(target.closest('button')){
+                const buttonClick = target.closest('button');
+                <?php if(!empty($editFunction)): ?>
+                    if(buttonClick.classList.contains('btn-edit')){
+                        <?= $editFunction ?>(row)
+                        return false;
+                    }
+                <?php endif; ?>
+                <?php if(!empty($deleteFunction)): ?>
+                    if(buttonClick.classList.contains('btn-delete')){
+                        <?= $deleteFunction ?>(row)
+                        return false;
+                    }
+                <?php endif; ?>
+                <?php if(!empty($listFunction)): ?>
+                    if(buttonClick.classList.contains('btn-list')){
+                        <?= $listFunction ?>(row)
+                        return false;
+                    }
+                <?php endif; ?>
+            }
+
             const rowElement = event.target.closest('tr');
             const isSelected = rowElement.classList.contains('gridjs-tr-selected');
 
@@ -797,7 +821,7 @@
             } else {
                 if (index !== -1) selectedData<?=$uuid?>.splice(index, 1);
             }
-            
+
             <?php if ($rowClickFunction): ?>
                 const store = grid<?=$uuid?>.config?.store?.state?.data;
                 const allRows = store?._rows ?? [];
@@ -830,11 +854,11 @@
         <?php endif; ?>
     }
 
-    function refreshGrid<?=$idSanitize?>(url = null) 
+    function refreshGrid<?=$idSanitize?>(url = null)
     {
         if (grid<?=$uuid?>) {
             grid<?=$uuid?>.destroy();
-            
+
             <?php if(!empty($infiniteScroll)): ?>
                 if(cleanupGridJsInfiniteScroll<?=$uuid?>) {
                     cleanupGridJsInfiniteScroll<?=$uuid?>.clean();
@@ -932,7 +956,7 @@ function toggleSelection() {
 }
 
 
-    function debounce<?=$uuid?>(func, delay) 
+    function debounce<?=$uuid?>(func, delay)
     {
         let timeoutId;
         return function (...args) {
@@ -975,7 +999,7 @@ function toggleSelection() {
             const footer = target.querySelector('.gridjs-loading-footer');
             if (footer) footer.remove();
         }
-        
+
         function debounce(fn, delay) {
             let timer;
             return (...args) => {
@@ -1043,7 +1067,7 @@ function toggleSelection() {
 
             const store = grid.config?.store?.state?.data;
             const rowCells = [];
-            
+
             grid.config.columns.forEach((col, i) => {
                 const td = document.createElement('td');
                 td.classList.add('gridjs-td');
@@ -1190,7 +1214,7 @@ function toggleSelection() {
         if(typeof data.data == 'undefined'){
             return [];
         }
-        
+
         let dataColumns = JSON.parse(`<?=json_encode($columns, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)?>`).map((col, index) => {
             if (col.name && col.name.includes(' as ')) {
                 col.name = col.name.split(' as ')[1].trim();
@@ -1261,7 +1285,7 @@ function toggleSelection() {
 
             const dropdownToggleButton<?=$uuid?> = document.getElementById("dropdownToggleButton<?=$uuid?>");
             const dropdownToggle<?=$uuid?> = document.getElementById("dropdownToggle<?=$uuid?>");
-        
+
             const selectColumnSearch = document.getElementById("selectColumnSearch<?=$uuid?>");
             const inputColumnSearch = document.getElementById("inputColumnSearch<?=$uuid?>");
 
@@ -1273,7 +1297,7 @@ function toggleSelection() {
                 dropdownToggle<?=$uuid?>.classList.toggle("hidden-gridjs-component");
                 event.stopPropagation();
             });
-        
+
             window.addEventListener("click", function(event) {
                 if (!dropdownToggleButton<?=$uuid?>.contains(event.target) && !dropdownToggle<?=$uuid?>.contains(event.target)) {
                     dropdownToggle<?=$uuid?>.classList.add("hidden-gridjs-component");
@@ -1281,7 +1305,7 @@ function toggleSelection() {
             });
 
             <?php if($search): ?>
-                function updateGridWithSearch(event) 
+                function updateGridWithSearch(event)
                 {
                     const searchTerm = inputSearch.value.toLowerCase();
                     const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
@@ -1302,7 +1326,7 @@ function toggleSelection() {
                 }
             <?php endif; ?>
 
-            function updateGridWithColumnSearch() 
+            function updateGridWithColumnSearch()
             {
                 const column = selectColumnSearch.value;
                 const searchTerm = inputColumnSearch.value.toLowerCase();
@@ -1343,7 +1367,7 @@ function toggleSelection() {
             function updateGridColumnsWithFilters()
             {
                 const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']:checked");
-                const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(','); 
+                const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(',');
                 const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
                 const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
 
@@ -1369,7 +1393,7 @@ function toggleSelection() {
                             }
                         }
                     }).forceRender();
-        
+
                     setTimeout(() => {
                         grid<?=$uuid?>.forceRender();
                     }, 50);
@@ -1423,7 +1447,7 @@ function toggleSelection() {
 
         function triggerGridObserver(grid, target, observerFn) {
             if (!observerFn || !target || !grid) return;
-    
+
             updateGridSummary(target);
 
             try {
