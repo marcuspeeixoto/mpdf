@@ -17,6 +17,8 @@ class LicAnexoPncp extends LegacyModel
 
     public $incrementing = false;
 
+    protected string $sequenceName = 'licanexopncp_l215_sequencial_seq';
+
     protected $fillable = [
         'l215_sequencial',
         'l215_liclicita',

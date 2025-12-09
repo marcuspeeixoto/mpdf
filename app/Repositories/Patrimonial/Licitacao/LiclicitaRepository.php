@@ -613,7 +613,8 @@ class LiclicitaRepository
             "),
             'respConducaoCgm.z01_numcgm as respConducaocodigo',
             'respConducaoCgm.z01_nome as respConducaonome',
-            'pcorcamfornelic_check.has_fornecedor'
+            'pcorcamfornelic_check.has_fornecedor',
+            'l03_descr as modalidade'
         );
     }
 

@@ -152,4 +152,74 @@ class LicLicitaSituacaoRepository
             ->first();
     }
 
-}   
+
+    public function getBySequencial(int $l11_sequencial){
+        return $this->model
+            ->select(
+                'l11_sequencial',
+                'l11_obs',
+                'l20_codigo',
+                'l03_descr as modalidade',
+                'l20_edital',
+                'l20_anousu',
+                'l20_numero',
+                'l20_nroedital',
+                'l20_objeto'
+            )
+            ->join(
+                'liclicita',
+                'liclicita.l20_codigo',
+                '=',
+                'liclicitasituacao.l11_liclicita'
+            )
+            ->join(
+                'cflicita',
+                'cflicita.l03_codigo',
+                '=',
+                'liclicita.l20_codtipocom'
+            )
+            ->where('l11_sequencial', $l11_sequencial)
+            ->first();
+    }
+
+    public function getLastSituacao(int $l20_codigo, int $l11_licsituacao){
+        return $this->model
+            ->where('l11_liclicita', $l20_codigo)
+            ->where('l11_licsituacao', '<>', $l11_licsituacao)
+            ->orderByDesc('l11_sequencial')
+            ->first();
+    }
+    
+    public function getAnexosBySituacao(int $l11_sequencial, ?string $term = null){
+        $query = $this->model
+            ->select(
+                'l216_sequencial'
+            )
+            ->join(
+                'licanexopncp',
+                'licanexopncp.l215_liclicita',
+                '=',
+                'liclicitasituacao.l11_liclicita'
+            )
+            ->join(
+                'licanexopncpdocumento',
+                'licanexopncpdocumento.l216_licanexospncp',
+                '=',
+                'licanexopncp.l215_sequencial'
+            )
+            ->join(
+                'tipoanexo',
+                'l213_sequencial',
+                '=',
+                'licanexopncpdocumento.l216_tipoanexo'
+            )
+            ->where('liclicitasituacao.l11_sequencial', $l11_sequencial);
+
+        if(!empty($term)){
+            $query->where('l213_descricao', 'ILIKE', "%{$term}%");
+        }
+
+        return $query->get();
+    }
+
+}

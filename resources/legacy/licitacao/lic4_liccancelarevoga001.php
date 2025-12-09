@@ -53,48 +53,47 @@ if (isset($revoga)){
    * Verificamos o ultimo andamento da licitacao antes
    * dela ser revogada e definos a situacao da licitação  com essa situacao
    */
-  $sSqlSituacao  = "select l11_licsituacao   ";
-  $sSqlSituacao .= "  from liclicitasituacao ";
-  $sSqlSituacao .= " where l11_liclicita     = {$l20_codigo}";
-  $sSqlSituacao .= "   and l11_licsituacao <> 2 ";
-  $sSqlSituacao .= "  order by  l11_sequencial desc ";
-  $sSqlSituacao .= " limit 1";
-  $rsSituacao    = $clliclicitasituacao->sql_record($sSqlSituacao);
-  if ($clliclicitasituacao->numrows > 0) {
-     $iSituacao = db_utils::fieldsMemory($rsSituacao,0)->l11_licsituacao;
-  }
-  $sqlerro=false;
-  $clliclicita->l20_licsituacao = "{$iSituacao}";
-  $clliclicita->alterar_situacao($l20_codigo);//Ocorrencia 872 - alterado a função de alterar() para alterar_situacao()
-	if ($clliclicita->erro_status == 0){
+    $sSqlSituacao  = "select l11_licsituacao   ";
+    $sSqlSituacao .= "  from liclicitasituacao ";
+    $sSqlSituacao .= " where l11_liclicita     = {$l20_codigo}";
+    $sSqlSituacao .= "   and l11_licsituacao <> 2 ";
+    $sSqlSituacao .= "  order by  l11_sequencial desc ";
+    $sSqlSituacao .= " limit 1";
+    $rsSituacao    = $clliclicitasituacao->sql_record($sSqlSituacao);
+    if ($clliclicitasituacao->numrows > 0) {
+        $iSituacao = db_utils::fieldsMemory($rsSituacao,0)->l11_licsituacao;
+    }
 
-      $erromsg = $cl_liclicita->erro_msg;
-			$sqlerro = true;
-	}
+    $sqlerro=false;
+    $clliclicita->l20_licsituacao = "{$iSituacao}";
+    $clliclicita->alterar_situacao($l20_codigo); //Ocorrencia 872 - alterado a função de alterar() para alterar_situacao()
+    if ($clliclicita->erro_status == 0){
+        $erromsg = $cl_liclicita->erro_msg;
+        $sqlerro = true;
+    }
+
 	if (!$sqlerro){
-
 		$l11_sequencial = '';
-    $clliclicitasituacao->l11_id_usuario  = DB_getSession("DB_id_usuario");
-    $clliclicitasituacao->l11_licsituacao = "{$iSituacao}";
-    $clliclicitasituacao->l11_liclicita   = $l20_codigo;//Ocorrencia 872 - alterado a função de $clliclicita->l20_codigo para $l20_codigo
-	  $clliclicitasituacao->l11_obs         = $l11_obs;
-    $clliclicitasituacao->l11_data        = date("Y-m-d",DB_getSession("DB_datausu"));
-    $clliclicitasituacao->l11_hora        = DB_hora();
-	$clliclicitasituacao->incluir($l11_sequencial);
-    if ($clliclicitasituacao->erro_status == 0){
+        $clliclicitasituacao->l11_id_usuario  = DB_getSession("DB_id_usuario");
+        $clliclicitasituacao->l11_licsituacao = "{$iSituacao}";
+        $clliclicitasituacao->l11_liclicita   = $l20_codigo; //Ocorrencia 872 - alterado a função de $clliclicita->l20_codigo para $l20_codigo
+        $clliclicitasituacao->l11_obs         = $l11_obs;
+        $clliclicitasituacao->l11_data        = date("Y-m-d",DB_getSession("DB_datausu"));
+        $clliclicitasituacao->l11_hora        = DB_hora();
+        $clliclicitasituacao->incluir($l11_sequencial);
+        if ($clliclicitasituacao->erro_status == 0){
 			$erro_msg = $clliclicitasituacao->erro_msg;
-      $sqlerro = true;
-	  }
+            $sqlerro = true;
+        }
 	}
+
 	db_fim_transacao($sqlerro);
 	if ($sqlerro == true){
-      db_msgbox($erromsg);
-			//viar ;
-			$db_name = "revoga";
-
+        db_msgbox($erromsg);
+        $db_name = "revoga";
 	}else{
-    db_msgbox("Cancelamento Efetuado com sucesso!");
-    $l20_codigo = null;
+        db_msgbox("Cancelamento Efetuado com sucesso!");
+        $l20_codigo = null;
 	}
 
 }
