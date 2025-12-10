@@ -45,6 +45,7 @@ class LicAnexoPncpDocumentoRepository
         $query->select(
             'licanexopncpdocumento.l216_sequencial',
             'licanexopncpdocumento.l216_nomedocumento',
+            'tipoanexo.l213_sequencial',
             'tipoanexo.l213_descricao'
         );
         $query->join('licanexopncp', 'licanexopncp.l215_sequencial', '=', 'licanexopncpdocumento.l216_licanexospncp');

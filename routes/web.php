@@ -14,6 +14,7 @@ use App\Http\Controllers\RedesimController;
 use App\Http\Controllers\RegulacaoTFDController;
 use \App\Http\Controllers\RegulacaoAgendamentosController;
 use App\Http\Controllers\Modules\Patrimonial\Licitacoes\Procedimentos\JulgamentoPorLance\FaseDeLances\FaseDeLancesController;
+use App\Http\Controllers\Modules\Patrimonial\Licitacoes\Procedimentos\Licitacoes\LicitacoesController;
 use App\Http\Controllers\Modules\Patrimonial\Licitacoes\Procedimentos\RevogarLicitacoes\RevogarLicitacoesController;
 use App\Http\Controllers\Modules\Protocolo\CgmController;
 use App\Http\Controllers\RegulacaoVeiculoController;
@@ -82,6 +83,7 @@ Route::group(['middleware' => ['legacySession', 'authEcidadeUser', 'auth.basic']
         Route::get('/get-pc-mater', [PcMaterController::class, 'getPcMater'])->name('datagrid.getPcMater');
         Route::get('/get-revogacoes', [RevogarLicitacoesController::class, 'getRevogacoes'])->name('datagrid.getRevogacoes');
         Route::get('/get-anulacoes', [AnularLicitacoesController::class, 'getAnulacoes'])->name('datagrid.getAnulacoes');
+        Route::get('/get-licitacoes', [LicitacoesController::class, 'getLicitacoes'])->name('datagrid.getLicitacoes');
     });
 
     Route::prefix('regulacao')->group(function () {

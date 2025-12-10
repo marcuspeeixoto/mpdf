@@ -141,7 +141,7 @@
                 <?php $component->render('tables/gridJs/serverSideGrid', [
                     'id'                     => 'SearchLicitacoes',
                     'columns'                => $columnsLicitacao,
-                    'apiUrl'                 => route('datagrid.getLiclicita'),
+                    'apiUrl'                 => route('datagrid.getLicitacoes'),
                     'perPage'                => 10,
                     'search'                 => true,
                     'sort'                   => true,
@@ -240,7 +240,6 @@
                 'designButton' => 'info',
                 'message' => StringHelper::convertToUtf8('Anexar Documento'),
                 'onclick' => "openModalAnexosLicSituacao()",
-                'disabled' => true
             ]); ?>
         </div>
 
@@ -455,6 +454,9 @@
 </body>
 
 <script>
+    let filesRevogacao = {};
+    const tipoAnexos = JSON.parse('<?= json_encode($tipoAnexos) ?>');
+    const maxInputFile = 1;
 
     function loadLicitacaoData(row){
         const liclicita = row._cells[0].data;
@@ -528,8 +530,12 @@
         document.getElementById('l11_sequencial').value = '';
         document.getElementById('l11_obs').value = '';
         document.getElementById('l11_liclicita').disabled = false;
-        document.getElementById('openModalAnexosLicSituacao').disabled = true;
-        document.getElementById('openModalAnexosLicSituacao').classList.add('disabled');
+        document.getElementById('l11_obs').disabled = false;
+
+        document.getElementById('salvarDadosRevogarLicitacao').disabled = false;
+
+        filesRevogacao = {};
+        loadAnexosRevogacao();
     }
 
     function salvarDadosRevogarLicitacao(){
@@ -577,13 +583,17 @@
     async function createRevogacao(){
         const l11_liclicita = document.getElementById('l11_liclicita').value;
         const l11_obs = document.getElementById('l11_obs').value;
+        
+        const formData = new FormData();
+        formData.append('l20_codigo', l11_liclicita);
+        formData.append('l11_obs', l11_obs);
+        Object.keys(filesRevogacao).forEach(key => {
+            const anexo = filesRevogacao[key];
+            formData.append('arquivo[]', anexo.arquivo, anexo.nomeDocumento);
+            formData.append(`metadados[${key}]`, anexo.tipoDocumento)
+        });
 
-        let oParam = {
-            l20_codigo: l11_liclicita,
-            l11_obs
-        };
-
-        await fetchData('<?= route('RevogarLicitacoes.store') ?>', 'POST', oParam)
+        await fetchData('<?= route('RevogarLicitacoes.store') ?>', 'POST', formData)
             .then(response => response.json())
             .then(data => {
                 if(!data.success){
@@ -629,6 +639,10 @@
 
     async function editRevogacao(row){
         const l11_sequencial = row._cells[0].data;
+
+        filesRevogacao = {};
+        loadAnexosRevogacao();
+
         await fetchData('<?= route('RevogarLicitacoes.get') ?>?l11_sequencial=' + l11_sequencial)
             .then(response => response.json())
             .then(data => {
@@ -650,11 +664,11 @@
                 document.getElementById('l11_obs').value = revogacao.l11_obs;
 
                 document.getElementById('l11_liclicita').disabled = true;
-                document.getElementById('openModalAnexosLicSituacao').disabled = false;
-                document.getElementById('openModalAnexosLicSituacao').classList.remove('disabled');
+                document.getElementById('l11_obs').disabled = true;
+
+                document.getElementById('salvarDadosRevogarLicitacao').disabled = true;
             })
             .catch(error => {
-                console.log(error);
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar a revogação.') ?>', 'danger', 3000);
             });
     }
@@ -725,6 +739,42 @@
     
     async function loadAnexosRevogacao(){
         const l20_codigo = document.getElementById('l11_liclicita').value;
+        
+        if(Object.keys(filesRevogacao).length){
+            let tabelaAnexosHtml = '';
+
+            Object.keys(filesRevogacao).forEach(key => {
+                const anexo = filesRevogacao[key];
+                tabelaAnexosHtml += `
+                    <tr>
+                        <td>${anexo.nomeDocumento}</td>
+                        <td>${anexo.tipoDescricao}</td>
+                        <td style="display: flex;flex-wrap: wrap; gap: 5px; justify-content: center;">
+                            <button class="btn-SG136 solid-SG136 danger-SG136 sm-SG136" onclick="deleteAnexoRevogacaoLocal('${key}')">
+                                <i class="icon trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.querySelector('#anexosRevogacao table tbody').innerHTML = tabelaAnexosHtml;
+            
+            checkAddMoreFiles();
+            return false;
+        }
+
+        if(!l20_codigo){
+            document.querySelector('#anexosRevogacao table tbody').innerHTML = `
+                <tr>
+                    <td colspan="3" style="text-align: center;">Ops, nenhum anexo foi encontrado</td>
+                </tr>
+            `;
+            
+            checkAddMoreFiles();
+            return false;
+        }
+
         await fetchData('<?= route('RevogarLicitacoes.getAnexos') ?>?l20_codigo=' + l20_codigo)
             .then(response => response.json())
             .then(data => {
@@ -743,7 +793,7 @@
                         </tr>
                     `;
                 } else {
-                    anexos.forEach(anexo => {
+                    anexos.forEach(function (anexo, key) {
                         tabelaAnexosHtml += `
                             <tr>
                                 <td>${anexo.l216_nomedocumento}</td>
@@ -758,6 +808,12 @@
                                 </td>
                             </tr>
                         `;
+
+                        filesRevogacao[anexo.l216_nomedocumento] = {
+                            nomeDocumento: anexo.l216_nomedocumento,
+                            tipoDocumento: anexo.l213_sequencial,
+                            tipoDescricao: anexo.l213_descricao
+                        };
                     });
                 }
 
@@ -765,6 +821,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar os anexos.') ?>', 'danger', 3000);
+            }).finally(() => {
+                checkAddMoreFiles();
             });
     }
 
@@ -793,6 +851,7 @@
         const fileInput = document.getElementById('inputFileDocumentoRevogacao');
         const tipoDocumento =getSelectValues_selectTipoDocumentoRevogacao();
         const l20_codigo = document.getElementById('l11_liclicita').value;
+        const l11_sequencial = document.getElementById('l11_sequencial').value;
 
         if(!fileInput.files || !fileInput.files[0]){
             createToast('<?= StringHelper::convertToUtf8('Por favor, selecione um arquivo.') ?>', 'warning', 3000);
@@ -801,6 +860,22 @@
 
         if(!tipoDocumento){
             createToast('<?= StringHelper::convertToUtf8('Por favor, selecione o tipo do documento.') ?>', 'warning', 3000);
+            return false;
+        }
+        
+        if(!l11_sequencial){
+            const nameFile = fileInput.files[0].name;
+            const tipo = tipoAnexos[tipoDocumento] || '';
+
+            filesRevogacao[nameFile] = {
+                nomeDocumento: nameFile,
+                tipoDocumento: tipoDocumento,
+                tipoDescricao: tipo,
+                arquivo: fileInput.files[0]
+            };
+            
+            limparDocumentoRevogacao();
+            loadAnexosRevogacao();
             return false;
         }
 
@@ -871,6 +946,7 @@
         
         document.getElementById('aceiteDialogoAnexoRevogacaoModal').onclick = function(){
             removerAnexo(l216_sequencial);
+            deleteAnexoRevogacaoLocal(l216_nomedocumento);
             closeModal('dialogoAnexoRevogacao');
         }
 
@@ -878,6 +954,11 @@
         
     }
     
+    function deleteAnexoRevogacaoLocal(key) { 
+        delete filesRevogacao[key];
+        loadAnexosRevogacao();
+    }
+
     async function removerAnexo(l216_sequencial){
         try {
             const response = await fetch("<?= route('RevogarLicitacoes.deleteAnexo') ?>?l216_sequencial=" + l216_sequencial);
@@ -892,6 +973,16 @@
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        }
+    }
+    
+    function checkAddMoreFiles(){
+        if(Object.keys(filesRevogacao).length >= maxInputFile){
+            document.getElementById('btnUploadDocumentoRevogacao').disabled = true;
+            document.getElementById('btnUploadDocumentoRevogacao').classList.add('disabled');
+        } else {
+            document.getElementById('btnUploadDocumentoRevogacao').disabled = false;
+            document.getElementById('btnUploadDocumentoRevogacao').classList.remove('disabled');
         }
     }
 

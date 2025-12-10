@@ -99,7 +99,7 @@ class RevogarLicitacoesController extends DataGridController {
                 lic.*,
                 ROW_NUMBER() OVER (
                     PARTITION BY lic.l11_liclicita
-                    ORDER BY (lic.l11_data || ' ' || lic.l11_hora)::timestamp DESC
+                    ORDER BY (lic.l11_data || ' ' || lic.l11_hora)::timestamp DESC, l11_sequencial::integer DESC
                 ) AS rn
             ");
 
@@ -141,7 +141,6 @@ class RevogarLicitacoesController extends DataGridController {
     public function store(Request $request){
         try{
             $data = $request->all();
-
             $idUsuario = Session::get('DB_id_usuario');
 
             $data['id_usuario'] = $idUsuario;
@@ -157,6 +156,27 @@ class RevogarLicitacoesController extends DataGridController {
 
             if($oResult['status'] != 200){
                 throw new \Exception($oResult['message']);
+            }
+            
+            $files = $_FILES['arquivo'] ?? null;
+            $metadados = $data['metadados'] ?? null;
+            if(!empty($files['name'])){
+                foreach($files['name'] as $key => $value){
+                    $oResult = $this->insertLicanexopncpdocumentoService->execute((object)[
+                        'id_usuario' => $data['id_usuario'],
+                        'datausu'    => $data['datausu'],
+                        'instit'     => Session::get('DB_instit') ?? 1,
+                        'l20_codigo' => $data['l20_codigo'],
+                        'tipo_documento' => $metadados[$value],
+                        'file'       => [
+                            'name'     => $value,
+                            'type'     => $files['type'][$key],
+                            'tmp_name' => $files['tmp_name'][$key],
+                            'error'    => $files['error'][$key],
+                            'size'     => $files['size'][$key]
+                        ],
+                    ]);
+                }
             }
 
             return response()->json(['success' => true, 'message' => StringHelper::convertToUtf8('Licitação Revogada com Sucesso!')], 200);

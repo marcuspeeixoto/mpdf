@@ -22,7 +22,7 @@
         width: 100%;
     }
 
-    #anulacaobtnUploadDocumentoAnulacao{
+    #btnUploadDocumentoAnulacao{
         width: 100%;
         padding: 8px 20px;
         margin-top: 0px;
@@ -141,7 +141,7 @@
                 <?php $component->render('tables/gridJs/serverSideGrid', [
                     'id'                     => 'SearchLicitacoes',
                     'columns'                => $columnsLicitacao,
-                    'apiUrl'                 => route('datagrid.getLiclicita'),
+                    'apiUrl'                 => route('datagrid.getLicitacoes'),
                     'perPage'                => 10,
                     'search'                 => true,
                     'sort'                   => true,
@@ -240,7 +240,6 @@
                 'designButton' => 'info',
                 'message' => StringHelper::convertToUtf8('Anexar Documento'),
                 'onclick' => "openModalAnexosLicSituacao()",
-                'disabled' => true
             ]); ?>
         </div>
 
@@ -346,7 +345,7 @@
                 <div class="row" style="align-items: flex-end;">
                     <div class="col xs-12 sm-12 md-3 lg-3 xl-3" style="margin-right: 15px;">
                         <?php $component->render('buttons/solid', [
-                            'id' => 'anulacaobtnUploadDocumentoAnulacao',
+                            'id' => 'btnUploadDocumentoAnulacao',
                             'designButton' => 'info',
                             'message' => '<i class="icon arrow-up-tray-white" style="margin-right: 5px;"></i> ' . StringHelper::convertToUtf8('Selecionar Arquivo'),
                             'onclick' => "document.getElementById('inputFileDocumentoAnulacao').click()",
@@ -455,6 +454,9 @@
 </body>
 
 <script>
+    let filesAnulacao = {};
+    const tipoAnexos = JSON.parse('<?= json_encode($tipoAnexos) ?>');
+    const maxInputFile = 1;
 
     function loadLicitacaoData(row){
         const liclicita = row._cells[0].data;
@@ -528,8 +530,12 @@
         document.getElementById('l11_sequencial').value = '';
         document.getElementById('l11_obs').value = '';
         document.getElementById('l11_liclicita').disabled = false;
-        document.getElementById('openModalAnexosLicSituacao').disabled = true;
-        document.getElementById('openModalAnexosLicSituacao').classList.add('disabled');
+        document.getElementById('l11_obs').disabled = false;
+
+        document.getElementById('salvarDadosAnularLicitacao').disabled = false;
+    
+        filesAnulacao = {};
+        loadAnexosAnulacao();
     }
 
     function salvarDadosAnularLicitacao(){
@@ -578,12 +584,16 @@
         const l11_liclicita = document.getElementById('l11_liclicita').value;
         const l11_obs = document.getElementById('l11_obs').value;
 
-        let oParam = {
-            l20_codigo: l11_liclicita,
-            l11_obs
-        };
+       const formData = new FormData();
+        formData.append('l20_codigo', l11_liclicita);
+        formData.append('l11_obs', l11_obs);
+        Object.keys(filesAnulacao).forEach(key => {
+            const anexo = filesAnulacao[key];
+            formData.append('arquivo[]', anexo.arquivo, anexo.nomeDocumento);
+            formData.append(`metadados[${key}]`, anexo.tipoDocumento)
+        });
 
-        await fetchData('<?= route('AnularLicitacoes.store') ?>', 'POST', oParam)
+        await fetchData('<?= route('AnularLicitacoes.store') ?>', 'POST', formData)
             .then(response => response.json())
             .then(data => {
                 if(!data.success){
@@ -629,6 +639,10 @@
 
     async function editAnulacao(row){
         const l11_sequencial = row._cells[0].data;
+        
+        filesAnulacao = {};
+        loadAnexosAnulacao();
+
         await fetchData('<?= route('AnularLicitacoes.get') ?>?l11_sequencial=' + l11_sequencial)
             .then(response => response.json())
             .then(data => {
@@ -650,8 +664,9 @@
                 document.getElementById('l11_obs').value = anulacao.l11_obs;
 
                 document.getElementById('l11_liclicita').disabled = true;
-                document.getElementById('openModalAnexosLicSituacao').disabled = false;
-                document.getElementById('openModalAnexosLicSituacao').classList.remove('disabled');
+                document.getElementById('l11_obs').disabled = true;
+
+                document.getElementById('salvarDadosAnularLicitacao').disabled = true;
             })
             .catch(error => {
                 console.log(error);
@@ -725,6 +740,42 @@
     
     async function loadAnexosAnulacao(){
         const l20_codigo = document.getElementById('l11_liclicita').value;
+        
+        if(Object.keys(filesAnulacao).length){
+            let tabelaAnexosHtml = '';
+
+            Object.keys(filesAnulacao).forEach(key => {
+                const anexo = filesAnulacao[key];
+                tabelaAnexosHtml += `
+                    <tr>
+                        <td>${anexo.nomeDocumento}</td>
+                        <td>${anexo.tipoDescricao}</td>
+                        <td style="display: flex;flex-wrap: wrap; gap: 5px; justify-content: center;">
+                            <button class="btn-SG136 solid-SG136 danger-SG136 sm-SG136" onclick="deleteAnexoAnulacaoLocal('${key}')">
+                                <i class="icon trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.querySelector('#anexosAnulacao table tbody').innerHTML = tabelaAnexosHtml;
+            
+            checkAddMoreFiles();
+            return false;
+        }
+        
+        if(!l20_codigo){
+            document.querySelector('#anexosAnulacao table tbody').innerHTML = `
+                <tr>
+                    <td colspan="3" style="text-align: center;">Ops, nenhum anexo foi encontrado</td>
+                </tr>
+            `;
+            
+            checkAddMoreFiles();
+            return false;
+        }
+
         await fetchData('<?= route('AnularLicitacoes.getAnexos') ?>?l20_codigo=' + l20_codigo)
             .then(response => response.json())
             .then(data => {
@@ -743,7 +794,7 @@
                         </tr>
                     `;
                 } else {
-                    anexos.forEach(anexo => {
+                    anexos.forEach(function(anexo, key) {
                         tabelaAnexosHtml += `
                             <tr>
                                 <td>${anexo.l216_nomedocumento}</td>
@@ -758,6 +809,12 @@
                                 </td>
                             </tr>
                         `;
+
+                        filesAnulacao[anexo.l216_nomedocumento] = {
+                            nomeDocumento: anexo.l216_nomedocumento,
+                            tipoDocumento: anexo.l213_sequencial,
+                            tipoDescricao: anexo.l213_descricao
+                        };
                     });
                 }
 
@@ -765,6 +822,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar os anexos.') ?>', 'danger', 3000);
+            }).finally(() => {
+                checkAddMoreFiles();
             });
     }
 
@@ -793,6 +852,7 @@
         const fileInput = document.getElementById('inputFileDocumentoAnulacao');
         const tipoDocumento =getSelectValues_selectTipoDocumentoAnulacao();
         const l20_codigo = document.getElementById('l11_liclicita').value;
+        const l11_sequencial = document.getElementById('l11_sequencial').value;
 
         if(!fileInput.files || !fileInput.files[0]){
             createToast('<?= StringHelper::convertToUtf8('Por favor, selecione um arquivo.') ?>', 'warning', 3000);
@@ -801,6 +861,22 @@
 
         if(!tipoDocumento){
             createToast('<?= StringHelper::convertToUtf8('Por favor, selecione o tipo do documento.') ?>', 'warning', 3000);
+            return false;
+        }
+        
+        if(!l11_sequencial){
+            const nameFile = fileInput.files[0].name;
+            const tipo = tipoAnexos[tipoDocumento] || '';
+
+            filesAnulacao[nameFile] = {
+                nomeDocumento: nameFile,
+                tipoDocumento: tipoDocumento,
+                tipoDescricao: tipo,
+                arquivo: fileInput.files[0]
+            };
+            
+            limparDocumentoAnulacao();
+            loadAnexosAnulacao();
             return false;
         }
 
@@ -871,6 +947,7 @@
         
         document.getElementById('aceiteDialogoAnexoAnulacaoModal').onclick = function(){
             removerAnexo(l216_sequencial);
+            deleteAnexoAnulacaoLocal(l216_nomedocumento);
             closeModal('dialogoAnexoAnulacao');
         }
 
@@ -878,6 +955,11 @@
         
     }
     
+    function deleteAnexoAnulacaoLocal(key) { 
+        delete filesAnulacao[key];
+        loadAnexosAnulacao();
+    }
+
     async function removerAnexo(l216_sequencial){
         try {
             const response = await fetch("<?= route('AnularLicitacoes.deleteAnexo') ?>?l216_sequencial=" + l216_sequencial);
@@ -892,6 +974,16 @@
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        }
+    }
+    
+    function checkAddMoreFiles(){
+        if(Object.keys(filesAnulacao).length >= maxInputFile){
+            document.getElementById('btnUploadDocumentoAnulacao').disabled = true;
+            document.getElementById('btnUploadDocumentoAnulacao').classList.add('disabled');
+        } else {
+            document.getElementById('btnUploadDocumentoAnulacao').disabled = false;
+            document.getElementById('btnUploadDocumentoAnulacao').classList.remove('disabled');
         }
     }
 
