@@ -230,7 +230,7 @@
             <div class="col xs-12 sm-12 md-12 lg-12 xl-12">
                 <?php $component->render('tables/gridJs/serverSideGrid', [
                     'id'                         => 'ListaPlanoContratacaoItens',
-                    'emptyTableFirstLoadMessage' => StringHelper::convertToUtf8('Ops, nenhum item encontrado.'),
+                    'emptyTableFirstLoadMessage' => 'Ops, nenhum item encontrado.',
                     'columns'                    => $columns,
                     'apiUrl'                     => route('datagrid.getPlanoContratacaoItens', $mpc01_codigo),
                     'perPage'                    => 20,
@@ -251,13 +251,13 @@
         <div class="row" style="margin-bottom: 1.5em;">
             <div class="col xs-12 sm-12 md-7 lg-7 xl-7">
                 <div class="row" style="column-gap: 0;">
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #fff; font-weight: bold; padding: 6px 6px 0 6px; font-size: 13px;">
+                    <div class="col xs-12 sm-12 md-3 lg-3 xl-3" style="background: #fff; font-weight: bold; padding: 6px 6px 0 6px; font-size: 10px;">
                         Itens sem PCA
                     </div>
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #D1F07C; padding: 6px 6px 0 6px; font-weight: bold; font-size: 13px;">
+                    <div class="col xs-12 sm-12 md-3 lg-3 xl-3" style="background: #D1F07C; padding: 6px 6px 0 6px; font-weight: bold; font-size: 10px;">
                         Itens vinculados ao PCA
                     </div>
-                    <div class="col xs-12 sm-12 md-4 lg-4 xl-4" style="background: #4D4DFF; padding: 6px 6px 0 6px; font-weight: bold; font-size: 13px;">
+                    <div class="col xs-12 sm-12 md-3 lg-3 xl-3" style="background: #4D4DFF; padding: 6px 6px 0 6px; font-weight: bold; font-size: 10px;">
                         Itens publicados PNCP
                     </div>
                 </div>

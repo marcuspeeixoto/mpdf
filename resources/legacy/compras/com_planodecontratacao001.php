@@ -123,14 +123,14 @@
         <div class="row">
             <div class="col-12">
                 <div class="divider-row" style="margin-bottom: 10px;">
-                    <span class="divider-label"><?= StringHelper::convertToUtf8('Itens do Plano de Contratação') ?></span>
+                    <span class="divider-label"><?= StringHelper::convertToUtf8('Plano de Contratação') ?></span>
                 </div>
             </div>
         </div>
 
         <?php $component->render('tables/gridJs/serverSideGrid', [
             'id'                         => 'ListaPlanoContratacao',
-            'emptyTableFirstLoadMessage' => StringHelper::convertToUtf8('Ops, nenhum plano de contratação encontrado.'),
+            'emptyTableFirstLoadMessage' => 'Ops, nenhum plano de contratação encontrado.',
             'columns'                    => $columns,
             'apiUrl'                     => route('datagrid.getPlanoContratacao'),
             'perPage'                    => 15,

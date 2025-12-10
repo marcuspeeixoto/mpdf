@@ -64,7 +64,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('Ordem'),        'width' => '50px',    'align' => 'center'],    'name' => '(ROW_NUMBER() OVER (ORDER BY mpc02_codmater)) as ordem'],
             ['label' => ['name' => StringHelper::convertToUtf8('Código'),       'width' => '50px',    'align' => 'center'],    'name' => 'mpc02_codmater'],
             ['label' => ['name' => StringHelper::convertToUtf8('Descrição'),    'width' => '20%',     'align' => 'left'],      'name' => '(COALESCE(pcmater.pc01_descrmater, \'\') || \' \' || COALESCE(pcmater.pc01_complmater, \'\')) as pc01_descrmater'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Elemento'),     'width' => '15%',     'align' => 'left'],      'name' => 'o56_descr'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Elemento'),     'hidden' => true],      'name' => 'o56_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Unidade'),      'width' => '80px',    'align' => 'left'],      'name' => 'm61_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Qtd.'),         'width' => '50px',    'align' => 'left'],      'name' => 'mpcpc01_qtdd as qtde'],
             ['label' => ['name' => StringHelper::convertToUtf8('Vlr. Unitário'),'width' => '100px',   'align' => 'left'],      'name' => 'mpcpc01_vlrunit as vlrunit'],
@@ -227,7 +227,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc04_pcdesc',
                 'mpc05_codigo',
                 'pcmater.pc01_codmater AS pc01_codmater',
-                DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater AS pc01_descrmater"),
+                DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, '')) AS pc01_descrmater"),
                 'configuracoes.db_config.codigo',
                 'configuracoes.db_config.nomeinst',
                 'm61_codmatunid',
@@ -240,7 +240,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
                 'o56_codele',
-                DB::raw("o56_elemento || ' - ' || o56_descr AS o56_descr")
+                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
             )
             ->join(
                 'compras.pcmater',
@@ -325,7 +325,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc04_pcdesc',
                 'mpc05_codigo',
                 'pcmater.pc01_codmater',
-                DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater"),
+                DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, ''))"),
                 'configuracoes.db_config.codigo',
                 'configuracoes.db_config.nomeinst',
                 'm61_codmatunid',
@@ -338,7 +338,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
                 'o56_codele',
-                DB::raw("o56_elemento || ' - ' || o56_descr")
+                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
             );
 
         $queryLiclicitem = DB::table('liclicitem');
@@ -363,7 +363,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc04_pcdesc',
                 'mpc05_codigo',
                 'pcmater.pc01_codmater AS pc01_codmater',
-                DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater AS pc01_descrmater"),
+                DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, '')) AS pc01_descrmater"),
                 'configuracoes.db_config.codigo',
                 'configuracoes.db_config.nomeinst',
                 'm61_codmatunid',
@@ -376,7 +376,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
                 'o56_codele',
-                DB::raw("o56_elemento || ' - ' || o56_descr AS o56_descr")
+                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
             )
             ->join('liclicita', 'l20_codigo', '=', 'l21_codliclicita')
             ->join('pcprocitem', 'pc81_codprocitem', '=', 'l21_codpcprocitem')
@@ -512,7 +512,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             'pccatalogo.mpc04_pcdesc',
             'pctipoproduto.mpc05_codigo',
             'pcmater.pc01_codmater',
-            DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater"),
+            DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, ''))"),
             'configuracoes.db_config.codigo',
             'configuracoes.db_config.nomeinst',
             'matunid.m61_codmatunid',
@@ -523,7 +523,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             'mpcpc01_codigo',
             'pcplanocontratacaopcpcitem.mpcpc01_is_send_pncp',
             'o56_codele',
-            DB::raw("o56_elemento || ' - ' || o56_descr")
+            DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
         );
 
         $subQuery1Sql = $queryAssociados->toSql();
@@ -544,7 +544,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 mpc02_vlrunit AS vlrunit,
                 mpc02_vlrtotal AS vlrtotal,
                 mpcpc01_is_send_pncp,
-                mpc02_codmater,
                 o56_codele,
                 mpc02_codigo,
                 mpc02_categoria,
@@ -602,7 +601,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc04_pcdesc',
                 'mpc05_codigo',
                 'pcmater.pc01_codmater AS pc01_codmater',
-                DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater AS pc01_descrmater"),
+                DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, '')) AS pc01_descrmater"),
                 'configuracoes.db_config.codigo',
                 'configuracoes.db_config.nomeinst',
                 'm61_codmatunid',
@@ -615,7 +614,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
                 'o56_codele',
-                DB::raw("o56_elemento || ' - ' || o56_descr AS o56_descr")
+                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
             )
             ->join(
                 'compras.pcmater',
@@ -701,7 +700,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc04_pcdesc',
                 'mpc05_codigo',
                 'pcmater.pc01_codmater',
-                DB::raw("pcmater.pc01_descrmater || '. ' || pcmater.pc01_complmater"),
+                DB::raw("CONCAT(COALESCE(pcmater.pc01_descrmater, ''), ' . ', COALESCE(pcmater.pc01_complmater, ''))"),
                 'configuracoes.db_config.codigo',
                 'configuracoes.db_config.nomeinst',
                 'm61_codmatunid',
@@ -714,7 +713,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
                 'o56_codele',
-                DB::raw("o56_elemento || ' - ' || o56_descr")
+                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
             );
 
         $subQuery1Sql = $queryItem->toSql();
@@ -730,7 +729,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 mpc02_vlrunit AS vlrunit,
                 mpc02_vlrtotal AS vlrtotal,
                 mpcpc01_is_send_pncp,
-                mpc02_codmater,
                 o56_codele,
                 mpc02_codigo,
                 mpc02_categoria,
