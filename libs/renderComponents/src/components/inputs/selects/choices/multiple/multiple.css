@@ -1,0 +1,53 @@
+/* Estilos para o container do select personalizado */
+.multiple-choice {
+    width: 100%;
+    color: black;
+    margin-bottom: 15px;
+}
+
+.multiple-choice .choice-content .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    color: #1f2937;
+}
+
+.multiple-choice .choice-content {
+    width: 100%;
+}
+
+.multiple-choice .choice-content .choices {
+    display: flex;
+    justify-content: center;
+}
+
+.multiple-choice .choice-content .choices[data-type*="select-one"] .choices__inner {
+    border-radius: 10px;
+}
+    
+.multiple-choice .choices .choices__list--dropdown, .choices__list[aria-expanded] {
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.multiple-choice .choices__item {
+    white-space: nowrap; /* Quebra de linha em espaços em branco */
+    word-wrap: break-word; /* Quebra de linha em palavras longas se necessário */
+}
+
+.choices__inner {
+    display: flex;
+    align-items: center;
+    min-height: auto !important;
+    border-radius: 10px;
+}
+
+.choices__list--multiple .choices__item{
+    background-color: #3b82f6;
+    border: 1px solid #3b82f6;
+}
+
+.choices[data-type*="select-multiple"] .choices__button, .choices[data-type*="text"] .choices__button{
+    border-left: 1px solid #fff;
+    opacity: 1;
+}

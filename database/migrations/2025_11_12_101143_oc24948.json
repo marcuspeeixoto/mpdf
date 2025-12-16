@@ -1,0 +1,214 @@
+{
+  "Incluir":[
+    {
+      "Estrutural": "413110210000000",
+      "Descricao": "CONCESSAO, PERMI, AUT, CESSAO DO DIR USO BENS IMOV",
+      "Finalidade": "Concessao, Permissao, Autorizacao ou Cessao do Direito de Uso de Bens Imoveis Publicos Geral ",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413210110000000",
+      "Descricao": "REMUNERACAO DE DEPOSITOS BANCARIOS - GERAL",
+      "Finalidade": "Remuneracao de Depositos Bancarios - Geral",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413210120000000",
+      "Descricao": "REMUNERA. DE DEPOSITOS BANCARIOS- SALARIO EDUCACAO",
+      "Finalidade": "Remuneracao de Depositos Bancarios - Salario-Educacao",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413210121000000",
+      "Descricao": "REMUNERA. DE DEPOSITOS BANCARIOS- SALARIO EDUCACAO",
+      "Finalidade": "Remuneracao de Depositos Bancarios - Salario-Educacao - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413210121010000",
+      "Descricao": "REMUNERA. DE DEPOSITOS BANCARIOS- SALARIO EDUCACAO",
+      "Finalidade": "Remuneracao de Depositos Bancarios - Salario-Educacao - Principal",
+      "VinculoPCASP": "44511",
+      "Tipo": "Analitica",
+      "Natureza": "SALDO CREDOR",
+      "Fonte": 15500000,
+      "Instituicao": 1
+    },
+    {
+      "Estrutural": "413610130000000",
+      "Descricao": "CESSAO DO DIREITO DE OP. DE PGTOS P.EXECUTIVO A.D.",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Executivo - Administracao Direta",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413610131000000",
+      "Descricao": "CESSAO DO DIREITO DE OP. DE PGTOS P.EXECUTIVO A.D.",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Executivo - Administracao Direta - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413610131010000",
+      "Descricao": "CESSAO DO DIREITO DE OP. DE PGTOS P.EXECUTIVO A.D.",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Executivo - Administracao Direta - Principal",
+      "VinculoPCASP": "4331199",
+      "Tipo": "Analitica",
+      "Natureza": "SALDO CREDOR",
+      "Fonte": 15010000,
+      "Instituicao": 1
+    },
+    {
+      "Estrutural": "413610140000000",
+      "Descricao": "CESSAO DO DIREITO DE OP. DE PGTOS P.EXECUTIVO A.I.",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Executivo - Administracao Indireta",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "413610141000000",
+      "Descricao": "CESSAO DO DIREITO DE OP. DE PGTOS P.EXECUTIVO A.I.",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Executivo - Administracao Indireta - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "416110600000000",
+      "Descricao": "SERVICOS DE OPERACAO, MANUTENCAO E FORNEC. DE AGUA",
+      "Finalidade": "Servicos de Operacao, Manutencao e Fornecimento de gua",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "416110601000000",
+      "Descricao": "SERVICOS DE OPERACAO, MANUTENCAO E FORNEC. DE AGUA",
+      "Finalidade": "Servicos de Operacao, Manutencao e Fornecimento de Agua - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "416110601010000",
+      "Descricao": "SERVICOS DE OPERACAO, MANUTENCAO E FORNEC. DE AGUA",
+      "Finalidade": "Servicos de Operacao, Manutencao e Fornecimento de Agua - Principal",
+      "VinculoPCASP": "4331145",
+      "Tipo": "Analitica",
+      "Natureza": "SALDO CREDOR",
+      "Fonte": 15010000,
+      "Instituicao": 1
+    },
+    {
+      "Estrutural": "416110601020000",
+      "Descricao": "SERVICOS DE OPERACAO, MANUTENCAO E FORNEC. DE AGUA",
+      "Finalidade": "Servicos de Operacao, Manutencao e Fornecimento de Agua - Principal",
+      "VinculoPCASP": "4331145",
+      "Tipo": "Analitica",
+      "Natureza": "SALDO CREDOR",
+      "Fonte": 17590000,
+      "Instituicao": 1
+    },
+    {
+      "Estrutural": "419225200000000",
+      "Descricao": "RESTITUICAO DE REMUN DE FOLHA DE PAGAMENTO P.ATIVO",
+      "Finalidade": "Restituicao de Remuneracao de Folha de Pagamento - Pessoal Ativo",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419225201000000",
+      "Descricao": "RESTITUICAO DE REMUN DE FOLHA DE PAGAMENTO P.ATIVO",
+      "Finalidade": "Restituicao de Remuneracao de Folha de Pagamento - Pessoal Ativo - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419235000000000",
+      "Descricao": "RESSARCIMENTO POR PAGAMENTO DE PESSOAL CEDIDO",
+      "Finalidade": "Ressarcimento por pagamento de pessoal cedido",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419235001000000",
+      "Descricao": "RESSARCIMENTO POR PAGAMENTO DE PESSOAL CEDIDO - PR",
+      "Finalidade": "Ressarcimento por pagamento de pessoal cedido - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419992300000000",
+      "Descricao": "REC DE ACORDOS/DECISOES JUDICIAIS/EXTRAJUDICIAIS",
+      "Finalidade": "Receitas oriundas de acordos ou decisoes, judiciais ou extrajudiciais",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419992310000000",
+      "Descricao": "REC DE ACORDOS/DECISOES JUD/EXTRAJUD TRABALHISTAS",
+      "Finalidade": "Receitas oriundas de acordos ou decisoes, judiciais ou extrajudiciais - Trabalhistas",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419992311000000",
+      "Descricao": "REC DE ACORDOS/DECISOES JUD/EXTRAJUD TRABALHISTAS",
+      "Finalidade": "Receitas oriundas de acordos ou decisoes, judiciais ou extrajudiciais - Trabalhistas - Principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419992390000000",
+      "Descricao": "REC DE ACORDOS/DECISOES JUDICIAIS/EXTRAJUD -DEMAIS",
+      "Finalidade": "Receitas oriundas de acordos ou decisoes, judiciais ou extrajudiciais - Demais",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    },
+    {
+      "Estrutural": "419992391000000",
+      "Descricao": "REC DE ACORDOS/DECISOES JUDICIAIS/EXTRAJUD -DEMAIS",
+      "Finalidade": "Receitas oriundas de acordos ou decisoes, judiciais ou extrajudiciais - Demais - principal",
+      "Tipo": "SINTETICA",
+      "Natureza": "SALDO CREDOR"
+    }
+  ],
+  "Altera_Estrutural":[
+    {
+      "Estrutural_Atual": "413210101",
+      "Estrutural_Novo": "413210111"
+    },
+    {
+      "Estrutural_Atual": "413110201",
+      "Estrutural_Novo": "413110211"
+    }
+  ],
+  "Altera_Descricao":[
+    {
+      "Estrutural": "413610100",
+      "Descricao": "CESSAO DO DIREITO DE OPERACIONALIZ. DE PAGAMENTOS",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos"
+    },
+    {
+      "Estrutural": "413610110",
+      "Descricao": "CESSAO DO DIREITO DE OPER. PGTOS PODER LEGISLATIVO",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Legislativo "
+    },
+    {
+      "Estrutural": "413610111",
+      "Descricao": "CESSAO DO DIREITO DE OPER. PGTOS PODER LEGISLATIVO",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Legislativo - Principal"
+    },
+    {
+      "Estrutural": "41361011101",
+      "Descricao": "CESSAO DO DIREITO DE OPER. PGTOS PODER LEGISLATIVO",
+      "Finalidade": "Cessao do Direito de Operacionalizacao de Pagamentos - Poder Legislativo - Principal"
+    },
+    {
+      "Estrutural": "41321011100",
+      "Descricao": "REMUNERACAO DE DEPOSITOS BANCARIOS GERAL PRINCIPAL",
+      "Finalidade": "REMUNERACAO DE DEPOSITOS BANCARIOS -  GERAL-  PRINCIPAL"
+    }
+  ]
+}

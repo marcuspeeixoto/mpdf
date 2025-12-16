@@ -1,0 +1,32 @@
+{
+    "Incluir": [
+         {
+            "Estrutural": "417155300",
+            "Descricao": "TRANF REC DO FUNDEB DEST CRIACAO MATRICULAS EM ETI",
+            "VinculoPCASP": "",
+            "NaturezaSaldo": "Devedor",
+            "Tipo": "Sintética",
+            "Finalidade": "Transferências de Recursos do Fundeb destinados à criação de matrículas em ETI",
+            "Fonte": ""
+          },
+          {
+            "Estrutural": "417155301",
+            "Descricao": "TRANF REC DO FUNDEB DEST CRIACAO MATRICULAS EM ETI",
+            "VinculoPCASP": "",
+            "NaturezaSaldo": "Devedor",
+            "Tipo": "Sintética",
+            "Finalidade": "Transferências de Recursos do Fundeb destinados à criação de matrículas em ETI - Principal",
+            "Fonte": ""
+          },
+          {
+            "Estrutural": "41715530101",
+            "Descricao": "TRANF REC DO FUNDEB DEST CRIACAO MATRICULAS EM ETI",
+            "VinculoPCASP": "",
+            "NaturezaSaldo": "Devedor",
+            "Tipo": "Analitica",
+            "Finalidade": "Transferências de Recursos do Fundeb destinados à criação de matrículas em ETI - Principal",
+            "Fonte": 15460000
+          }
+    ]
+  }
+  

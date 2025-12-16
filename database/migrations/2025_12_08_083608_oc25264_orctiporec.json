@@ -1,0 +1,20 @@
+{
+    "fontes": [
+        {
+            "FonteEcidade": "15460007",
+            "FonteTCEMG": "1546000",
+            "FonteSTN": "1546",
+            "DESCRICAO": "TRANSF. DO FUNDEB COMPLEMENTAÇÃO DA UNIÃO - ETI 70%",
+            "FINALIDADE": "TRANSF. DO FUNDEB COMPLEMENTAÇÃO DA UNIÃO - ETI 70%"
+        },
+        {
+            "FonteEcidade": "25460007",
+            "FonteTCEMG": "2546000",
+            "FonteSTN": "2546",
+            "DESCRICAO": "TRANSF. DO FUNDEB COMPLEMENTAÇÃO DA UNIÃO - ETI 70%",
+            "FINALIDADE": "TRANSF. DO FUNDEB COMPLEMENTAÇÃO DA UNIÃO - ETI 70%"
+        }
+       
+    ]
+}
+

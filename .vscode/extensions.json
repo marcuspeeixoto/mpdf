@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "zobo.php-intellisense",              // Php intellisense and code navigation
+    "shufo.vscode-blade-formatter",       // Laravel Blade Formatter
+    "onecentlin.laravel-blade",           // Laravel Blade syntax highlighting
+    "ryannaddy.laravel-artisan",          // Laravel Artisan commands integration
+    "xdebug.php-debug"                    // PHP Debugging with Xdebug
+  ]
+}

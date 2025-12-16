@@ -1,0 +1,18 @@
+.simple-choice-sm .choices__inner {
+    padding: 0px !important;
+    min-height: auto !important;
+}
+
+.simple-choice-md .choices__inner {
+    padding: 0px !important;
+    min-height: 38px !important;
+}
+
+.simple-choice-lg .choices__inner {
+    padding: 0px !important;
+    min-height: 55px !important;
+}
+
+.simple-choice-lg .choices__list--single {
+    padding: 0px !important;
+}

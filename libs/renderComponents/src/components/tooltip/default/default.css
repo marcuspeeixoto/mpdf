@@ -1,0 +1,82 @@
+.tooltip-default-K835A {
+    color: #333;
+    text-align: center;
+    border-radius: 5px;
+    padding: 5px;
+    position: absolute;
+    z-index: 10;
+    font-size: 12px;
+}
+
+.bottom-K835A::after {
+    content: '';
+    position: absolute;
+    bottom: 100%; /* Posição da seta acima do tooltip */
+    left: 50%; /* Centraliza a seta horizontalmente */
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+}
+
+.right-K835A::after {
+    content: '';
+    position: absolute;
+    top: 50%; /* Centraliza a seta verticalmente */
+    right: 100%; /* Posiciona a seta à esquerda do tooltip */
+    transform: translateY(-50%);
+    border-width: 5px;
+    border-style: solid;
+}
+
+.left-K835A::after {
+    content: '';
+    position: absolute;
+    top: 50%; /* Centraliza a seta verticalmente */
+    left: 100%; /* Posiciona a seta à direita do tooltip */
+    transform: translateY(-50%);
+    border-width: 5px;
+    border-style: solid;
+}
+
+.top-K835A::after {
+    content: '';
+    position: absolute;
+    top: 100%; /* Posição da seta abaixo do tooltip */
+    left: 50%; /* Centraliza a seta horizontalmente */
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+}
+
+/* Auto (auto) - auto */
+.tooltip-default-K835A.auto {
+    width: auto;
+}
+
+/* Extra Large (XL) - 900px */
+.tooltip-default-K835A.xl {
+    width: 900px;
+}
+
+/* Large (LG) - 700px */
+.tooltip-default-K835A.lg {
+    width: 700px;
+}
+
+/* Medium (MD) - 500px */
+.tooltip-default-K835A.md {
+    width: 500px;
+}
+
+/* Small (SM) - 300px */
+.tooltip-default-K835A.sm {
+    width: 300px;
+}
+
+.tooltip-default-K835A-line {
+    border: none;
+    height: 1px;
+    background-color: #b5b5b594;
+    width: 95%;
+    border-radius: 5px;
+}

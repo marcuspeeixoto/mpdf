@@ -1,0 +1,16 @@
+# This is a comment.
+# Each line is a file pattern followed by one or more owners.
+
+**/Patrimoni*  @patrimonial-eng
+**/patrimoni*  @patrimonial-eng
+**/Financeiro* @financeiro-eng
+**/financeiro*  @financeiro-eng
+**/Tribut*     @tributos-eng
+**/tribu*      @tributos-eng
+**/rh/*        @rh-eng
+**/licitacao*  @patrimonial-eng
+
+config         @ecidade-eng
+legacy_config  @ecidade-eng
+db/migrations @ecidade-eng
+.env         @ecidade-eng

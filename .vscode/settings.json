@@ -1,0 +1,33 @@
+{
+    "files.encoding": "iso88591",
+    "editor.formatOnSave": true,
+    "[php]": {
+        "editor.defaultFormatter": "zobo.php-intellisense"
+    },
+    "files.exclude": {
+        "**/.git": true
+    },
+    "search.exclude": {
+        "**/.git": true,
+        "**/node_modules": true
+    },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "editor.autoClosingBrackets": "always",
+    "editor.autoClosingQuotes": "always",
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "eslint.validate": [
+        "javascript",
+        "javascriptreact",
+        "vue"
+    ],
+    "blade.format.enable": true,
+    "files.associations": {
+        "*.php": "php"
+    }
+}

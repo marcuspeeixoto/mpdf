@@ -1,0 +1,62 @@
+/* Estilos para o container do select personalizado */
+.simple-ajax-choice {
+    width: 100%;
+    color: black;
+    margin-bottom: 15px;
+}
+
+.simple-ajax-choice .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    color: #1f2937;
+}
+
+.simple-ajax-choice .choice-content {
+    width: 100%;
+}
+
+.simple-ajax-choice .choice-content .choices {
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.simple-ajax-choice .choice-content .choices[data-type*="select-one"] .choices__inner {
+    border-radius: 10px;
+}
+    
+.simple-ajax-choice .choice-content .choices__list--dropdown, .choices__list[aria-expanded] {
+    width: 97%;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.simple-ajax-choice .choices__item {
+    white-space: nowrap; /* Quebra de linha em espaços em branco */
+    word-wrap: break-word; /* Quebra de linha em palavras longas se necessário */
+}
+
+.choices__inner {
+    display: flex;
+    align-items: center;
+}
+
+.simple-ajax-choice-sm .choices__inner {
+    padding: 0px !important;
+    min-height: auto !important;
+}
+
+.simple-ajax-choice-md .choices__inner {
+    padding: 0px !important;
+    min-height: 38px !important;
+}
+
+.simple-ajax-choice-lg .choices__inner {
+    padding: 0px !important;
+    min-height: 55px !important;
+}
+
+.simple-ajax-choice-lg .choices__list--single {
+    padding: 0px !important;
+}
