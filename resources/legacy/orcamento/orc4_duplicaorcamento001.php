@@ -361,7 +361,7 @@ if (isset ($processa_dotacao) && ($processa_dotacao == 'Processar')) {
                 $clorcdotacao->o58_localizadorgastos = $o58_localizadorgastos;
                 $clorcdotacao->o58_datacriacao = $o58_datacriacao;
                 $clorcdotacao->o58_concarpeculiar = $o58_concarpeculiar;
-
+                $clorcdotacao->o58_emendaimpositiva = $o58_emendaimpositiva;
                 $clorcdotacao->incluir($anousu, $o58_coddot);
                 if ($clorcdotacao->erro_status == '0') {
                     db_msgbox($clorcdotacao->erro_msg);

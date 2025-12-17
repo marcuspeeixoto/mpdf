@@ -125,6 +125,9 @@ parse_str($HTTP_SERVER_VARS['QUERY_STRING']);
      if(!empty($o61_codigo)){
        $filtro .= " and o61_codigo = $o61_codigo ";
      }
+     if(!empty($o58_emendaimpositiva)){
+       $filtro .= " and o58_emendaimpositiva = '{$o58_emendaimpositiva}' ";
+     }
   }
  $sql = "select fc_estruturaldotacao(".db_getsession("DB_anousu").",o58_coddot) as dl_estrutural,o55_descr::text,o56_descr,o58_coddot
          from orcdotacao d

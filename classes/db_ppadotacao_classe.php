@@ -56,6 +56,7 @@ class cl_ppadotacao {
   var $o08_localizadorgastos = 0;
   var $o08_ppaversao = 0;
   var $o08_concarpeculiar = null;
+  var $o08_emendaimpositiva = 'f';
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  o08_sequencial = int4 = Código Sequencial
@@ -72,6 +73,7 @@ class cl_ppadotacao {
                  o08_localizadorgastos = int4 = Localizador dos gastos
                  o08_ppaversao = int4 = Versão do PPA
                  o08_concarpeculiar = varchar(100) = C.Peculiar/ C. Aplicação
+                 o08_emendaimpositiva = bool = Emenda Impositiva
                  ";
   //funcao construtor da classe
   function cl_ppadotacao() {
@@ -113,6 +115,8 @@ class cl_ppadotacao {
           : $this->o08_ppaversao);
       $this->o08_concarpeculiar = ($this->o08_concarpeculiar == "" ? @$GLOBALS["HTTP_POST_VARS"]["o08_concarpeculiar"]
           : $this->o08_concarpeculiar);
+      $this->o08_emendaimpositiva = ($this->o08_emendaimpositiva == "" ? @$GLOBALS["HTTP_POST_VARS"]["o08_emendaimpositiva"]
+          : $this->o08_emendaimpositiva);
     } else {
       $this->o08_sequencial = ($this->o08_sequencial == "" ? @$GLOBALS["HTTP_POST_VARS"]["o08_sequencial"]
           : $this->o08_sequencial);
@@ -244,6 +248,9 @@ class cl_ppadotacao {
       $this->erro_status = "0";
       return false;
     }
+    if ($this->o08_emendaimpositiva == null || $this->o08_emendaimpositiva == '') {
+      $this->o08_emendaimpositiva = 'f';
+    }
     if ($o08_sequencial == "" || $o08_sequencial == null) {
       $result = db_query("select nextval('ppadotacao_o08_sequencial_seq')");
       if ($result == false) {
@@ -294,6 +301,7 @@ class cl_ppadotacao {
                                       ,o08_localizadorgastos
                                       ,o08_ppaversao
                                       ,o08_concarpeculiar
+                                      ,o08_emendaimpositiva
                        )
                 values (
                                 $this->o08_sequencial
@@ -310,6 +318,7 @@ class cl_ppadotacao {
                                ,$this->o08_localizadorgastos
                                ,$this->o08_ppaversao
                                ,'$this->o08_concarpeculiar'
+                               ,'$this->o08_emendaimpositiva'
                       )";
     $result = db_query($sql);
     if ($result == false) {
@@ -584,6 +593,20 @@ class cl_ppadotacao {
         return false;
       }
     }
+    if (trim($this->o08_emendaimpositiva) != "" || isset($GLOBALS["HTTP_POST_VARS"]["o08_emendaimpositiva"])) {
+      $sql .= $virgula . " o08_emendaimpositiva = '$this->o08_emendaimpositiva' ";
+      $virgula = ",";
+      if (trim($this->o08_emendaimpositiva) == null) {
+        $this->erro_sql = " Campo Emenda Impositiva nao Informado.";
+        $this->erro_campo = "o08_emendaimpositiva";
+        $this->erro_banco = "";
+        $this->erro_msg = "Usuário: \\n\\n " . $this->erro_sql . " \\n\\n";
+        $this->erro_msg .= str_replace('"', "", str_replace("'", "", "Administrador: \\n\\n " . $this->erro_banco
+            . " \\n"));
+        $this->erro_status = "0";
+        return false;
+      }
+    } 
     $sql .= " where ";
     if ($o08_sequencial != null) {
       $sql .= " o08_sequencial = $this->o08_sequencial";

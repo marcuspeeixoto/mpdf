@@ -90,6 +90,10 @@ if ($oParam->exec == "getElementosFromAcao") {
                      o01_anoinicio,
                      o01_anofinal,
                      o08_concarpeculiar,
+                     CASE 
+                        WHEN o08_emendaimpositiva = 't' THEN 'Sim'
+                        ELSE 'Não'
+                        END AS o08_emendaimpositiva,
                      'P'||o119_versao||' - '||to_char(o119_datainicio, 'dd/mm/YYYY') as o01_descricao";
 
     $sWhere       =  " o08_instit=" . db_getsession("DB_instit");
@@ -128,6 +132,8 @@ if ($oParam->exec == "getElementosFromAcao") {
     $oRetorno->o01_anoinicio          = $oDotacao->o01_anoinicio;
     $oRetorno->o01_anofinal           = $oDotacao->o01_anofinal;
     $oRetorno->o08_concarpeculiar     = $oDotacao->o08_concarpeculiar;
+    $oRetorno->o08_emendaimpositiva   = $oDotacao->o08_emendaimpositiva;
+    
     /**
      * Retornamos todos os elementos dessa dotacao;s
      *
@@ -144,7 +150,11 @@ if ($oParam->exec == "getElementosFromAcao") {
     $sCampos .= "o08_localizadorgastos,";
     $sCampos .= "o11_descricao,";
     $sCampos .= "o05_valor,";
-    $sCampos .= "o19_coddot";
+    $sCampos .= "o19_coddot,";
+    $sCampos .= "CASE 
+                        WHEN o08_emendaimpositiva = 't' THEN 'Sim'
+                        ELSE 'Não'
+                        END AS o08_emendaimpositiva";
     $sWhere  .= " and o05_base is false";
     $sSqlDotacaoItens  = $oDaoPPaDotacao->sql_query_conplano(null, $sCampos, "o08_elemento, o08_recurso, o08_localizadorgastos, o05_anoreferencia", $sWhere);
     $rsDotacaoItens  = $oDaoPPaDotacao->sql_record(analiseQueryPlanoOrcamento($sSqlDotacaoItens));
@@ -187,6 +197,7 @@ if ($oParam->exec == "getElementosFromAcao") {
     }
     $sCampos           = "o05_sequencial,";
     $sCampos          .= "o08_sequencial,";
+    $sCampos          .= "o08_emendaimpositiva,";
     $sCampos          .= "o05_anoreferencia,";
     $sCampos          .= "o08_elemento,";
     $sCampos          .= "o56_descr,";
@@ -208,7 +219,7 @@ if ($oParam->exec == "getElementosFromAcao") {
     $i = 1;
 
     foreach ($itensDotacao as $item) {
-        $chave = $item->o08_elemento . $item->o56_descr . $item->o56_elemento . $item->o08_recurso;
+        $chave = $item->o08_elemento . $item->o56_descr . $item->o56_elemento . $item->o08_recurso . $item->o08_emendaimpositiva;
         if (!array_key_exists($chave, $itens)) {
             $itens[$chave] = $item;
         }
@@ -320,12 +331,14 @@ if ($oParam->exec == "getElementosFromAcao") {
             $oDaoPPaDotacao->o08_recurso           = $oParam->o08_recurso;
             $oDaoPPaDotacao->o08_sequencial        = $oPPAano->o08_sequencial;
             $oDaoPPaDotacao->o08_concarpeculiar    = $oParam->o08_concarpeculiar;
+            $oDaoPPaDotacao->o08_emendaimpositiva  = $oParam->o08_emendaimpositiva;
             $oDaoPPaDotacao->alterar($oPPAano->o08_sequencial);
         } else {
             $oDaoPPaDotacao->o08_recurso           = $oParam->o08_recurso;
             $oDaoPPaDotacao->o08_localizadorgastos = $oParam->o08_localizadorgastos;
             $oDaoPPaDotacao->o08_sequencial        = $oPPAano->o08_sequencial;
             $oDaoPPaDotacao->o08_concarpeculiar    = $oParam->o08_concarpeculiar;
+            $oDaoPPaDotacao->o08_emendaimpositiva  = $oParam->o08_emendaimpositiva;
             $oDaoPPaDotacao->alterar($oPPAano->o08_sequencial);
             /**
              *

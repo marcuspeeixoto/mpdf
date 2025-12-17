@@ -151,6 +151,14 @@ $clrotulo->label("c58_descr");
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td><b>Emenda M. Impositiva:</b></td>
+                                    <td>
+                                        <?php
+                                        db_select('o08_emendaimpositiva', array('f' => "Não", 't' => 'Sim',), true, 1, '', '', '', $o08_emendaimpositiva);
+                                        ?>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td><b id="label_ano_1">Ano 1:</b></td>
                                     <td>
                                         <input type='text' class='anovalor' onkeypress='return js_mask(event,"0-9|." )' name='valor{$i}' size='10' id='ano_1' onblur='return js_anoseguintes()' tabindex='4'>
@@ -202,6 +210,14 @@ $clrotulo->label("c58_descr");
     iAnoIni = 0;
     iAnoFim = 0;
     iCodigoItem = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const campo = document.querySelector("select[name='o08_emendaimpositiva']");
+        if (campo) {
+            campo.style.width = "86px";
+
+        }
+    });
 
     function js_pesquisao08_elemento(mostra, elemento) {
 
@@ -366,12 +382,13 @@ $clrotulo->label("c58_descr");
         oGridPPA.nameInstance = 'oGridPPA';
         oGridPPA.allowSelectColumns(true);
         oGridPPA.setHeight(150);
-        oGridPPA.setCellWidth(new Array("25%", "10%", "12%", "12%", "12%", "12%", "12%", "5%", "0%"));
-        oGridPPA.setCellAlign(new Array("left", "center", "center", "right", "right", "right", "right", "center", "center"));
+        oGridPPA.setCellWidth(new Array("25%", "12%", "12%", "14%", "8%", "8%", "8%", "8%", "5%", "0%"));
+        oGridPPA.setCellAlign(new Array("left", "center", "center", "center", "right", "right", "right", "right", "center", "center"));
         oGridPPA.setHeader(new Array(
             "Elemento",
             "Recurso",
             "Localizador",
+            "Emenda M. Impositiva",
             "Valor 1",
             "Valor 2",
             "Valor 3",
@@ -383,11 +400,11 @@ $clrotulo->label("c58_descr");
         document.getElementById('label_ano_2').textContent = ano2;
         document.getElementById('label_ano_3').textContent = ano3;
         document.getElementById('label_ano_4').textContent = ano4;
-        oGridPPA.aHeaders[3].content = ano1;
-        oGridPPA.aHeaders[4].content = ano2;
-        oGridPPA.aHeaders[5].content = ano3;
-        oGridPPA.aHeaders[6].content = ano4;
-        oGridPPA.aHeaders[8].lDisplayed = false;
+        oGridPPA.aHeaders[4].content = ano1;
+        oGridPPA.aHeaders[5].content = ano2;
+        oGridPPA.aHeaders[6].content = ano3;
+        oGridPPA.aHeaders[7].content = ano4;
+        oGridPPA.aHeaders[9].lDisplayed = false;
         oGridPPA.show(document.getElementById('gridItensPPA'));
     }
 
@@ -449,6 +466,7 @@ $clrotulo->label("c58_descr");
             aLinha[posicao++] = oElemento.o56_elemento + ' - ' + oElemento.o56_descr.urlDecode();
             aLinha[posicao++] = oElemento.o08_recurso;
             aLinha[posicao++] = oElemento.o08_localizadorgastos;
+            aLinha[posicao++] = oElemento.o08_emendaimpositiva.urlDecode();
             var mostraAno = 0;
             for (const [ano, oValor] of Object.entries(oElemento.valor_ano)) {
                 aLinha[posicao++] = js_formatar(oValor, 'f');
@@ -467,7 +485,7 @@ $clrotulo->label("c58_descr");
                     aLinha[posicao] = sequencial;
                 }
             };
- 
+
             oGridPPA.addRow(aLinha);
             if (oElemento.o19_coddot != "") {
                 oGridPPA.aRows[index].setClassName('dotacaoautomatica');
@@ -488,11 +506,11 @@ $clrotulo->label("c58_descr");
         var aItem = oGridPPA.getSelection();
         iLinha = key;
         oGridPPA.aRows[key].isSelected = false;
-        iCodigoItem = aItem[0][8];
+        iCodigoItem = aItem[0][9];
         var oParam = new Object();
         oParam.exec = "getInformacaoEstivativa";
         oParam.o05_sequencial = iCodigoItem;
-        oParam.o08_ppaversao  = CurrentWindow.corpo.iframe_ppadotacao.$F('o05_ppaversao');
+        oParam.o08_ppaversao = CurrentWindow.corpo.iframe_ppadotacao.$F('o05_ppaversao');
         js_divCarregando('Aguarde, Pesquisando', 'msgbox');
         var oRequest = new Ajax.Request(
             'orc4_ppadotacaoalteracaoRPC.php', {
@@ -575,16 +593,17 @@ $clrotulo->label("c58_descr");
             oParam.exec = "salvarElemento";
             oParam.o05_sequencial = iCodigoItem;
             oParam.o08_sequencial = oObjetoSelecionado.o08_sequencial;
-            oParam.o08_ppaversao  = CurrentWindow.corpo.iframe_ppadotacao.$F('o05_ppaversao');
+            oParam.o08_ppaversao = CurrentWindow.corpo.iframe_ppadotacao.$F('o05_ppaversao');
             oParam.o08_orgao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_orgao');
             oParam.o08_unidade = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_unidade');
             oParam.o08_funcao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_funcao')
             oParam.o08_subfuncao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_subfuncao');
             oParam.o08_programa = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_programa');
+            oParam.o08_emendaimpositiva = $F('o08_emendaimpositiva');
             // oParam.oDotacao.o08_concarpeculiar = $F('o08_concarpeculiar');
             oParam.o08_projativ = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_projativ');
-            oParam.o08_elemento   = $F('o08_elemento');
-            oParam.o08_recurso    = $F('o08_recurso');
+            oParam.o08_elemento = $F('o08_elemento');
+            oParam.o08_recurso = $F('o08_recurso');
             oParam.o08_localizadorgastos = $F('o08_localizadorgastos');
             oParam.o08_funcao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_funcao');
             oParam.o19_coddot = "";
@@ -615,6 +634,7 @@ $clrotulo->label("c58_descr");
             oParam.oDotacao.o08_funcao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_funcao')
             oParam.oDotacao.o08_subfuncao = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_subfuncao');
             oParam.oDotacao.o08_programa = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_programa');
+            oParam.oDotacao.o08_emendaimpositiva = $F('o08_emendaimpositiva');
             // oParam.oDotacao.o08_concarpeculiar = $F('o08_concarpeculiar');
             oParam.oDotacao.o08_projativ = CurrentWindow.corpo.iframe_ppadotacao.$F('o08_projativ');
             oParam.oDotacao.o08_elemento = $F('o08_elemento');

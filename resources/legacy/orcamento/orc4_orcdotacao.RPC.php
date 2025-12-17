@@ -207,6 +207,9 @@ try {
                                 $sWhere .= " AND ";
                             }
                         }
+                        if ($sCampo == 'EmendaImpositiva') {
+                            $sWhere .= " o58_emendaimpositiva = '{$oParam->sCampoAlteradoValor}' AND ";
+                        }
                         $sWhere .= " o58_anousu = {$rsDotacao->o58_anousu} ";
                         $rsDotacaoIgual = $oDotacao->sql_record($oDotacao->sql_query(null,null,'*',null,$sWhere));
                         if ($rsDotacaoIgual) {
@@ -219,6 +222,8 @@ try {
                         if ($sCampo == 'Unidade') {
                             $clorcdotacao->o58_unidade = $oParam->sCampoAlteradoValor;
                             $clorcdotacao->o58_orgao = $oParam->sCampoAlteradoOrgao;
+                        } elseif ($sCampo == 'EmendaImpositiva') {
+                            $clorcdotacao->o58_emendaimpositiva = $oParam->sCampoAlteradoValor;
                         } else {
                             $clorcdotacao->{$aMatriz[$sCampo]} = $oParam->sCampoAlteradoValor;
                         }

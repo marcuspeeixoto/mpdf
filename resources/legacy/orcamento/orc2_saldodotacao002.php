@@ -52,6 +52,7 @@ $result = db_dotacaosaldo($nivel,2,2,true," o58_coddot = $coddot and o58_anousu 
 
 if(pg_numrows($result)>0){
   db_fieldsmemory($result,0);
+  $o58_emendaimpositiva = $o58_emendaimpositiva == 't' ? 'Sim' : 'Não'; 
 }else{
   db_redireciona("db_erros.php?fechar=true&db_erro=Dotação não cadastrada.");
 }
@@ -224,7 +225,9 @@ $pdf->setfont('arial','',8);
 $pdf->cell( 32,$alt,(db_formatar($pago_acumulado,'f')),1,1,"R",0);
 
 $pdf->setfont('arial','b',8);
-$pdf->cell(149,$alt,"",0,0,"L",0);
+$pdf->cell( 51,$alt,"Emenda Municipal Impositiva:",1,0,"L",0);
+$pdf->setfont('arial','',8);
+$pdf->cell( 98,$alt,$o58_emendaimpositiva,1,0,"L",0);
 $pdf->cell(1.5,$alt,"",0,0,"C",0);
 $pdf->setfont('arial','b',8);
 $pdf->cell( 31,$alt,"A pagar liquidado:",1,0,"L",0);

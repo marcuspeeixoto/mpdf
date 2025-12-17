@@ -151,6 +151,14 @@ if ($oDaoPPALei->numrows == 1) {
 								$o08_concarpeculiar = '000';
 								db_input('o08_concarpeculiar', 10, $Io08_concarpeculiar, true, 'hidden', $db_opcao, " onchange='js_pesquisao08_concarpeculiar(false);'");
 								?>
+								<tr>
+									<td><b>Emenda M. Impositiva:</b></td>
+									<td>
+										<?php
+										db_select('o08_emendaimpositiva', array('f' => "Não", 't' => 'Sim',), true, 1, '', '', '', $o08_emendaimpositiva);
+										?>
+									</td>
+								</tr>
 
 								<tr>
 									<td>
@@ -213,6 +221,15 @@ if ($oDaoPPALei->numrows == 1) {
 <script>
 	sUrlRPC = 'orc4_ppaRPC.php';
 
+	document.addEventListener("DOMContentLoaded", function() {
+		const campo = document.querySelector("select[name='o08_emendaimpositiva']");
+		if (campo) {
+			campo.style.width = "86px";
+
+		}
+	});
+
+
 	js_init();
 	getElementos();
 
@@ -223,21 +240,22 @@ if ($oDaoPPALei->numrows == 1) {
 		oGridPPA.nameInstance = 'oGridPPA';
 		oGridPPA.allowSelectColumns(true);
 		oGridPPA.setHeight(150);
-		oGridPPA.setCellWidth(new Array("40%", "10%", "10%", "10%", "10%", "10%", "10%"));
-		oGridPPA.setCellAlign(new Array("left", "center", "center", "right", "right", "right", "right"));
+		oGridPPA.setCellWidth(new Array("30%", "10%", "10%", "14%", "9%", "9%", "9%", "9%"));
+		oGridPPA.setCellAlign(new Array("left", "center", "center", "center", "right", "right", "right", "right"));
 		oGridPPA.setHeader(new Array(
 			"Elemento",
 			"Recurso",
 			"Localizador",
+			"Emenda M. Impositiva",
 			"Valor 1",
 			"Valor 2",
 			"Valor 3",
 			"Valor 4"
 		));
-		oGridPPA.aHeaders[3].content = <?= $oLei->o01_anoinicio ?>;
-		oGridPPA.aHeaders[4].content = <?= $oLei->o01_anoinicio + 1 ?>;
-		oGridPPA.aHeaders[5].content = <?= $oLei->o01_anoinicio + 2 ?>;
-		oGridPPA.aHeaders[6].content = <?= $oLei->o01_anoinicio + 3 ?>;
+		oGridPPA.aHeaders[4].content = <?= $oLei->o01_anoinicio ?>;
+		oGridPPA.aHeaders[5].content = <?= $oLei->o01_anoinicio + 1 ?>;
+		oGridPPA.aHeaders[6].content = <?= $oLei->o01_anoinicio + 2 ?>;
+		oGridPPA.aHeaders[7].content = <?= $oLei->o01_anoinicio + 3 ?>;
 		oGridPPA.show(document.getElementById('gridItensPPA'));
 	}
 
@@ -467,6 +485,7 @@ if ($oDaoPPALei->numrows == 1) {
 		oParam.iRecurso = $F('o15_codigo');
 		oParam.iLocalizadorgasto = $F('o08_localizadorgastos');
 		oParam.sCaracteristicaPeculiar = $F('o08_concarpeculiar');
+		oParam.sEmendaImpositiva = $F('o08_emendaimpositiva');
 		oParam.iTipo = 2;
 		oParam.iCodigoLei = <?= $oLei->o01_sequencial ?>;
 		oParam.iCodigoVersao = <?= $oLei->o119_sequencial ?>;
@@ -613,6 +632,7 @@ if ($oDaoPPALei->numrows == 1) {
 			aLinha[posicao++] = oElemento.o56_elemento + ' - ' + oElemento.o56_descr.urlDecode();
 			aLinha[posicao++] = oElemento.o08_recurso;
 			aLinha[posicao++] = oElemento.o08_localizadorgastos;
+			aLinha[posicao++] = oElemento.o08_emendaimpositiva.urlDecode();
 			var mostraAno = 0;
 			for (const [ano, oValor] of Object.entries(oElemento.valor_ano)) {
 				aLinha[posicao++] = js_formatar(oValor, 'f');

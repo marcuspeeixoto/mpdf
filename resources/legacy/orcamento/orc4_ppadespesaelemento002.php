@@ -61,6 +61,12 @@ $sele_work      = $clselorcdotacao->getDados(false);
 $sElementos     = $clselorcdotacao->getElemento();
 $sRecursos      = $clselorcdotacao->recurso;
 $oPPAVersao     = new ppaVersao($oPost->o05_ppaversao);
+
+$emendaimpositiva = '';
+if ($oPost->o08_emendaimpositiva) {
+    $emendaimpositiva = " and o08_emendaimpositiva = '{$oPost->o08_emendaimpositiva}' ";
+}
+
 $desdobramentos = $clselorcdotacao->getDesdobramento(); // coloca os codele dos desdobramntos no formato (x,y,z)
 if ($desdobramentos != "") {
     $sele_desdobramentos = " and o08_elemento in " . $desdobramentos; // adiciona desdobramentos
@@ -106,6 +112,7 @@ $sSql .= "   and o08_instit in ({$instits})                                     
 $sSql .= "   and o05_ppaversao  =  {$oPost->o05_ppaversao}                                                               ";
 $sSql .= "   and o08_ppaversao  =  {$oPost->o05_ppaversao}                                                               ";
 $sSql .= "   and o08_ano       >=  {$oLeiPPA->o01_anoinicio}                                                             ";
+$sSql .= $emendaimpositiva;
 if (isset($o40_orgao) && $o40_orgao != 0) {
     $sSql .= " and o08_orgao = {$o40_orgao}                                                                              ";
 }
@@ -192,6 +199,7 @@ if ($iNumRows > 0) {
         $sSqlElemento    .= "   and o08_programa  = {$oLinhaAcao->o08_programa}                           ";
         $sSqlElemento    .= "   and o08_projativ  = {$oLinhaAcao->o08_projativ}                           ";
         $sSqlElemento    .= "   and o08_ano      >= {$oLeiPPA->o01_anoinicio}                           ";
+        $sSqlElemento    .= $emendaimpositiva;
         if ($sWhereElemento != "") {
             $sSqlElemento  .= "   and ($sWhereElemento)                                                     ";
         }
@@ -230,6 +238,7 @@ if ($iNumRows > 0) {
                 $sSqlValor .= "   and o08_elemento      = {$oElemento->o08_elemento}                        ";
                 $sSqlValor .= "   and o08_recurso       = {$oElemento->o08_recurso}                         ";
                 $sSqlValor .= "   and o08_projativ      = {$oLinhaAcao->o08_projativ}                       ";
+                $sSqlValor .= $emendaimpositiva;
                 $rsValor    = db_query($sSqlValor);
                 $oElemento->valor[$iAno] = db_utils::fieldsMemory($rsValor, 0)->valor;
             }

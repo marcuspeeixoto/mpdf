@@ -492,6 +492,7 @@ if ($oParam->exec == "getParametros") {
       $oDotacao->o08_recurso            = $oParam->iRecurso;
       $oDotacao->o08_localizadorgastos  = $oParam->iLocalizadorgasto;
       $oDotacao->o08_concarpeculiar     = $oParam->sCaracteristicaPeculiar;
+      $oDotacao->o08_emendaimpositiva   = $oParam->sEmendaImpositiva;
       if ($oDotacao->nValor != 0){
         $oPPA->adicionarEstimativa($oDotacao);
       }
@@ -703,7 +704,7 @@ if ($oParam->exec == "getParametros") {
        */
       $sSqlDotacoes  = " select count(*) as qtd, dot, o08_ano ";
       $sSqlDotacoes .= "   from (SELECT fc_estruturaldotacaoppa(o08_ano,o08_sequencial)||'.'||o08_localizadorgastos as dot,";
-      $sSqlDotacoes .= "                o08_ano";
+      $sSqlDotacoes .= "                o08_ano, o08_emendaimpositiva";
       $sSqlDotacoes .= "           from ppadotacao ";
       $sSqlDotacoes .= "          where o08_ppaversao = {$oParam->o119_sequencial}";
       $sSqlDotacoes .= "            ) ";
