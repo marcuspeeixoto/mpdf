@@ -515,13 +515,6 @@ jobs:
             path: /var/www/pmglaucilandia
             git_branch: main
             composer_cmd: composer
-
-    # push na main -> roda tudo
-    # manual -> roda all ou só o item escolhido
-    if: >
-      github.event_name == 'push'
-      || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == matrix.key))
-
     steps:
       - name: Start ssh-agent and add key
         uses: webfactory/ssh-agent@v0.9.0
@@ -537,15 +530,14 @@ jobs:
           chmod 600 ~/.ssh/config
 
       - name: Deploy via SSH
+        if: >
+          github.event_name == 'push' ||
+          (github.event_name == 'workflow_dispatch' &&
+            (github.event.inputs.target == 'all' || github.event.inputs.target == matrix.key))
         shell: bash
         run: |
           set -euo pipefail
           echo "==> Deploy: ${{ matrix.key }}"
-          echo "    Host: ${{ matrix.user }}@${{ matrix.host }}"
-          echo "    Path: ${{ matrix.path }}"
-          echo "    Branch: ${{ matrix.git_branch }}"
-          echo "    Composer: ${{ matrix.composer_cmd }}"
-
           ssh "${{ matrix.user }}@${{ matrix.host }}" "
             set -e
             cd '${{ matrix.path }}'
@@ -563,3 +555,11 @@ jobs:
               php deploy_git.php
             fi
           "
+
+      - name: Skipped (not selected)
+        if: >
+          github.event_name == 'workflow_dispatch' &&
+          github.event.inputs.target != 'all' &&
+          github.event.inputs.target != matrix.key
+        run:
+          echo "Skipping ${{ matrix.key }} (target selecionado: ${{ github.event.inputs.target }})"
