@@ -2,11 +2,12 @@ name: Deploy (SSH)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+
   workflow_dispatch:
     inputs:
       target:
-        description: "Qual deploy rodar? (use 'all' para todos)"
+        description: "Qual deploy rodar? (all = todos)"
         required: true
         default: "all"
         type: choice
@@ -36,6 +37,7 @@ on:
           - pmclarodospocoesv3
           - pmvarzelandiav3
           - pmibiracatuv3
+          - e-cidadev3
           - pmsaojoaomissoes
           - pmlagoadospatos
           - cisajev3
@@ -79,9 +81,6 @@ concurrency:
 
 jobs:
   deploy:
-    # IMPORTANTE:
-    # - Se precisar acessar rede privada (10.x / 172.31.x), use self-hosted runner na sua rede/VPN.
-    # - Troque para: runs-on: [self-hosted, linux]
     runs-on: [self-hosted, contass-vpn]
 
     strategy:
@@ -256,6 +255,14 @@ jobs:
             path: /var/www/e-cidade-laravel
             git_branch: main
             composer_cmd: composer
+
+          # Job especial (branch ecidade_v3 + composer.phar), conforme seu GitLab
+          - key: e-cidadev3
+            host: 10.250.30.100
+            user: contass
+            path: /var/www/e-cidade
+            git_branch: ecidade_v3
+            composer_cmd: ./composer.phar
 
           - key: pmsaojoaomissoes
             host: 172.31.212.161
@@ -509,6 +516,8 @@ jobs:
             git_branch: main
             composer_cmd: composer
 
+    # push na main -> roda tudo
+    # manual -> roda all ou só o item escolhido
     if: >
       github.event_name == 'push'
       || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == matrix.key))
@@ -522,6 +531,7 @@ jobs:
       - name: Configure SSH (no host key checking)
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p ~/.ssh
           printf "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile=/dev/null\n\n" > ~/.ssh/config
           chmod 600 ~/.ssh/config
@@ -530,18 +540,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "Deploy: ${{ matrix.key }} -> ${{ matrix.user }}@${{ matrix.host }}:${{ matrix.path }}"
+          echo "==> Deploy: ${{ matrix.key }}"
+          echo "    Host: ${{ matrix.user }}@${{ matrix.host }}"
+          echo "    Path: ${{ matrix.path }}"
+          echo "    Branch: ${{ matrix.git_branch }}"
+          echo "    Composer: ${{ matrix.composer_cmd }}"
 
-          ssh ${{ matrix.user }}@${{ matrix.host }} "
+          ssh "${{ matrix.user }}@${{ matrix.host }}" "
             set -e
             cd '${{ matrix.path }}'
             git pull origin '${{ matrix.git_branch }}'
+
             if [ -f composer.json ]; then
               ${{ matrix.composer_cmd }} install --no-dev --no-interaction --no-progress
             fi
+
             if [ -f artisan ]; then
               php artisan migrate --force --no-interaction
             fi
+
             if [ -f deploy_git.php ]; then
               php deploy_git.php
             fi
