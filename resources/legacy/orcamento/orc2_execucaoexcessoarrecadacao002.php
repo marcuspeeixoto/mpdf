@@ -344,6 +344,8 @@ foreach ($aExcesso as $fonte => $data) {
         db_formatar("15400000", "recurso") : $fonte;
     $fonte = $fonte == 15420007 ? db_formatar("15420007", "recurso") . " / " .
         db_formatar("15420000", "recurso") : $fonte;    
+    $fonte = $fonte == 15460007 ? db_formatar("15460007", "recurso") . " / " .
+        db_formatar("15460000", "recurso") : $fonte;      
 
     $pdf->cell(24, $alt, db_formatar($fonte, 'recurso'), 0, 0, "C", 0);
     $pdf->cell(24, $alt, db_formatar($data["A"], 'f'), 0, 0, "R", 0);
@@ -413,6 +415,9 @@ function fonteAgrupada($fonte)
 
     if ($fonte == 15420000)
         return 15420007;    
+    
+    if ($fonte == 15460000)
+        return 15460007;    
 
     return $fonte;
 }
