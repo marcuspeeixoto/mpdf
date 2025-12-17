@@ -81,7 +81,8 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, contass-vpn]
+#     [self-hosted, contass-vpn]
+    runs-on: contass-vpn
 
     strategy:
       fail-fast: false
