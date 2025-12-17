@@ -256,7 +256,7 @@ jobs:
             git_branch: main
             composer_cmd: composer
 
-          # Job especial (branch ecidade_v3 + composer.phar), conforme seu GitLab
+          # especial (branch ecidade_v3 + composer.phar), conforme seu GitLab
           - key: e-cidadev3
             host: 10.250.30.100
             user: contass
@@ -515,6 +515,7 @@ jobs:
             path: /var/www/pmglaucilandia
             git_branch: main
             composer_cmd: composer
+
     steps:
       - name: Start ssh-agent and add key
         uses: webfactory/ssh-agent@v0.9.0
@@ -538,28 +539,33 @@ jobs:
         run: |
           set -euo pipefail
           echo "==> Deploy: ${{ matrix.key }}"
-          ssh "${{ matrix.user }}@${{ matrix.host }}" "
-            set -e
-            cd '${{ matrix.path }}'
-            git pull origin '${{ matrix.git_branch }}'
+          echo "    ${{ matrix.user }}@${{ matrix.host }}:${{ matrix.path }} (branch=${{ matrix.git_branch }})"
 
-            if [ -f composer.json ]; then
-              ${{ matrix.composer_cmd }} install --no-dev --no-interaction --no-progress
-            fi
+          ssh "${{ matrix.user }}@${{ matrix.host }}" bash -s <<'EOF'
+          set -e
+          cd "${DEPLOY_PATH}"
+          git pull origin "${DEPLOY_BRANCH}"
 
-            if [ -f artisan ]; then
-              php artisan migrate --force --no-interaction
-            fi
+          if [ -f composer.json ]; then
+            ${COMPOSER_CMD} install --no-dev --no-interaction --no-progress
+          fi
 
-            if [ -f deploy_git.php ]; then
-              php deploy_git.php
-            fi
-          "
+          if [ -f artisan ]; then
+            php artisan migrate --force --no-interaction
+          fi
+
+          if [ -f deploy_git.php ]; then
+            php deploy_git.php
+          fi
+          EOF
+        env:
+          DEPLOY_PATH: ${{ matrix.path }}
+          DEPLOY_BRANCH: ${{ matrix.git_branch }}
+          COMPOSER_CMD: ${{ matrix.composer_cmd }}
 
       - name: Skipped (not selected)
         if: >
           github.event_name == 'workflow_dispatch' &&
           github.event.inputs.target != 'all' &&
           github.event.inputs.target != matrix.key
-        run:
-          echo "Skipping ${{ matrix.key }} (target selecionado: ${{ github.event.inputs.target }})"
+        run: echo "Skipping ${{ matrix.key }} (target=${{ github.event.inputs.target }})"
