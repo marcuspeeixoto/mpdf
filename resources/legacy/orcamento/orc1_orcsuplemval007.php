@@ -211,13 +211,13 @@ if (isset($incluir)) {
 
     if ($iExcesso == "t") {
         if (in_array($tiposup, array(1004, 1025, 1012, 1019, 1009, 1010, 1029))) {
-            $fontes = $o58_codigo;
+            $fontes = substr($o58_codigo,0,7);
             if (in_array($o58_codigo, array(118, 119, 15400007,15400000)))
-                $fontes = '118, 119,15400007,15400000';
+                $fontes = "118', '119','1540000";
             if (in_array($o58_codigo, array(100, 101, 102,15000000,15000001,15000002)))
-                $fontes = '100, 101, 102,15000000,15000001,15000002';
+                $fontes = "100', '101', '102','1500000";
             if (in_array($o58_codigo, array(166, 167,15420007,154200000)))
-                $fontes = '166, 167,15420007,154200000';
+                $fontes = "166', '167','1542000";
 
             $sSql = "SELECT o70_codigo, SUM(saldo_arrecadado - saldo_inicial) saldo FROM (
                 select
@@ -257,7 +257,7 @@ if (isset($incluir)) {
                         where
                             o70_anousu = " . db_getsession("DB_anousu") . "
                             and o70_instit in (" . db_getsession("DB_instit") . ")
-                            AND o70_codigo IN ($fontes)
+                            AND substr(o70_codigo::text, 1, 7) IN ('$fontes')
                         order by
                             o57_fonte
                     ) as X

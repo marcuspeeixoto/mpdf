@@ -101,6 +101,12 @@ if (isset($incluir)) {
 					$sqlerro = true;
 					$limpa_dados = false;
 				}
+			}else if(substr(db_utils::fieldsMemory($rsFonte, 0)->o58_codigo,0,7) == 1546000){
+				if(substr($o70_codigo,0,7) != 1546000){
+					db_msgbox("Não é possível incluir receita com fonte diferente da fonte das dotações suplementadas");
+					$sqlerro = true;
+					$limpa_dados = false;
+				}
 			}else if ($o70_codigo != db_utils::fieldsMemory($rsFonte, 0)->o58_codigo) {
 				db_msgbox("Não é possível incluir receita com fonte diferente da fonte das dotações suplementadas");
 				$sqlerro = true;
