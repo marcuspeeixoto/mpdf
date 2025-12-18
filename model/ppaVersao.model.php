@@ -405,6 +405,7 @@ class ppaVersao {
       $oPPADotacao->o08_subfuncao         = $oEstimativa->o08_subfuncao;
       $oPPADotacao->o08_unidade           = $oEstimativa->o08_unidade;
       $oPPADotacao->o08_concarpeculiar    = "{$oEstimativa->o08_concarpeculiar}";
+      $oPPADotacao->o08_emendaimpositiva  = $oEstimativa->o08_emendaimpositiva;
       $oPPADotacao->incluir(null);
       if ($oPPADotacao->erro_status == 0) {
         throw new Exception("Erro ao salvar nova versao!\n{$oPPADotacao->erro_status}", 2);
@@ -867,6 +868,7 @@ class ppaVersao {
       $sWhere      .= " and o58_codigo            = {$oDespesa->o08_recurso}";
       $sWhere      .= " and o58_concarpeculiar    = '{$oDespesa->o08_concarpeculiar}'";
       $sWhere      .= " and o58_localizadorgastos = {$oDespesa->o08_localizadorgastos}";
+      
       $sSqlDotacao  = $oDaoOrcDotacao->sql_query_file(null,
         null,
         "*",
@@ -920,6 +922,7 @@ class ppaVersao {
       $oDaoOrcDotacao->o58_localizadorgastos = $oDespesa->o08_localizadorgastos;
       $oDaoOrcDotacao->o58_instit            = $oDespesa->o08_instit;
       $oDaoOrcDotacao->o58_concarpeculiar    = $oDespesa->o08_concarpeculiar;
+      $oDaoOrcDotacao->o58_emendaimpositiva  = $oDespesa->o08_emendaimpositiva;
       $oDaoOrcDotacao->incluir($iAno, $oDaoOrcDotacao->o58_coddot);
       if ($oDaoOrcDotacao->erro_status == 0) {
 

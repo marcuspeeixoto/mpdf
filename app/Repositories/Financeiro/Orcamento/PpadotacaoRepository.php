@@ -101,6 +101,7 @@ class PpadotacaoRepository implements PpadotacaoRepositoryInterface
             'o08_projativ as projativ',
             'o56_elemento as elemento',
             'o08_recurso as recurso',
+            'o08_emendaimpositiva as emendaimpositiva'
         ];
 
         $this->montaJoin->addJoin(
@@ -145,6 +146,7 @@ class PpadotacaoRepository implements PpadotacaoRepositoryInterface
                 'projativ' => 'o08_projativ',
                 'elemento' => 'o08_elemento',
                 'fonte' => 'o08_recurso',
+                'emendaimpositiva' => 'o08_emendaimpositiva',
             ];
             
             $colunasChave = [
@@ -161,6 +163,7 @@ class PpadotacaoRepository implements PpadotacaoRepositoryInterface
                 'o08_localizadorgastos',
                 'o08_ppaversao',
                 'o08_concarpeculiar',
+                'o08_emendaimpositiva'
             ];
 
             $aDadosAlterar = [];
@@ -214,7 +217,7 @@ class PpadotacaoRepository implements PpadotacaoRepositoryInterface
                         ->exists();
 
                     if ($jaExiste) {
-                        throw new \Exception(mb_convert_encoding("Registro duplicado ao tentar alterar dotação {$sEstrutural} para valores informados no ano {$iAno}.", 'UTF-8', 'ISO-8859-1'));
+                        throw new \Exception(mb_convert_encoding("Registro duplicado ao tentar alterar dotaï¿½ï¿½o {$sEstrutural} para valores informados no ano {$iAno}.", 'UTF-8', 'ISO-8859-1'));
                     }
 
                     DB::table('ppadotacao')

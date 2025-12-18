@@ -219,6 +219,15 @@
           </td>
         </tr>
         <tr>
+          <td><b>Emenda Municipal Impositiva:</b></td>
+          <td>
+            <?php
+            db_select('o58_emendaimpositiva', array('' => "Todos",'f' => "Não", 't' => 'Sim',), true, 1);
+            ?>
+          </td>
+        </tr>
+        <tr>
+        <tr>
         <tr>
           <td colspan="2" align="center">
             <input name="pesquisar" type="submit" id="pesquisar2" value="Pesquisar">
@@ -229,120 +238,130 @@
     </fieldset>
     <fieldset id="edicaoFieldset" style="padding-left: 110px; margin-bottom: 5px">
       <legend>Edição</legend>
-        <table>
-          <tr>
-            <td><strong>Alterar: </strong></td>
-            <td>
-              <?
-              $aOpcoes = array('0' => 'Selecione...', 'Unidade' => 'Orgão/Unidade', 'Funcao' => 'Função', 'Subfuncao' => 'Subfunção', 'Programa' => 'Programa' , 'Projetos' => 'Projeto/Atividade', 'Elemento' => 'Elemento', 'Fonte' => 'Fonte');
-              db_select('selectAlterar', $aOpcoes ,true,1);              
-              ?>
-            </td>
-            <tr id="linhaUnidade" style="display:none">
-              <td nowrap title="<?=@$To58_unidade?>">
-                <?
-                  db_ancora('Órgão/Unidade: ',"js_pesquisaUnidade(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoUnidade',16,$Io58_unidade,true,'text',3);
-                  db_input('edicaoUnidadeDescr',55,$Io41_descr,true,'text',3,'');
-                  db_input('edicaoUnidadeOrgao',11,$Io58_orgao,true,'hidden',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaFuncao" style="display:none">
-              <td nowrap title="<?=@$To58_funcao?>">
-                <?
-                  db_ancora('Função: ',"js_pesquisaFuncao(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoFuncao',16,$Io58_funcao,true,'text',1," onchange='js_pesquisaFuncao(false);'");
-                  db_input('edicaoFuncaoDescr',55,$Io52_descr,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaSubfuncao" style="display:none">
-              <td nowrap title="<?=@$To58_subfuncao?>">
-                <?
-                  db_ancora('SubFunção: ',"js_pesquisaSubfuncao(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoSubfuncao',16,$Io58_subfuncao,true,'text',1," onchange='js_pesquisaSubfuncao(false);'");
-                  db_input('edicaoSubfuncaoDescr',55,$Io53_descr,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaPrograma" style="display:none">
-              <td nowrap title="<?=@$To58_programa?>">
-                <?
-                  db_ancora('Programa: ',"js_pesquisaPrograma(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoPrograma',16,$Io58_programa,true,'text',1," onchange='js_pesquisaPrograma(false);'");
-                  db_input('edicaoProgramaDescr',55,$Io54_anousu,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaProjetos" style="display:none">
-              <td nowrap title="<?=@$To58_projativ?>">
-                <?
-                  db_ancora('Projetos / Atividades: ',"js_pesquisaProjetos(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoProjetos',16,$Io58_projativ,true,'text',1," onchange='js_pesquisaProjetos(false);'");
-                  db_input('edicaoProjetosDescr',55,$Io55_descr,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaElemento" style="display:none">
-              <td nowrap title="<?=@$To58_elemento?>">
-                <?
-                  db_ancora('Código Elemento: ',"js_pesquisaElemento(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoElemento',16,$Io56_elemento,true,'text',1," onchange='js_pesquisaElemento(false);'");
-                  db_input('edicaoElementoDescr',55,$Io56_descr,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-            <tr id="linhaFonte" style="display:none">
-              <td nowrap title="<?=@$To58_codigo?>">
-                <?
-                  db_ancora('Fonte: ',"js_pesquisaFonte(true);",1);
-                ?>
-              </td>
-              <td> 
-                <?
-                  db_input('edicaoFonte',16,$Io58_codigo,true,'text',1," onchange='js_pesquisaFonte(false);'");
-                  db_input('edicaoFonteDescr',55,$Io15_descr,true,'text',3,'');
-                ?>
-              </td>
-            </tr>
-          </tr>
-        </table>
-        <div class="buttons">
-          <input name="alterarRegistro" type="button" id="alterarRegistro" value="Alterar Registros" onclick="js_alterarRegistro()">
-          <input name="alterarValores" type="button" id="alterarValores" value="Alterar Valores" onclick="js_alterarValores()">
-          <input name="excluir" type="button" id="excluir" value="Excluir" onclick="js_excluir()">
-        </div>
+      <table>
+        <tr>
+          <td><strong>Alterar: </strong></td>
+          <td>
+            <?
+            $aOpcoes = array('0' => 'Selecione...', 'Unidade' => 'Orgão/Unidade', 'Funcao' => 'Função', 'Subfuncao' => 'Subfunção', 'Programa' => 'Programa', 'Projetos' => 'Projeto/Atividade', 'Elemento' => 'Elemento', 'Fonte' => 'Fonte', 'EmendaImpositiva' => 'Emenda Municipal Impositiva');
+            db_select('selectAlterar', $aOpcoes, true, 1);
+            ?>
+          </td>
+        <tr id="linhaUnidade" style="display:none">
+          <td nowrap title="<?= @$To58_unidade ?>">
+            <?
+            db_ancora('Órgão/Unidade: ', "js_pesquisaUnidade(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoUnidade', 16, $Io58_unidade, true, 'text', 3);
+            db_input('edicaoUnidadeDescr', 55, $Io41_descr, true, 'text', 3, '');
+            db_input('edicaoUnidadeOrgao', 11, $Io58_orgao, true, 'hidden', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaFuncao" style="display:none">
+          <td nowrap title="<?= @$To58_funcao ?>">
+            <?
+            db_ancora('Função: ', "js_pesquisaFuncao(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoFuncao', 16, $Io58_funcao, true, 'text', 1, " onchange='js_pesquisaFuncao(false);'");
+            db_input('edicaoFuncaoDescr', 55, $Io52_descr, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaSubfuncao" style="display:none">
+          <td nowrap title="<?= @$To58_subfuncao ?>">
+            <?
+            db_ancora('SubFunção: ', "js_pesquisaSubfuncao(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoSubfuncao', 16, $Io58_subfuncao, true, 'text', 1, " onchange='js_pesquisaSubfuncao(false);'");
+            db_input('edicaoSubfuncaoDescr', 55, $Io53_descr, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaPrograma" style="display:none">
+          <td nowrap title="<?= @$To58_programa ?>">
+            <?
+            db_ancora('Programa: ', "js_pesquisaPrograma(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoPrograma', 16, $Io58_programa, true, 'text', 1, " onchange='js_pesquisaPrograma(false);'");
+            db_input('edicaoProgramaDescr', 55, $Io54_anousu, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaProjetos" style="display:none">
+          <td nowrap title="<?= @$To58_projativ ?>">
+            <?
+            db_ancora('Projetos / Atividades: ', "js_pesquisaProjetos(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoProjetos', 16, $Io58_projativ, true, 'text', 1, " onchange='js_pesquisaProjetos(false);'");
+            db_input('edicaoProjetosDescr', 55, $Io55_descr, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaElemento" style="display:none">
+          <td nowrap title="<?= @$To58_elemento ?>">
+            <?
+            db_ancora('Código Elemento: ', "js_pesquisaElemento(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoElemento', 16, $Io56_elemento, true, 'text', 1, " onchange='js_pesquisaElemento(false);'");
+            db_input('edicaoElementoDescr', 55, $Io56_descr, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaFonte" style="display:none">
+          <td nowrap title="<?= @$To58_codigo ?>">
+            <?
+            db_ancora('Fonte: ', "js_pesquisaFonte(true);", 1);
+            ?>
+          </td>
+          <td>
+            <?
+            db_input('edicaoFonte', 16, $Io58_codigo, true, 'text', 1, " onchange='js_pesquisaFonte(false);'");
+            db_input('edicaoFonteDescr', 55, $Io15_descr, true, 'text', 3, '');
+            ?>
+          </td>
+        </tr>
+        <tr id="linhaEmendaImpositiva" style="display:none">
+          <td><b>Emenda Municipal Impositiva:</b></td>
+          <td>
+            <?php
+            $aOpcoesEmendas = array('f' => 'Não', 't' => 'Sim');
+            db_select('edicaoEmendaImpositiva', $aOpcoesEmendas, true, 1);
+            ?>
+          </td>
+        </tr>
+        </tr>
+      </table>
+      <div class="buttons">
+        <input name="alterarRegistro" type="button" id="alterarRegistro" value="Alterar Registros" onclick="js_alterarRegistro()">
+        <input name="alterarValores" type="button" id="alterarValores" value="Alterar Valores" onclick="js_alterarValores()">
+        <input name="excluir" type="button" id="excluir" value="Excluir" onclick="js_excluir()">
+      </div>
     </fieldset>
     <table class="DBGrid" id="DBGrid">
       <thead>
         <tr>
           <th class="table_header ordenador" style="width: 30px; cursor: pointer;" onclick="js_marcarTodos();">M</th>
           <th class="table_header ordenador" style="width: 560px;">Estrutural da Dotação <span style="font-size:medium">&#x2195;</span></th>
+          <th class="table_header ordenador" style="width: 50px;">Emenda M. Impositiva <span style="font-size:medium">&#x2195;</span></th>
           <th class="table_header ordenador" style="width: 50px;">Reduzido <span style="font-size:medium">&#x2195;</span></th>
           <th class="table_header ordenador" style="width: 100px;">Valor Previsto <span style="font-size:medium">&#x2195;</span></th>
         </tr>
@@ -363,6 +382,8 @@
             </td>
             <td id="linhaDotacao[<?= $indice ?>][elemento]" class="linhagrid">
               <?= $oItem->dl_estrutural ?>
+            <td id="linhaDotacao[<?= $indice ?>][emendaimpositiva]" class="linhagrid">
+              <?= $oItem->o58_emendaimpositiva ?>
             <td id="linhaDotacao[<?= $indice ?>][reduzido]" class="linhagrid">
               <?= $oItem->o58_coddot ?>
             </td>
@@ -417,6 +438,9 @@
   if ($('o41_unidadedescr')) {
     $('o41_unidadedescr').style.width = 440;
   }
+
+  $('edicaoEmendaImpositiva').style.width = 127;
+  $('o58_emendaimpositiva').style.width = 120;
 
   $('selectAlterar').style.width = 127;
 
@@ -489,10 +513,10 @@
     const regex = /^(\d{1,3}(\.\d{3})*|\d+),\d{2}$/;
     const regexSemVirgula = /^\d+(\.\d{3})*$/;
     let valor = item.value;
-    
+
     if (!regex.test(valor)) {
       if (regexSemVirgula.test(valor)) {
-        valor = js_formatar(valor,'f');
+        valor = js_formatar(valor, 'f');
       } else {
         item.value = iValorAtual;
         return alert("Valor inválido!");
@@ -560,7 +584,7 @@
   function js_alterarRegistro() {
     let aDados = [];
     const sCampoAlterado = document.getElementById("selectAlterar").value;
-    const sCampoAlteradoValor = document.getElementById("edicao"+sCampoAlterado).value;
+    const sCampoAlteradoValor = document.getElementById("edicao" + sCampoAlterado).value;
     if (sCampoAlteradoValor == '') return alert('Campo de edição é obrigatório.');
     js_aItensMarcados().forEach(function(item) {
       const iIndice = document.getElementById("aItensDotacao[" + item.value + "][indice]").value;
@@ -718,25 +742,25 @@
 
   var selectTrocar = '0';
   $('alterarRegistro').disabled = true;
-  $('selectAlterar').addEventListener('click', function () {
+  $('selectAlterar').addEventListener('click', function() {
     selectTrocar = this.value
   });
 
-  $('selectAlterar').addEventListener('change', function () {
+  $('selectAlterar').addEventListener('change', function() {
     if (this.value !== '0') {
       $('alterarRegistro').disabled = false;
     } else {
       $('alterarRegistro').disabled = true;
     }
 
-    if ($('linha'+selectTrocar)) {
-      $('linha'+selectTrocar).style.display = 'none';
-      $('edicao'+selectTrocar).value = '';
-      $('edicao'+selectTrocar+'Descr').value = '';
+    if ($('linha' + selectTrocar)) {
+      $('linha' + selectTrocar).style.display = 'none';
+      $('edicao' + selectTrocar).value = '';
+      $('edicao' + selectTrocar + 'Descr').value = '';
     }
 
-    if ($('linha'+this.value)) {
-      $('linha'+this.value).style.display = 'table-row';
+    if ($('linha' + this.value)) {
+      $('linha' + this.value).style.display = 'table-row';
     }
 
   });
@@ -749,8 +773,7 @@
     }
   }
 
-  function js_mostraUnidade1(chave1, chave2, chave3) 
-  {
+  function js_mostraUnidade1(chave1, chave2, chave3) {
     $('edicaoUnidade').value = chave1;
     $('edicaoUnidadeDescr').value = chave2;
     $('edicaoUnidadeOrgao').value = chave3;
@@ -765,8 +788,7 @@
     }
   }
 
-  function js_mostraFuncao(chave, erro) 
-  {
+  function js_mostraFuncao(chave, erro) {
     $('edicaoFuncaoDescr').value = chave;
     if (erro == true) {
       $('edicaoFuncao').focus();
@@ -774,8 +796,7 @@
     }
   }
 
-  function js_mostraFuncao1(chave1, chave2) 
-  {
+  function js_mostraFuncao1(chave1, chave2) {
     $('edicaoFuncao').value = chave1;
     $('edicaoFuncaoDescr').value = chave2;
     db_iframe_orcfuncao.hide();
@@ -789,8 +810,7 @@
     }
   }
 
-  function js_mostraSubfuncao(chave, erro) 
-  {
+  function js_mostraSubfuncao(chave, erro) {
     $('edicaoSubfuncaoDescr').value = chave;
     if (erro == true) {
       $('edicaoSubfuncao').focus();
@@ -798,8 +818,7 @@
     }
   }
 
-  function js_mostraSubfuncao1(chave1, chave2) 
-  {
+  function js_mostraSubfuncao1(chave1, chave2) {
     $('edicaoSubfuncao').value = chave1;
     $('edicaoSubfuncaoDescr').value = chave2;
     db_iframe_orcsubfuncao.hide();
@@ -813,8 +832,7 @@
     }
   }
 
-  function js_mostraPrograma(chave, erro) 
-  {
+  function js_mostraPrograma(chave, erro) {
     $('edicaoProgramaDescr').value = chave;
     if (erro == true) {
       $('edicaoPrograma').focus();
@@ -822,8 +840,7 @@
     }
   }
 
-  function js_mostraPrograma1(chave1, chave2) 
-  {
+  function js_mostraPrograma1(chave1, chave2) {
     $('edicaoPrograma').value = chave1;
     $('edicaoProgramaDescr').value = chave2;
     db_iframe_orcprograma.hide();
@@ -837,8 +854,7 @@
     }
   }
 
-  function js_mostraProjetos(chave, erro) 
-  {
+  function js_mostraProjetos(chave, erro) {
     $('edicaoProjetosDescr').value = chave;
     if (erro == true) {
       $('edicaoProjetos').focus();
@@ -846,8 +862,7 @@
     }
   }
 
-  function js_mostraProjetos1(chave1, chave2) 
-  {
+  function js_mostraProjetos1(chave1, chave2) {
     $('edicaoProjetos').value = chave1;
     $('edicaoProjetosDescr').value = chave2;
     db_iframe_orcprojativ.hide();
@@ -861,19 +876,17 @@
     }
   }
 
-  function js_mostraElemento(chave, erro, chave2, chave3) 
-  {
-    $('edicaoElementoDescr').value = chave2+' - '+chave;
+  function js_mostraElemento(chave, erro, chave2, chave3) {
+    $('edicaoElementoDescr').value = chave2 + ' - ' + chave;
     if (erro == true) {
       $('edicaoElemento').focus();
       $('edicaoElemento').value = '';
     }
   }
 
-  function js_mostraElemento1(chave1, chave3, chave2) 
-  {
+  function js_mostraElemento1(chave1, chave3, chave2) {
     $('edicaoElemento').value = chave1;
-    $('edicaoElementoDescr').value = chave2+' - '+chave3;
+    $('edicaoElementoDescr').value = chave2 + ' - ' + chave3;
     db_iframe_orcelemento.hide();
   }
 
@@ -885,8 +898,7 @@
     }
   }
 
-  function js_mostraFonte(chave, erro) 
-  {
+  function js_mostraFonte(chave, erro) {
     $('edicaoFonteDescr').value = chave;
     if (erro == true) {
       $('edicaoFonte').focus();
@@ -894,8 +906,7 @@
     }
   }
 
-  function js_mostraFonte1(chave1, chave2) 
-  {
+  function js_mostraFonte1(chave1, chave2) {
     $('edicaoFonte').value = chave1;
     $('edicaoFonteDescr').value = chave2;
     db_iframe_orctiporec.hide();

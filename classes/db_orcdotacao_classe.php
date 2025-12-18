@@ -60,6 +60,7 @@ class cl_orcdotacao {
    var $o58_datacriacao_ano = null;
    var $o58_datacriacao = null;
    var $o58_concarpeculiar = null;
+   var $o58_emendaimpositiva = null;
    // cria propriedade com as variaveis do arquivo
    var $campos = "
                  o58_anousu = int4 = Exercício
@@ -76,7 +77,7 @@ class cl_orcdotacao {
                  o58_instit = int4 = Instituição
                  o58_localizadorgastos = int4 = Localizador dos Gastos
                  o58_datacriacao = date = Data da Criação
-                 o58_concarpeculiar = varchar(100) = C.Peculiar/ C. Aplicação
+                 o58_emendaimpositiva = bool = Emenda Impositiva
                  ";
    //funcao construtor da classe
    function cl_orcdotacao() {
@@ -118,6 +119,7 @@ class cl_orcdotacao {
          }
        }
        $this->o58_concarpeculiar = ($this->o58_concarpeculiar == ""?@$GLOBALS["HTTP_POST_VARS"]["o58_concarpeculiar"]:$this->o58_concarpeculiar);
+       $this->o58_emendaimpositiva = ($this->o58_emendaimpositiva == ""?@$GLOBALS["HTTP_POST_VARS"]["o58_emendaimpositiva"]:$this->o58_emendaimpositiva);
      }else{
        $this->o58_anousu = ($this->o58_anousu == ""?@$GLOBALS["HTTP_POST_VARS"]["o58_anousu"]:$this->o58_anousu);
        $this->o58_coddot = ($this->o58_coddot == ""?@$GLOBALS["HTTP_POST_VARS"]["o58_coddot"]:$this->o58_coddot);
@@ -237,6 +239,15 @@ class cl_orcdotacao {
        $this->erro_status = "0";
        return false;
      }
+     if($this->o58_emendaimpositiva == null ){    
+        $this->erro_sql = " Campo Emenda Impositiva nao Informado.";
+        $this->erro_campo = "o58_emendaimpositiva";
+        $this->erro_banco = "";
+        $this->erro_msg   = "Usuário: \\n\\n ".$this->erro_sql." \\n\\n";
+        $this->erro_msg   .=  str_replace('"',"",str_replace("'","",  "Administrador: \\n\\n ".$this->erro_banco." \\n"));
+        $this->erro_status = "0";
+        return false;
+      }
        $this->o58_anousu = $o58_anousu;
        $this->o58_coddot = $o58_coddot;
      if(($this->o58_anousu == null) || ($this->o58_anousu == "") ){
@@ -271,6 +282,7 @@ class cl_orcdotacao {
                                       ,o58_localizadorgastos
                                       ,o58_datacriacao
                                       ,o58_concarpeculiar
+                                      ,o58_emendaimpositiva
                        )
                 values (
                                 $this->o58_anousu
@@ -288,6 +300,7 @@ class cl_orcdotacao {
                                ,$this->o58_localizadorgastos
                                ,".($this->o58_datacriacao == "null" || $this->o58_datacriacao == ""?"null":"'".$this->o58_datacriacao."'")."
                                ,'$this->o58_concarpeculiar'
+                               ,'$this->o58_emendaimpositiva'
                       )";
      $result = db_query($sql);
      if($result==false){
@@ -534,6 +547,20 @@ class cl_orcdotacao {
          return false;
        }
      }
+      if(trim($this->o58_emendaimpositiva)!="" || isset($GLOBALS["HTTP_POST_VARS"]["o58_emendaimpositiva"])){
+        $sql  .= $virgula." o58_emendaimpositiva = '$this->o58_emendaimpositiva' ";
+        $virgula = ",";
+        if(trim($this->o58_emendaimpositiva) == null ){
+          $this->erro_sql = " Campo Emenda Impositiva nao Informado.";
+          $this->erro_campo = "o58_emendaimpositiva";
+          $this->erro_banco = "";
+          $this->erro_msg   = "Usuário: \\n\\n ".$this->erro_sql." \\n\\n";
+          $this->erro_msg   .=  str_replace('"',"",str_replace("'","",  "Administrador: \\n\\n ".$this->erro_banco." \\n"));
+          $this->erro_status = "0";
+          return false;
+        }
+      }
+
      $sql .= " where ";
      if($o58_anousu != null){
        $sql .= " o58_anousu = $o58_anousu";
@@ -580,6 +607,7 @@ class cl_orcdotacao {
            $resac .= "insert into db_acount values($acount,758,17691,'".AddSlashes(pg_result($resaco,$conresaco,'o58_datacriacao'))."','$this->o58_datacriacao',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').");";
          if(isset($GLOBALS["HTTP_POST_VARS"]["o58_concarpeculiar"]) || $this->o58_concarpeculiar != "")
            $resac .= "insert into db_acount values($acount,758,18157,'".AddSlashes(pg_result($resaco,$conresaco,'o58_concarpeculiar'))."','$this->o58_concarpeculiar',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').");";
+
           db_query($resac);
        }
      }

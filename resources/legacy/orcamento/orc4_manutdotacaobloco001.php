@@ -52,12 +52,16 @@ if (isset($o58_coddot) && $o58_coddot != "") {
     if (!empty($o58_codigo)) {
         $filtro .= " and o58_codigo = $o58_codigo ";
     }
+    if (!empty($o58_emendaimpositiva)) {
+        $filtro .= " and o58_emendaimpositiva = '$o58_emendaimpositiva' ";
+    }
 }
 $sql = " select fc_estruturaldotacao(" . db_getsession("DB_anousu") . ",o58_coddot) as dl_estrutural,
   o56_elemento,
   o58_coddot,
   o58_valor,
-  o58_anousu
+  o58_anousu,
+  case when o58_emendaimpositiva = 'f'  then 'Não' else 'Sim' end as o58_emendaimpositiva
   from orcdotacao d
   inner join orcprojativ p on p.o55_anousu = " . db_getsession("DB_anousu") . " and p.o55_projativ = d.o58_projativ
   inner join orcelemento e on e.o56_codele = d.o58_codele and o56_anousu = o58_anousu

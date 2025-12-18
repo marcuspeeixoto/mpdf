@@ -1017,6 +1017,7 @@ class ppaDespesa {
     $oPPADotacao->o08_ppaversao         = $this->iCodigoVersao;
     $oPPADotacao->o08_instit            = db_getsession("DB_instit");
     $oPPADotacao->o08_concarpeculiar    = $oAcao->o08_concarpeculiar;
+    $oPPADotacao->o08_emendaimpositiva  = $oAcao->o08_emendaimpositiva;
     $oPPADotacao->incluir(null);
 
     if ($oPPADotacao->erro_status == 0) {

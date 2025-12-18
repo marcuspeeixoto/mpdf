@@ -92,6 +92,9 @@ function js_pesquisa(){
     if(obj.o58_codigo.value!="0"){
       query=query+"&o58_codigo="+obj.o58_codigo.value;
     }
+    if(obj.emendaimpositiva.value!=""){
+      query=query+"&o58_emendaimpositiva="+obj.emendaimpositiva.value;
+    }
   }
   js_OpenJanelaIframe('','db_iframe_pesquisa','orc3_saldodotacao002.php?'+query,'pesquisa',true);
 }
@@ -326,6 +329,14 @@ function js_troca(nome){
   db_selectrecord("o58_codigo",$result,true,2,"","","",($clorcdotacao->numrows>1?"0":"")," js_troca('o58_codigo');");
   ?>
   </td>
+  </tr>
+  <tr>
+        <td><b>Emenda Municipal Impositiva:</b></td>
+        <td colspan="2">
+           <?php
+              db_select('emendaimpositiva', array('' =>"Todos",'f' => "Não", 't' => 'Sim',), true, 1,'','','',$emendaimpositiva);
+            ?>                                         
+        </td>                         
   </tr>
   <tr height="20px">
   <td ></td>

@@ -1,4 +1,3 @@
-
 <?
 use App\Services\Financeiro\Orcamento\OrcSuplementacaoParametroService;
 /*
@@ -190,242 +189,259 @@ if ($o134_orcamentoaprovado == 't' && ($db_opcao == 2 || $db_opcao == 22))
 
 ?>
 <form name="form1" method="post" action="">
-<table border="0">
- <tr>
-  <td>
-  <fieldset><legend><b>Dotação</b></legend>
-  <table>
-  <tr>
-    <td nowrap title="<?=@$To58_anousu?>">
-       <?
-       echo $Lo58_anousu;
-       ?>
-    </td>
-    <td> 
-<?
-//$o58_instit = db_getsession('DB_instit');
-//db_input('o58_instit',4,$Io58_instit,true,'hidden',3,"")
-?>
-<?
-$o58_anousu = db_getsession('DB_anousu');
-db_input('o58_anousu',4,$Io58_anousu,true,'text',3,"")
-?>
-    </td>
-  </tr>
-    <?
-	 $clestrutura->reload=true;
-	 $clestrutura->size=70;
-	 $clestrutura->estrutura("o50_estrutdespesa");
-    ?>
-  <tr>
-    <td nowrap title="<?=@$To58_coddot?>">
-    <?=@$Lo58_coddot?>
-    </td>
-    <td> 
-    <?
-    db_input('o58_coddot',11,$Io58_coddot,true,'text',3,"")
-    ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_instit?>">
-    <?=@$Lo58_instit?>
-    </td>
-    <td> 
-    <?
-	//	if (!isset($o58_intit)){
-  //		$nomeinst   = pg_result(pg_query("select nomeinst from db_config where codigo = ".db_getsession("DB_instit")),0,0);
-	//  	$o58_instit = db_getsession("DB_instit");
-	//	}
-		db_input('o58_instit',11,$Io58_instit,true,'text',3,'');
-    db_input('nomeinst',55,$Io58_instit,true,'text',3,"")
-    ?>
-    </td>
-  </tr>
+  <table border="0">
+    <tr>
+      <td>
+        <fieldset>
+          <legend><b>Dotação</b></legend>
+          <table>
+            <tr>
+              <td nowrap title="<?= @$To58_anousu ?>">
+                <?
+                echo $Lo58_anousu;
+                ?>
+              </td>
+              <td>
+                <?
+                //$o58_instit = db_getsession('DB_instit');
+                //db_input('o58_instit',4,$Io58_instit,true,'hidden',3,"")
+                ?>
+                <?
+                $o58_anousu = db_getsession('DB_anousu');
+                db_input('o58_anousu', 4, $Io58_anousu, true, 'text', 3, "")
+                ?>
+              </td>
+            </tr>
+            <?
+            $clestrutura->reload = true;
+            $clestrutura->size = 70;
+            $clestrutura->estrutura("o50_estrutdespesa");
+            ?>
+            <tr>
+              <td nowrap title="<?= @$To58_coddot ?>">
+                <?= @$Lo58_coddot ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_coddot', 11, $Io58_coddot, true, 'text', 3, "")
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_instit ?>">
+                <?= @$Lo58_instit ?>
+              </td>
+              <td>
+                <?
+                //	if (!isset($o58_intit)){
+                //		$nomeinst   = pg_result(pg_query("select nomeinst from db_config where codigo = ".db_getsession("DB_instit")),0,0);
+                //  	$o58_instit = db_getsession("DB_instit");
+                //	}
+                db_input('o58_instit', 11, $Io58_instit, true, 'text', 3, '');
+                db_input('nomeinst', 55, $Io58_instit, true, 'text', 3, "")
+                ?>
+              </td>
+            </tr>
 
 
-  <tr>
-    <td nowrap title="<?=@$To58_orgao?>">
-       <?
-	       db_ancora(@$Lo58_orgao,"js_pesquisao58_orgao(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-			<?
-				db_input('o58_orgao',11,$Io58_orgao,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_orgao(false);'");
-				db_input('o40_descr',55,$Io40_descr,true,'text',3,'');
-      ?>
-    </td>
-  </tr>
-	<?
-   $mostraUni = 3;
-	 if (isset($o58_orgao) && @$o58_orgao != ''){
-		 $mostraUni = $db_opcaoNovo;
-		 $filtrar   = "orgao=$o58_orgao&";
-	 }
-	?>
-  <tr>
-    <td nowrap title="<?=@$To58_unidade?>">
-       <?
-       db_ancora(@$Lo58_unidade,"js_pesquisao58_unidade(true);",$mostraUni);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_unidade',11,$Io58_unidade,true,'text',$mostraUni," onchange='js_pesquisao58_unidade(false);'")
-?>
-       <?
-db_input('o41_descr',55,$Io41_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_funcao?>">
-       <?
-       db_ancora(@$Lo58_funcao,"js_pesquisao58_funcao(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_funcao',11,$Io58_funcao,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_funcao(false);'")
-?>
-       <?
-db_input('o52_descr',55,$Io52_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_subfuncao?>">
-       <?
-       db_ancora(@$Lo58_subfuncao,"js_pesquisao58_subfuncao(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_subfuncao',11,$Io58_subfuncao,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_subfuncao(false);'")
-?>
-       <?
-db_input('o53_descr',55,$Io53_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_programa?>">
-       <?
-       db_ancora(@$Lo58_programa,"js_pesquisao58_programa(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_programa',11,$Io58_programa,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_programa(false);'")
-?>
-       <?
-db_input('o54_descr',55,$Io54_anousu,true,'text',3,'');
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_projativ?>">
-       <?
-       db_ancora(@$Lo58_projativ,"js_pesquisao58_projativ(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_projativ',11,$Io58_projativ,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_projativ(false);'")
-?>
-       <?
-db_input('o55_descr',55,$Io55_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_elemento?>">
-       <?
-       db_ancora(@$Lo56_elemento,"js_pesquisao58_codele(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o56_elemento',11,$Io56_elemento,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_codele(false);'")
-?>
-       <?
-db_input('o56_descr',55,$Io56_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_codigo?>">
-       <?
-       db_ancora(@$Lo58_codigo,"js_pesquisao58_codigo(true);",$db_opcaoNovo);
-       ?>
-    </td>
-    <td> 
-<?
-db_input('o58_codigo',11,$Io58_codigo,true,'text',$db_opcaoNovo," onchange='js_pesquisao58_codigo(false);'","","","","")
-?>
-       <?
-db_input('o15_descr',55,$Io15_descr,true,'text',3,'')
-       ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_localizadorgastos?>">
-       <?
-       db_ancora(@$Lo58_localizadorgastos,"js_pesquisao58_localizadorgastos(true);",$db_opcaoNovo,"","o58_gastosancora");
-       ?>
-    </td>
-    <td> 
-   <?
-   if ($db_opcao == 1){
-      $cllocalizadorgastos = new cl_ppasubtitulolocalizadorgasto;
-      $result = $cllocalizadorgastos->sql_record($cllocalizadorgastos->sql_query(null,'*',null,'o11_codigo = 3'));
-      if ($result){
-        $result = db_utils::fieldsMemory($result, 0);
-        $o58_localizadorgastos = $result->o11_codigo;
-        $o11_descricao = $result->o11_descricao;
-      }
-    }
-   db_input('o58_localizadorgastos',11,$Io58_localizadorgastos,true,'text',$db_opcaoNovo,"onchange='js_pesquisao58_localizadorgastos(false);'");  
-   db_input('o11_descricao',55,$Io11_descricao,true,'text',3,'');
-    ?>
-    </td>
-  </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_concarpeculiar?>" style="display:none">
-       <?
-       db_ancora(@$Lo58_concarpeculiar,"js_pesquisao58_concarpeculiar(true);",$db_opcaoNovo,"","o58_concarpeculiarancora");
-       ?>
-    </td>
-    <td> 
-   <?
-   $o58_concarpeculiar = '000';
-   db_input('o58_concarpeculiar',11,$Io58_concarpeculiar,true,'hidden',$db_opcaoNovo,"onchange='js_pesquisao58_concarpeculiar(false);'");  
-   db_input('c58_descr',55,$Ic58_descr,true,'hidden',3,'');
-    ?>
-    </td>
-    </tr>
-  <tr>
-    <td nowrap title="<?=@$To58_valor?>">
-       <?=$Lo58_valor?>
-    </td>
-    <td> 
-    <?
-    db_input('o58_valor',11,$Io58_valor,true,'text',$db_opcaoNovo," ")
-    ?>
-    </td>
-    </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_orgao ?>">
+                <?
+                db_ancora(@$Lo58_orgao, "js_pesquisao58_orgao(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_orgao', 11, $Io58_orgao, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_orgao(false);'");
+                db_input('o40_descr', 55, $Io40_descr, true, 'text', 3, '');
+                ?>
+              </td>
+            </tr>
+            <?
+            $mostraUni = 3;
+            if (isset($o58_orgao) && @$o58_orgao != '') {
+              $mostraUni = $db_opcaoNovo;
+              $filtrar   = "orgao=$o58_orgao&";
+            }
+            ?>
+            <tr>
+              <td nowrap title="<?= @$To58_unidade ?>">
+                <?
+                db_ancora(@$Lo58_unidade, "js_pesquisao58_unidade(true);", $mostraUni);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_unidade', 11, $Io58_unidade, true, 'text', $mostraUni, " onchange='js_pesquisao58_unidade(false);'")
+                ?>
+                <?
+                db_input('o41_descr', 55, $Io41_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_funcao ?>">
+                <?
+                db_ancora(@$Lo58_funcao, "js_pesquisao58_funcao(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_funcao', 11, $Io58_funcao, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_funcao(false);'")
+                ?>
+                <?
+                db_input('o52_descr', 55, $Io52_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_subfuncao ?>">
+                <?
+                db_ancora(@$Lo58_subfuncao, "js_pesquisao58_subfuncao(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_subfuncao', 11, $Io58_subfuncao, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_subfuncao(false);'")
+                ?>
+                <?
+                db_input('o53_descr', 55, $Io53_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_programa ?>">
+                <?
+                db_ancora(@$Lo58_programa, "js_pesquisao58_programa(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_programa', 11, $Io58_programa, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_programa(false);'")
+                ?>
+                <?
+                db_input('o54_descr', 55, $Io54_anousu, true, 'text', 3, '');
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_projativ ?>">
+                <?
+                db_ancora(@$Lo58_projativ, "js_pesquisao58_projativ(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_projativ', 11, $Io58_projativ, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_projativ(false);'")
+                ?>
+                <?
+                db_input('o55_descr', 55, $Io55_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_elemento ?>">
+                <?
+                db_ancora(@$Lo56_elemento, "js_pesquisao58_codele(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o56_elemento', 11, $Io56_elemento, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_codele(false);'")
+                ?>
+                <?
+                db_input('o56_descr', 55, $Io56_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_codigo ?>">
+                <?
+                db_ancora(@$Lo58_codigo, "js_pesquisao58_codigo(true);", $db_opcaoNovo);
+                ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_codigo', 11, $Io58_codigo, true, 'text', $db_opcaoNovo, " onchange='js_pesquisao58_codigo(false);'", "", "", "", "")
+                ?>
+                <?
+                db_input('o15_descr', 55, $Io15_descr, true, 'text', 3, '')
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_localizadorgastos ?>">
+                <?
+                db_ancora(@$Lo58_localizadorgastos, "js_pesquisao58_localizadorgastos(true);", $db_opcaoNovo, "", "o58_gastosancora");
+                ?>
+              </td>
+              <td>
+                <?
+                if ($db_opcao == 1) {
+                  $cllocalizadorgastos = new cl_ppasubtitulolocalizadorgasto;
+                  $result = $cllocalizadorgastos->sql_record($cllocalizadorgastos->sql_query(null, '*', null, 'o11_codigo = 3'));
+                  if ($result) {
+                    $result = db_utils::fieldsMemory($result, 0);
+                    $o58_localizadorgastos = $result->o11_codigo;
+                    $o11_descricao = $result->o11_descricao;
+                  }
+                }
+                db_input('o58_localizadorgastos', 11, $Io58_localizadorgastos, true, 'text', $db_opcaoNovo, "onchange='js_pesquisao58_localizadorgastos(false);'");
+                db_input('o11_descricao', 55, $Io11_descricao, true, 'text', 3, '');
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_concarpeculiar ?>" style="display:none">
+                <?
+                db_ancora(@$Lo58_concarpeculiar, "js_pesquisao58_concarpeculiar(true);", $db_opcaoNovo, "", "o58_concarpeculiarancora");
+                ?>
+              </td>
+              <td>
+                <?
+                $o58_concarpeculiar = '000';
+                db_input('o58_concarpeculiar', 11, $Io58_concarpeculiar, true, 'hidden', $db_opcaoNovo, "onchange='js_pesquisao58_concarpeculiar(false);'");
+                db_input('c58_descr', 55, $Ic58_descr, true, 'hidden', 3, '');
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Emenda Municipal Impositiva:</b></td>
+              <td>
+                <?php
+                db_select('o58_emendaimpositiva', array('f' => "Não", 't' => 'Sim',), true, 1, '', '', '', $o58_emendaimpositiva);
+                ?>
+              </td>
+            </tr>
+            <tr>
+              <td nowrap title="<?= @$To58_valor ?>">
+                <?= $Lo58_valor ?>
+              </td>
+              <td>
+                <?
+                db_input('o58_valor', 11, $Io58_valor, true, 'text', $db_opcaoNovo, " ")
+                ?>
+              </td>
+            </tr>
           </table>
         </fieldset>
       </td>
     </tr>
   </table>
-  <input name="db_opcao" type="submit" id="db_opcao" value="<?= ($db_opcao == 1 ? "Incluir" : ($db_opcao == 2 || $db_opcao == 22 ? "Alterar" : "Excluir")) ?>" <?= ($db_botao == false ? "disabled" : "") ?> >
+  <input name="db_opcao" type="submit" id="db_opcao" value="<?= ($db_opcao == 1 ? "Incluir" : ($db_opcao == 2 || $db_opcao == 22 ? "Alterar" : "Excluir")) ?>" <?= ($db_botao == false ? "disabled" : "") ?>>
   <input name="pesquisar" type="button" id="pesquisar" value="Pesquisar" onclick="js_pesquisa();">
 </form>
 <script>
   // document.form1.o58_localizadorgastos.value = 3;
   // js_pesquisao58_localizadorgastos(false)
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const campo = document.querySelector("select[name='o58_emendaimpositiva']");
+    if (campo) {
+      campo.style.width = "93px";
+
+    }
+  });
 
   function js_pesquisao58_orgao(mostra) {
     if (mostra == true) {
