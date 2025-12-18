@@ -156,6 +156,9 @@ require_once("libs/renderComponents/index.php");
                         <fieldset class="p-4" style="width: 100%; height:100%;">
                             <legend>Arquivos</legend>
 
+                            <input type="checkbox" value="EVIC" id="evic" class="checkbox-arquivos" />
+                            <label for="evic">EVIC - Evento Imprevisível do Certame</label><br>
+
                             <input type="checkbox" value="IDE" id="ide" class="checkbox-arquivos" />
                             <label for="ide">IDE - Identificação da Remessa</label><br>
 

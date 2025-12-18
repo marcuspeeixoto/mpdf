@@ -1,11 +1,11 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoConsidRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoConsidRepository;
 use GerarAM;
 
 class ArquivoConsidService extends GerarAM

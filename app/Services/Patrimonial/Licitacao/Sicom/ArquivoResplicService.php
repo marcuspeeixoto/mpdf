@@ -1,11 +1,11 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoResplicRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoResplicRepository;
 use App\Services\Licitacao\Sicom\StringService;
 use Illuminate\Database\Capsule\Manager as DB;
 use GerarAM;

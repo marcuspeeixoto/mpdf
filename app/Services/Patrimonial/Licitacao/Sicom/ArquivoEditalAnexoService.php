@@ -1,18 +1,18 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 require_once 'dbforms/db_funcoes.php';
 require_once 'libs/db_conecta.php';
 require_once 'libs/db_sessoes.php';
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoAberlicRepository;
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoDispensaRepository;
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoEditalAnexoRepository;
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoJulglicRepository;
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoRegadesaoRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoAberlicRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoDispensaRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoEditalAnexoRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoJulglicRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoRegadesaoRepository;
 use GerarAM;
 use db_utils;
 

@@ -1,11 +1,11 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoIdeRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoIdeRepository;
 use GerarAM;
 
 class ArquivoIdeService extends GerarAM
@@ -47,7 +47,6 @@ class ArquivoIdeService extends GerarAM
             $aCSV['exercicio']             = $this->padLeftZero(db_getsession("DB_anousu"), 4);
             $aCSV['datageracao']           = $this->sicomDate(date("Y-m-d"));
             $aCSV['codControleRemessa'] =  " ";
-            $aCSV['codSeqRemessa'] = $remessa;
 
             $this->sLinha = $aCSV;
             $this->adicionaLinha();
