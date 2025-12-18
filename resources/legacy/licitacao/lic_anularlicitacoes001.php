@@ -56,7 +56,6 @@
       text-align: left;
     }
 
-    /* Cabeçalho */
     .table thead th{
       background: var(--head-bg);
       padding: var(--cell-padding);
@@ -66,7 +65,6 @@
       color: #666;
     }
 
-    /* Faz com que os cantos superiores fiquem arredondados (compatibilidade) */
     .table thead th:first-child {
       border-top-left-radius: var(--radius);
     }
@@ -75,7 +73,6 @@
       border-top-right-radius: var(--radius);
     }
 
-    /* Linhas e células */
     .table tbody td{
       padding: var(--cell-padding);
       border: none; /* sem bordas internas */
@@ -83,19 +80,21 @@
       font-size: 13px;
     }
 
-    /* Estética opcional: separador sutil entre linhas (não é borda nas células) */
     .table tbody tr + tr td {
-      border-top: 1px solid rgba(0,0,0,0.04); /* linha fina entre linhas (opcional) */
+      border-top: 1px solid rgba(0,0,0,0.04);
     }
-
-    /* Pequeno ajuste visual para responsividade: quebra de conteúdo na célula */
     .table td {
       word-break: break-word;
     }
-
-    /* Foco acessível em linhas (útil para navegação por teclado) */
     .table tbody tr:focus-within {
       outline: 2px dashed rgba(0,120,215,0.25);
+    }
+
+    td.gridjs-td p{
+        display: inline !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 </style>
 
@@ -240,6 +239,7 @@
                 'designButton' => 'info',
                 'message' => StringHelper::convertToUtf8('Anexar Documento'),
                 'onclick' => "openModalAnexosLicSituacao()",
+                'disabled' => true
             ]); ?>
         </div>
 
@@ -377,6 +377,7 @@
                     'label' => StringHelper::convertToUtf8('Tipo do Documento:'),
                     'startIndex' => 1,
                     'options' => $tipoAnexos,
+                    'selected' => array_key_first($tipoAnexos)
                 ]) ?>
             </div>
             <div class="col xs-12 sm-12 md-1 lg-1 xl-1">
@@ -451,12 +452,31 @@
         </div>
     <?php $component->render('modais/simpleModal/endModal', [], true); ?>
     <?= $component->render('loading', ['id' => 'loadingAnulacao', 'show' => false ]); ?>
+    <?= $component->render('tooltip/default', ['id' => 'tooltipDescricao']) ?>
 </body>
 
 <script>
     let filesAnulacao = {};
     const tipoAnexos = JSON.parse('<?= json_encode($tipoAnexos) ?>');
     const maxInputFile = 1;
+    const wrappers = document.querySelectorAll('#ListaAnulacoes');
+    const observer = new MutationObserver(() => {
+        document.querySelectorAll('.content-cell-objeto, .content-cell-modalidade').forEach(cell => {
+            const p = cell.querySelector('p');
+            const span = cell.querySelector('span');
+
+            const pId = p ? p.id : null;
+            const spanId = span ? span.id : null;
+
+            if(pId && spanId){
+                createTooltiptooltipDescricao(pId, spanId, { position: 'bottom' });
+            }
+        });
+    });
+    
+    wrappers.forEach(wrapper => {
+        observer.observe(wrapper, { childList: true, subtree: true });
+    })
 
     function loadLicitacaoData(row){
         const liclicita = row._cells[0].data;
@@ -474,6 +494,7 @@
         document.getElementById('l20_numero').value = numeracao;
         document.getElementById('l20_nroedital').value = edital;
         document.getElementById('l20_objeto_full').value = objeto;
+        toggleAnexarDocumentos(false);
 
         closeModal('modalSearchLicitacoes');
     }
@@ -487,6 +508,7 @@
             document.getElementById('l20_numero').value = '';
             document.getElementById('l20_nroedital').value = '';
             document.getElementById('l20_objeto_full').value = '';
+            toggleAnexarDocumentos()
             return false;
         }
 
@@ -496,6 +518,7 @@
                 if(!data.success){
                     createToast(data.message, 'danger', 3000);
                     cleanInputLicitacao();
+                    toggleAnexarDocumentos();
                     return false;
                 }
 
@@ -508,6 +531,7 @@
                 document.getElementById('l20_numero').value = licitacao.l20_numero;
                 document.getElementById('l20_nroedital').value = licitacao.l20_nroedital;
                 document.getElementById('l20_objeto_full').value = licitacao.l20_objeto;
+                toggleAnexarDocumentos(false)
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar a licitação.') ?>', 'danger', 3000);
@@ -533,6 +557,7 @@
         document.getElementById('l11_obs').disabled = false;
 
         document.getElementById('salvarDadosAnularLicitacao').disabled = false;
+        toggleAnexarDocumentos();
     
         filesAnulacao = {};
         loadAnexosAnulacao();
@@ -633,6 +658,11 @@
             createToast('<?= StringHelper::convertToUtf8('O motivo da anulação deve ter no máximo 3000 caracteres.') ?>', 'warning', 3000);
             return false;
         }
+        
+        if(Object.keys(filesAnulacao).length <= 0){
+            createToast('<?= StringHelper::convertToUtf8('Por favor, informe o anexo.') ?>', 'warning', 3000);
+            return false;
+        }
 
         return true;
     }
@@ -641,6 +671,7 @@
         const l11_sequencial = row._cells[0].data;
         
         filesAnulacao = {};
+        limparDadosAnularLicitacao();
         loadAnexosAnulacao();
 
         await fetchData('<?= route('AnularLicitacoes.get') ?>?l11_sequencial=' + l11_sequencial)
@@ -984,6 +1015,15 @@
         } else {
             document.getElementById('btnUploadDocumentoAnulacao').disabled = false;
             document.getElementById('btnUploadDocumentoAnulacao').classList.remove('disabled');
+        }
+    }
+    
+    function toggleAnexarDocumentos(disabled = true){
+        document.getElementById('openModalAnexosLicSituacao').disabled = disabled
+        if(disabled){
+            document.getElementById('openModalAnexosLicSituacao').classList.add('disabled');
+        } else {
+            document.getElementById('openModalAnexosLicSituacao').classList.remove('disabled');
         }
     }
 

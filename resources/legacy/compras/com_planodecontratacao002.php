@@ -555,7 +555,7 @@
                     true
             ); ?>
             <div style="margin-top: 40px;"></div>
-                <?php $component->render('tables/gridJs/serverSideGrid', [
+                <?php /*$component->render('tables/gridJs/serverSideGrid', [
                     'id'                     => 'ListSubGrupoItem',
                     'columns'                => $columnsPcSubGrupo,
                     'apiUrl'                 => route('subgrupo.getListPcSubGrupo'),
@@ -565,7 +565,7 @@
                     'fixedHeader'            => true,
                     'rowDoubleClick'         => true,
                     'rowDoubleClickFunction' => 'subGrupoDoubleClick',
-                ]); ?>
+                ]);*/ ?>
             <?php $component->render('modais/simpleModal/endModal', [], true); ?>
             <div class="col xs-12 sm-12 md-12 md-4 lg-5 xl-5">
                 <?php $component->render('inputs/selects/choices/ajax', [

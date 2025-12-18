@@ -41,13 +41,16 @@ class RevogarLicitacoesController extends DataGridController {
     public function __construct()
     {
         $this->columns = [
-            ['label' => ['name' => 'Cod. Sequencial',                                   'width' => '50px',  'align' => 'center'],   'name' => 'l11_sequencial'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Usuário'),              'width' => '200px',  'align' => 'left'],     'name' => 'nome'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Situação'),             'width' => '80px', 'align' => 'left'],     'name' => 'l08_descr'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Licitação'),            'width' => '50px',  'align' => 'left'],     'name' => 'l11_liclicita'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Data'),                 'width' => '50px', 'align' => 'left'],     'name' => 'l11_data'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Hora'),                 'width' => '40px', 'align' => 'left'],     'name' => 'l11_hora'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),                'width' => '50px',  'align' => 'center', 'action' => ['edit' => false, 'delete' => true, 'list' => false]], 'ignore' => true]
+            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Revogação'),   'width' => '110px',  'align' => 'center'],   'name' => 'l11_sequencial'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Licitação'),   'width' => '110px',  'align' => 'left'],     'name' => 'l11_liclicita'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Processo'),         'width' => '100px',  'align' => 'center'],     'name' => 'l20_edital'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Exercício'),        'width' => '100px',  'align' => 'center'],     'name' => 'l20_anousu'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Modalidade'),       'width' => '180px', 'align' => 'left'],       'name' => 'l03_descr'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Numeração'),        'width' => '100px',  'align' => 'center'],     'name' => 'l20_numero'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Objeto'),           'width' => '280px', 'align' => 'left'],       'name' => 'l20_objeto'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Situação'),         'width' => '150px', 'align' => 'left'],      'name' => 'l08_descr'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Data'),             'width' => '100px', 'align' => 'left'],      'name' => 'l11_data'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Ações'),            'width' => '110px',  'align' => 'center', 'action' => ['edit' => false, 'delete' => true, 'list' => false]], 'ignore' => true]
         ];
 
         $this->columnsLicitacao = [
@@ -105,8 +108,9 @@ class RevogarLicitacoesController extends DataGridController {
 
         $query = $model->newQuery()
             ->fromSub($sub, 'situacao')
-            ->join('db_usuarios as usu', 'usu.id_usuario', '=', 'situacao.l11_id_usuario')
             ->join('licsituacao as sit', 'sit.l08_sequencial', '=', 'situacao.l11_licsituacao')
+            ->join('liclicita as lic', 'lic.l20_codigo', '=', 'situacao.l11_liclicita')
+            ->join('licitacao.cflicita', 'lic.l20_codtipocom', '=', 'licitacao.cflicita.l03_codigo')
             ->where('situacao.rn', 1)
             ->where('situacao.l11_licsituacao', 2);
 

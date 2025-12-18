@@ -25,7 +25,7 @@ class LicitacoesController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('Exercício'),        'id' => 'exercicio',    'width' => '9%',  'align' => 'center'],     'name' => 'l20_anousu'],
             ['label' => ['name' => StringHelper::convertToUtf8('Modalidade'),       'id' => 'modalidade',   'width' => '20%', 'align' => 'left'],       'name' => 'l03_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Numeração'),        'id' => 'numeracao',    'width' => '12%',  'align' => 'center'],    'name' => 'l20_numero'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Edital'),           'id' => 'edital',       'width' => '7%',  'align' => 'center'],     'name' => 'l20_nroedital'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Edital'),           'id' => 'edital',       'width' => '7%',  'align' => 'center'],     'name' => 'COALESCE(l20_nroedital::text, \'\') as l20_nroedital'],
             ['label' => '',                                                                                                                             'name' => 'l20_objeto as l20_objeto_full'],
             ['label' => '',                                                                                                                             'name' => 'l20_mododisputa'],
             ['label' => ['name' => StringHelper::convertToUtf8('Objeto'),           'id' => 'objeto',       'width' => '50%', 'align' => 'left'],       'name' => 'l20_objeto'],

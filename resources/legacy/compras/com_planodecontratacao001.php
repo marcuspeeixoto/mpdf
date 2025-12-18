@@ -209,6 +209,7 @@
     <?php $component->render('modais/simpleModal/endModal', [], true); ?>
 
     <?= $component->render('loading', ['id' => 'loadingPublicacaoPlanoContratacao', 'show' => false ]); ?>
+    <?= $component->render('tooltip/default', ['id' => 'tooltipDescricao']) ?>
 </body>
 
 <script>

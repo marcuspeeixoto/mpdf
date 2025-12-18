@@ -91,7 +91,7 @@
     // Define a mensagem exibida quando a tabela está vazia na primeira carga. O padrão é 'Mensagem de teste'.
     $emptyTableFirstLoadMessage = isset($variaveisComponents['emptyTableFirstLoadMessage'])
         ? StringHelper::convertToUtf8($variaveisComponents['emptyTableFirstLoadMessage'])
-        : 'Mensagem de teste';
+        : 'Nenhum item foi encontrado';
 
     // Define $editFunction com o valor de 'multiSelect' ou false (possível erro lógico).
     $editFunction = isset($variaveisComponents['editFunction'])
@@ -358,6 +358,8 @@
     let totalRegistros<?=$uuid?> = 0;
     const totalPerPage<?=$uuid?> = <?= $perPage ?>;
     let urlApiBase<?=$uuid?> = '<?= $apiUrl ?>';
+    let gridColumns<?= $uuid ?> = [];
+    let labels<?= $uuid ?> = <?=json_encode($labels)?>;
 
     const target<?= $uuid ?> = document.getElementById('<?= $id ?>');
     let timeoutId<?= $uuid ?> = null;
@@ -412,24 +414,21 @@
 
     function createGridOptions<?=$uuid?>(url = null)
     {
-        // Recebendo labels do PHP
-        let labels = <?=json_encode($labels)?>;
-
         // Filtrando itens vazios ou nulos
-        let labelsFilter = labels.filter(item => item !== undefined && item !== null && item !== "");
+        let labelsFilter = labels<?= $uuid ?>.filter(item => item !== undefined && item !== null && item !== "");
 
         // Converte para o formato padronizado
         let formattedColumns = formatColumns(labelsFilter)
 
         // Converte para formato Grid.js usando a função convertToGridJsColumns
-        const gridColumns = convertToGridJsColumns(formattedColumns);
+        gridColumns<?= $uuid ?> = convertToGridJsColumns(formattedColumns);
 
         <?php if($rowClick): ?>
-            addCustomColumn(gridColumns);
+            addCustomColumn<?=$uuid?>(gridColumns<?= $uuid ?>);
         <?php endif; ?>
 
         const options = {
-            columns: gridColumns,
+            columns: gridColumns<?= $uuid ?>,
             search: false,
             <?= ($fixedHeader) ? 'fixedHeader: true' : 'fixedHeader: false'; ?>,
             <?= ($sort) ? 'sort: true' : 'sort: false'; ?>,
@@ -621,10 +620,10 @@
         }).filter(col => col !== null);
     }
 
-    function addCustomColumn(itemArray, toggleFunction = "toggleSelection", iconClass = "icon m-8653X", columnWidth = '35px') {
+    function addCustomColumn<?=$uuid?>(itemArray, toggleFunction = "toggleSelection<?=$uuid?>", iconClass = "icon m-8653X", columnWidth = '35px') {
         // Adiciona um item customizado ao início do array
         itemArray.unshift({
-            name: gridjs.html(`<i onclick="${toggleFunction}()" class="${iconClass}"></i>`),
+            name: gridjs.html(`<i onclick="${toggleFunction}(this)" class="${iconClass}"></i>`),
             sort: false,
             width: columnWidth,
             align: 'center'
@@ -877,11 +876,8 @@
 
     function cleanFilters<?=$uuid?>()
     {
-        const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']");
-        const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
-
         <?php if($rowClick): ?>
-            addCustomColumn(selectedDataColumns);
+            // addCustomColumn<?=$uuid?>(processColumnsUpdate<?=$uuid?>());
         <?php endif; ?>
 
         checkboxes.forEach(checkbox => {
@@ -889,7 +885,7 @@
         });
 
         grid<?=$uuid?>.updateConfig({
-            columns: selectedDataColumns,
+            columns: processColumnsUpdate<?=$uuid?>(),
             server: {
                 url: `<?=$apiUrl?>?`,
                 then: data => {
@@ -903,7 +899,7 @@
         }).forceRender();
     }
 
-function toggleSelection() {
+function toggleSelection<?=$uuid?>(event) {
     const gridContainer = document.getElementById(`gridjsContent<?=$uuid?>`);
     if (!gridContainer) {
         console.error("Grid container not found!");
@@ -1222,7 +1218,7 @@ function toggleSelection() {
             if (!col.id) col.id = col.name || `col_${index}`;
             return col;
         });
-
+    
         const columnsToRemove = dataColumns
             .map((col, index) => (col.label === "" || col.label === null ? index : -1))
             .filter(index => index !== -1);
@@ -1269,13 +1265,40 @@ function toggleSelection() {
             if (auxiliaryContainer) auxiliaryContainer.appendChild(hiddenSpan);
         });
 
-        // Adiciona ícone se rowClick ativo
         return filteredData.map(item => {
             <?php if($rowClick): ?>
                 item.unshift(gridjs.html('<i data-uuid="<?=$uuid?>" class="icon circle-8653X"></i>'));
             <?php endif; ?>
             return item;
         });
+    }
+    
+    function processColumnsUpdate<?=$uuid?>(){
+        const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']:checked");
+        const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
+        const labelsOrigin = [];
+        const response = [];
+        labels<?= $uuid ?>.forEach((item) => {
+            if(!item.hidden && item.name){
+                labelsOrigin.push(item.name)
+            }
+        });
+
+        gridColumns<?= $uuid ?>.forEach((value) => {
+            if(labelsOrigin.includes(value.name.props.content)){
+                if(selectedDataColumns.includes(value.name.props.content)){
+                    delete value.hidden;
+                } else {
+                    value.hidden = true;
+                }
+            } else {
+                value.sort = false;
+            }
+
+            response.push(value);
+        });
+
+        return response;
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -1305,13 +1328,14 @@ function toggleSelection() {
             });
 
             <?php if($search): ?>
-                function updateGridWithSearch(event)
+                function updateGridWithSearch<?=$uuid?>(event)
                 {
                     const searchTerm = inputSearch.value.toLowerCase();
                     const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
                     url.searchParams.set('search', searchTerm);
-
+                    
                     grid<?=$uuid?>.updateConfig({
+                        columns: processColumnsUpdate<?=$uuid?>(),
                         server: {
                             url: url.toString(),
                             then: data => {
@@ -1326,7 +1350,7 @@ function toggleSelection() {
                 }
             <?php endif; ?>
 
-            function updateGridWithColumnSearch()
+            function updateGridWithColumnSearch<?=$uuid?>()
             {
                 const column = selectColumnSearch.value;
                 const searchTerm = inputColumnSearch.value.toLowerCase();
@@ -1334,6 +1358,7 @@ function toggleSelection() {
 
                 document.getElementById("warningLabelColumn<?=$uuid?>").classList.add("hidden-gridjs-component");
                 document.getElementById("warningLabelSearch<?=$uuid?>").classList.add("hidden-gridjs-component");
+                
                 inputColumnSearch.classList.remove("border-color-red-gridjs-component");
                 selectColumnSearch.classList.remove("border-color-red-gridjs-component");
 
@@ -1342,6 +1367,7 @@ function toggleSelection() {
                     url.searchParams.set('search', `${column}:${searchTerm}`);
 
                     grid<?=$uuid?>.updateConfig({
+                        columns: processColumnsUpdate<?=$uuid?>(),
                         server: {
                             url: url.toString(),
                             then: data => {
@@ -1364,15 +1390,15 @@ function toggleSelection() {
                 }
             }
 
-            function updateGridColumnsWithFilters()
+            function updateGridColumnsWithFilters<?=$uuid?>()
             {
                 const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']:checked");
                 const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(',');
-                const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
                 const url = new URL(urlApiBase<?=$uuid?>, window.location.origin);
+                const columns = processColumnsUpdate<?=$uuid?>()
 
                 <?php if($rowClick): ?>
-                    addCustomColumn(selectedDataColumns);
+                    // addCustomColumn<?=$uuid?>(columns);
                 <?php endif; ?>
 
                 if (checkboxes.length === 0) {
@@ -1381,7 +1407,7 @@ function toggleSelection() {
                 } else {
                     url.searchParams.set('only', selectedUriColumns);
                     grid<?=$uuid?>.updateConfig({
-                        columns: selectedDataColumns,
+                        columns: columns,
                         server: {
                             url: url.toString(),
                             then: data => {
@@ -1401,15 +1427,15 @@ function toggleSelection() {
             }
 
             <?php if($search): ?>
-                inputSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithSearch, 300));
+                inputSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithSearch<?=$uuid?>, 300));
             <?php endif; ?>
 
-            inputColumnSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithColumnSearch, 300));
+            inputColumnSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithColumnSearch<?=$uuid?>, 300));
 
-            selectColumnSearch.addEventListener("change", updateGridWithColumnSearch);
+            selectColumnSearch.addEventListener("change", updateGridWithColumnSearch<?=$uuid?>);
 
             document.querySelectorAll("input[name='gridColumns<?=$uuid?>']").forEach(checkbox => {
-                checkbox.addEventListener("change", updateGridColumnsWithFilters);
+                checkbox.addEventListener("change", updateGridColumnsWithFilters<?=$uuid?>);
             });
         <?php endif; ?>
     });
@@ -1479,5 +1505,31 @@ function toggleSelection() {
 </script>
 
 <?php
-    unset($id, $class, $label, $columns, $apiUrl, $perPage, $search, $sort, $fixedHeader);
+    unset(
+        $uuid,
+        $id,
+        $multiSelect,
+        $rowClick,
+        $rowClickFunction,
+        $rowDoubleClick,
+        $loadFunction,
+        $rowDoubleClickFunction,
+        $class,
+        $columns,
+        $apiUrl,
+        $perPage,
+        $fixedHeight,
+        $search,
+        $sort,
+        $fixedHeader,
+        $idSanitize,
+        $labels,
+        $columnsNames,
+        $emptyTableFirstLoadMessage,
+        $editFunction,
+        $deleteFunction,
+        $listFunction,
+        $observerFunction,
+        $infiniteScroll
+    );
 ?>
