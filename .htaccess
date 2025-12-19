@@ -5,7 +5,13 @@
   RewriteRule ^(.*)$ FrontController.php?_path=$1 [QSA]
 </IfModule>
 
-<filesMatch "\.(htaccess|htpasswd|ini|sh)$">
+<IfModule mod_alias.c>
+    RedirectMatch 404 (^|/)\.(git|env)
+    RedirectMatch 404 (^|/)extension/.*/dumps/
+    RedirectMatch 404 (^|/)(storage|config|w|extension)/.*\.(env|ya?ml|sh|py|sql|dist|ini|key)$
+</IfModule>
+
+<filesMatch "\.(htaccess|htpasswd|ini|sh|env)$">
  Order Allow,Deny
  Deny from all
 </filesMatch>
