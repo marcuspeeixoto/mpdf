@@ -332,14 +332,6 @@ e-cidade-zerada:
   only:
     - main
 
-pmverdelandia:
-  stage: deploy
-  script:
-    - 'ssh info@10.251.0.44 "cd /var/www/pmverdelandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
-  environment: production
-  only:
-    - main
-
 saude:
   stage: deploy
   script:
