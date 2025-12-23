@@ -64,7 +64,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('Ordem'),        'width' => '50px',    'align' => 'center'],    'name' => '(ROW_NUMBER() OVER (ORDER BY mpc02_codmater)) as ordem'],
             ['label' => ['name' => StringHelper::convertToUtf8('Código'),       'width' => '50px',    'align' => 'center'],    'name' => 'mpc02_codmater'],
             ['label' => ['name' => StringHelper::convertToUtf8('Descrição'),    'width' => '20%',     'align' => 'left'],      'name' => '(COALESCE(pcmater.pc01_descrmater, \'\') || \' \' || COALESCE(pcmater.pc01_complmater, \'\')) as pc01_descrmater'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Elemento'),     'hidden' => true],      'name' => 'o56_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Unidade'),      'width' => '80px',    'align' => 'left'],      'name' => 'm61_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Qtd.'),         'width' => '50px',    'align' => 'left'],      'name' => 'mpcpc01_qtdd as qtde'],
             ['label' => ['name' => StringHelper::convertToUtf8('Vlr. Unitário'),'width' => '100px',   'align' => 'left'],      'name' => 'mpcpc01_vlrunit as vlrunit'],
@@ -177,7 +176,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
         }
 
         if(!empty($elementoDespesas)){
-            $query->where('o56_codele', $elementoDespesas);
+            $query->where('o56_codele', '=', $elementoDespesas);
         }
 
         if(!empty($subgrupo)){
@@ -202,6 +201,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
 
         return $this->newCollection($collection, $this->columns);
     }
+
 
     function joinsExistsExercicio(&$query, $mpc01_codigo, $exercicio, $mpc02_datap){
         $instit = Session::get('DB_instit');
@@ -239,8 +239,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpcpc01_is_send_pncp',
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
-                'o56_codele',
-                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
+                DB::raw('COALESCE(mpc02_codele, pc07_codele) as o56_codele')
             )
             ->join(
                 'compras.pcmater',
@@ -299,10 +298,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'compras.pcplanocontratacao.mpc01_codigo'
             )
             ->join('pcmaterele', 'pc07_codmater', '=', 'pc01_codmater')
-            ->join('orcelemento', function($join) use ($exercicio){
-                $join->on('o56_codele', '=', DB::raw('COALESCE(mpc02_codele, pc07_codele)'))
-                    ->on('o56_anousu', '=', DB::raw(!empty($exercicio) ? $exercicio : (Session::get('DB_anousu') ?? date('Y'))));
-            })
             ->orderBy(
                 'compras.pcpcitem.mpc02_codmater',
                 'ASC'
@@ -337,8 +332,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpcpc01_is_send_pncp',
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
-                'o56_codele',
-                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
+                DB::raw('COALESCE(mpc02_codele, pc07_codele)')
             );
 
         $queryLiclicitem = DB::table('liclicitem');
@@ -375,8 +369,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'pcplanocontratacaopcpcitem.mpcpc01_is_send_pncp',
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
-                'o56_codele',
-                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
+                DB::raw('COALESCE(mpc02_codele, pc07_codele) as o56_codele')
             )
             ->join('liclicita', 'l20_codigo', '=', 'l21_codliclicita')
             ->join('pcprocitem', 'pc81_codprocitem', '=', 'l21_codpcprocitem')
@@ -484,16 +477,13 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 '=',
                 'compras.pcplanocontratacao.mpc01_codigo'
             )
-            ->join('pcmaterele', 'pc07_codmater', '=', 'pc01_codmater')
-            ->join('orcelemento', function($join) use ($exercicio){
-                $join->on('o56_codele', '=', DB::raw('COALESCE(mpc02_codele, pc07_codele)'))
-                    ->on('o56_anousu', '=', DB::raw(!empty($exercicio) ? $exercicio : (Session::get('DB_anousu') ?? date('Y'))));
-            });
+            ->join('pcmaterele', 'pc07_codmater', '=', 'pc01_codmater');
 
         $queryLiclicitem
             ->where('liclicita.l20_licsituacao', 10)
             ->where('liclicita.l20_anousu', $exercicio)
             ->where('pcorcamjulg.pc24_pontuacao', 1)
+            ->where('liclicita.l20_instit', $instit)
             ->whereNull('compras.pcplanocontratacaopcpcitem.mpcpc01_codigo');
 
         $queryLiclicitem->groupBy(
@@ -522,8 +512,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
             'pc01_servico',
             'mpcpc01_codigo',
             'pcplanocontratacaopcpcitem.mpcpc01_is_send_pncp',
-            'o56_codele',
-            DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
+            DB::raw('COALESCE(mpc02_codele, pc07_codele)')
         );
 
         $subQuery1Sql = $queryAssociados->toSql();
@@ -538,7 +527,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 ROW_NUMBER() OVER (ORDER BY source_order, mpc02_codmater) AS ordem,
                 mpc02_codmater,
                 COALESCE(pc01_descrmater, '') as pc01_descrmater,
-                COALESCE(o56_descr, '') as o56_descr,
                 m61_descr,
                 mpc02_qtdd AS qtde,
                 mpc02_vlrunit AS vlrunit,
@@ -579,6 +567,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
     }
 
     private function joinsNotExistsExercicio(&$query, $mpc01_codigo){
+        $instit = Session::get('DB_instit');
         $queryItem = (new PcpcItem())->query();
         $queryItem
             ->select(
@@ -613,8 +602,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpcpc01_is_send_pncp',
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
-                'o56_codele',
-                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr) AS o56_descr")
+                DB::raw('COALESCE(mpc02_codele, pc07_codele) as o56_codele')
             )
             ->join(
                 'compras.pcmater',
@@ -673,10 +661,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'compras.pcplanocontratacao.mpc01_codigo'
             )
             ->join('pcmaterele', 'pc07_codmater', '=', 'pc01_codmater')
-            ->join('orcelemento', function($join){
-                $join->on('o56_codele', '=', DB::raw('COALESCE(mpc02_codele, pc07_codele)'))
-                    ->on('o56_anousu', '=', DB::raw(Session::get('DB_anousu') ?? date('Y')));
-            })
             ->orderBy(
                 'compras.pcpcitem.mpc02_codmater',
                 'ASC'
@@ -712,8 +696,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 'mpcpc01_is_send_pncp',
                 'mpc01_pcplanocontratacao_codigo',
                 'mpc02_pcpcitem_codigo',
-                'o56_codele',
-                DB::raw("CONCAT(o56_elemento, ' - ', o56_descr)")
+                DB::raw('COALESCE(mpc02_codele, pc07_codele)')
             );
 
         $subQuery1Sql = $queryItem->toSql();
@@ -723,7 +706,6 @@ class PlanoDeContratacaoItensController extends DataGridController {
                 ROW_NUMBER() OVER (ORDER BY source_order, mpc02_codmater) AS ordem,
                 mpc02_codmater,
                 COALESCE(pc01_descrmater, '') as pc01_descrmater,
-                COALESCE(o56_descr, '') as o56_descr,
                 m61_descr,
                 mpc02_qtdd AS qtde,
                 mpc02_vlrunit AS vlrunit,
