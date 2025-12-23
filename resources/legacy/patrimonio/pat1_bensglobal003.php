@@ -94,15 +94,55 @@
 
       $erro_msg = "";
 
-      $iPlacaInicial = $t52_placaini;
-      $iPlacaFinal   = $t52_placafim;
+      $iPlacaInicial = trim($t52_placaini);
+      $iPlacaFinal   = trim($t52_placafim);
+      $iPlacaInicial = preg_replace('/\D/', '', $iPlacaInicial);
+      $iPlacaFinal   = preg_replace('/\D/', '', $iPlacaFinal);
 
       if(empty($t52_placaini) || empty($t52_placafim)){
         db_msgbox('Campos Placa inicial e Final devem ser preenchidos');
         db_redireciona("pat1_bensglobal003.php");
       }
 
-      $sWhere  = "where t52_ident BETWEEN '{$iPlacaInicial}' and '$iPlacaFinal'";
+      $sql_placaini = "
+        SELECT t52_bem 
+        FROM bens 
+        WHERE t52_ident = '{$iPlacaInicial}' 
+          AND t52_instit = 1
+      ";
+
+      $clbens_t52_bem = $clbens->sql_record($sql_placaini);
+
+      if($clbens->numrows == 0){
+        db_msgbox("Placa inicial ({$iPlacaInicial}) não encontrada no sistema.");
+        db_redireciona("pat1_bensglobal003.php");
+        exit;
+      }
+
+      db_fieldsmemory($clbens_t52_bem, 0);
+      $placaini_t52_bem = $t52_bem;
+
+      // ------------------------------------------------------------
+
+      $sql_placafim = "
+        SELECT t52_bem 
+        FROM bens 
+        WHERE t52_ident = '{$iPlacaFinal}' 
+          AND t52_instit = 1
+      ";
+
+      $clbens_t52_bem = $clbens->sql_record($sql_placafim);
+
+      if($clbens->numrows == 0){
+        db_msgbox("Placa final ({$iPlacaFinal}) não encontrada no sistema.");
+        db_redireciona("pat1_bensglobal003.php");
+        exit;
+      }
+
+      db_fieldsmemory($clbens_t52_bem, 0);
+      $placafim_t52_bem = $t52_bem;
+
+      $sWhere  = "where t52_bem BETWEEN {$placaini_t52_bem} and {$placafim_t52_bem}";
       $sWhere .= " and t52_instit = " . db_getsession("DB_instit");
       $inner   = " join clabens ON clabens.t64_codcla = bens.t52_codcla " ;
       $sSqlVerificaIntervaloPlaca = "select * from bens $inner $sWhere";
@@ -114,32 +154,38 @@
 
         $iQuant = $clbensplaca->numrows;
 
+        $oDataImplantacao           = new DBDate(date("Y-m-d", db_getsession('DB_datausu')));
+        $oInstituicao               = new Instituicao(db_getsession('DB_instit'));
+        $possuiIntegracaoPatrimonio = ParametroIntegracaoPatrimonial::possuiIntegracaoPatrimonio($oDataImplantacao, $oInstituicao);
+
         for ($Cont = 0; $Cont < $iQuant; $Cont++) {
             db_fieldsmemory($rsVerificaIntervaloPlaca, $Cont);
-            $oDataImplantacao  = new DBDate(date("Y-m-d", db_getsession('DB_datausu')));
-            $oInstituicao      = new Instituicao(db_getsession('DB_instit'));
             $result1           = $clbensmater->sql_record($clbensmater->sql_query_file(null,"*","","t53_codbem = ".$t52_bem));
             $numrows           = $clbensmater->numrows;
            
             if ($numrows > 0) {
               db_fieldsmemory($result1, 0);
             }
-            if (ParametroIntegracaoPatrimonial::possuiIntegracaoPatrimonio($oDataImplantacao, $oInstituicao) && $t53_empen > 0) { 
+
+            if ($possuiIntegracaoPatrimonio && $t53_empen > 0) { 
               $resultado = processarExclusaoBem($oDataImplantacao, $oInstituicao, $t52_bem, $t52_dtexclusao, $t52_dtaqu, $t53_empen, $t53_ntfisc, $t52_valaqu, $t64_class, $t52_descr, $t52_ident,$rsVerificaIntervaloPlaca, $iQuant);
               if ($resultado['erro']) {
                 $sqlerro = true;
                 $erro_msg = $resultado['mensagem'];
+                break;
               } 
             } else {
               $resultado = processarExclusaoBemLegacy($t52_bem, $t53_ntfisc, $t53_empen, $rsVerificaIntervaloPlaca, $iQuant);
+
               if ($resultado['erro']) {
                 $sqlerro = true;
                 $erro_msg = $resultado['mensagem'];
+                break;
               }  
             }
          
         }
- 
+
         db_fim_transacao($sqlerro);
 
       }else{
@@ -356,29 +402,35 @@ function excluirBem($rsVerificaIntervaloPlaca, $iQuant,$t52_bem)
         }
     }
 
-    for ($Cont = 0; $Cont < $iQuant; $Cont++) {
-        db_fieldsmemory($rsVerificaIntervaloPlaca, $Cont);
-
-        $clbens->excluir('', "t52_bem = $t52_bem");
-        if ($clbens->erro_status == 0) {
-            $sqlerro = true;
-            $erro_msg = $clbens->erro_msg;
-        }
-
-        $clconlancambem->excluir('', "c110_bem = $t52_bem");
-        if ($clconlancambem->erro_status == 0) {
-            $sqlerro = true;
-            $erro_msg = $clconlancambem->erro_msg;
-        }
-    }
-
     $quantidade = pg_affected_rows($rsVerificaIntervaloPlaca);
     for ($cont = 0; $cont < $quantidade; $cont++) {
         db_fieldsmemory($rsVerificaIntervaloPlaca, $cont);
-        $clbemfoto->excluir('', "t54_numbem = $t52_bem");
-        if ($clbemfoto->erro_status == 0) {
+        if (!$sqlerro) {
+          $clbemfoto->excluir('', "t54_numbem = $t52_bem");
+          if ($clbemfoto->erro_status == 0) {
+              $sqlerro = true;
+              $erro_msg = $clbemfoto->erro_msg;
+          }
+        }
+    }
+
+    for ($Cont = 0; $Cont < $iQuant; $Cont++) {
+        db_fieldsmemory($rsVerificaIntervaloPlaca, $Cont);
+
+        if (!$sqlerro) {
+          $clconlancambem->excluir('', "c110_bem = $t52_bem");
+          if ($clconlancambem->erro_status == 0) {
+              $sqlerro = true;
+              $erro_msg = $clconlancambem->erro_msg;
+          }
+        }
+
+        if (!$sqlerro) {
+          $clbens->excluir('', "t52_bem = $t52_bem"); 
+          if ($clbens->erro_status == 0) {
             $sqlerro = true;
-            $erro_msg = $clbemfoto->erro_msg;
+            $erro_msg = $clbens->erro_msg;
+          }
         }
     }
 
