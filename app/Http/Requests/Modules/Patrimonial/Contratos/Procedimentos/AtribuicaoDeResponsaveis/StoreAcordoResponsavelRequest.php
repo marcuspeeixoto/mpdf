@@ -56,11 +56,17 @@ class StoreAcordoResponsavelRequest extends FormRequest
         $validator->after(function ($validator) {
 
             $existeConflito = AcordoResponsavel::where('ar101_acordo', $this->ar101_acordo)
-                ->where('z01_numcgm', $this->z01_numcgm)
+                ->where('ar101_responsavel', $this->z01_numcgm)
                 ->where('ar101_tipo', $this->ar101_tipo)
                 ->where(function ($q) {
-                    $q->where('ar101_datainicial', '<=', $this->ar101_datafinal)
-                    ->where('ar101_datafinal', '>=', $this->ar101_datainicial);
+                    $q->whereRaw(
+                        'ar101_datainicial <= CAST(? AS DATE)',
+                        [$this->ar101_datafinal]
+                    )
+                    ->whereRaw(
+                        'ar101_datafinal >= CAST(? AS DATE)',
+                        [$this->ar101_datainicial]
+                    );
                 })
                 ->exists();
 

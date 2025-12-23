@@ -57,11 +57,18 @@ class UpdateAcordoResponsavelRequest extends FormRequest
 
         $validator->after(function ($validator) use ($id) {
             $existeConflito = AcordoResponsavel::where('ar101_acordo', $this->ar101_acordo) 
+                ->where('ar101_responsavel', $this->z01_numcgm)
                 ->where('ar101_tipo', $this->ar101_tipo)
                 ->where('ar101_codigo', '!=', $id)
                 ->where(function ($q) {
-                    $q->where('ar101_datainicial', '<=', $this->ar101_datafinal)
-                      ->where('ar101_datafinal', '>=', $this->ar101_datainicial);
+                    $q->whereRaw(
+                        'ar101_datainicial <= CAST(? AS DATE)',
+                        [$this->ar101_datafinal]
+                    )
+                    ->whereRaw(
+                        'ar101_datafinal >= CAST(? AS DATE)',
+                        [$this->ar101_datainicial]
+                    );
                 })
                 ->exists();
 

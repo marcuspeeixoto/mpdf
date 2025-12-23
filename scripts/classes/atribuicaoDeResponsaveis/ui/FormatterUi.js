@@ -90,7 +90,8 @@ export class FormatterUi {
         let saveResponsavelAcordoBtn = document.getElementById('saveResponsavelAcordoBtn');
 
 
-        if (ac16_sequencial_hidden !== '' && z01_numcgm_hidden !== '' && ar101tipo !== '' && z01_email !== '' && ar101_datainicial !== '' && ar101_datafinal !== '') {
+        // if (ac16_sequencial_hidden !== '' && z01_numcgm_hidden !== '' && ar101tipo !== '' && z01_email !== '' && ar101_datainicial !== '' && ar101_datafinal !== '') {
+        if (ac16_sequencial_hidden !== '') {
             saveResponsavelAcordoBtn.classList.remove('disabled');
             saveResponsavelAcordoBtn.disabled = false;
         } else {

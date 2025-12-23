@@ -440,8 +440,8 @@ class AtribuicaoDeResponsaveisController extends DataGridController
         ");
 
         // Formatação de datas
-        // $query->selectRaw("to_char(ar101_datainicial, 'DD/MM/YYYY') AS ar101_datainicial");
-        // $query->selectRaw("to_char(ar101_datafinal,   'DD/MM/YYYY') AS ar101_datafinal");
+        $query->selectRaw("to_char(ar101_datainicial, 'DD/MM/YYYY') AS ar101_datainicial");
+        $query->selectRaw("to_char(ar101_datafinal,   'DD/MM/YYYY') AS ar101_datafinal");
 
         // Aplica filtros adicionais
         $this->include($req, $query);
@@ -640,6 +640,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
             $registro = AcordoResponsavel::findOrFail($id);
 
             $ultimoRegistro = AcordoResponsavel::where('ar101_acordo', $registro->ar101_acordo)
+                ->where('ar101_responsavel', $registro->ar101_responsavel)
                 ->orderBy('ar101_datafinal', 'desc')
                 ->first();
 

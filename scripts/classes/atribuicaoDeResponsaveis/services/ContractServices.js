@@ -197,9 +197,9 @@ export class ContractServices {
 
     checkStatusResponse(status, responseData) {
         if (status === 422) {
-            if (responseData) {
-                createToast(`${responseData.message}`, 'danger', 9000);
-            } 
+            // if (responseData) {
+            //     createToast(`${responseData.message}`, 'danger', 9000);
+            // } 
             if (responseData.errors) {
                 Object.keys(responseData.errors).forEach(key => {
                     responseData.errors[key].forEach(errorMessage => {
