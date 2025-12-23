@@ -1083,7 +1083,6 @@
         if(row && row.cells){
             send = row.cells[row.cells.length - 5].data
             mpcpc01_codigo = row.cells[row.cells.length - 4].data
-
             let corLinha = colorEmptyChange;
             if(mpcpc01_codigo != null){
                 corLinha = colorChangePncp;

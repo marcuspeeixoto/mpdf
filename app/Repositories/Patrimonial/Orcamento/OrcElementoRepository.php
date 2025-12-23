@@ -26,12 +26,12 @@ class OrcElementoRepository implements OrcElementoRepositoryInterface{
         return $this->model
                 ->select(
                     'o56_codele as id',
-                    DB::raw("CONCAT(o56_codele , ' - ', o56_elemento, ' - ', o56_descr) as name")
+                    DB::raw("CONCAT(o56_codele , ' - ', substring(o56_elemento, 2,8), ' - ', o56_descr) as name")
                 )
                 ->where('o56_anousu', $anousu)
                 ->where(function($q) use($term){
                     $q->whereRaw('o56_codele::TEXT ILIKE ?', [$term.'%'])
-                        ->orWhereRaw('o56_elemento::TEXT ILIKE ?', [$term.'%'])
+                        ->orWhereRaw('substring(o56_elemento, 2,8) ILIKE ?', [$term.'%'])
                         ->orWhereRaw('o56_descr::TEXT ILIKE ?', [$term.'%']);
                 })
                 ->limit(100)
