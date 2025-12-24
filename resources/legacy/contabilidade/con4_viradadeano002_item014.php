@@ -159,7 +159,7 @@ if ($sqlerro==false) {
         $sqlcontranslan .= " where contrans.c45_anousu={$anoorigem} {$_where} ";
         $resultcontranslan = db_query($sqlcontranslan);
         $linhascontranslan = pg_num_rows($resultcontranslan);
-        db_criatabela($resultcontranslan);
+        // db_criatabela($resultcontranslan);
         //die();
         for ($c=0; $c<$linhascontranslan; $c++) {
           db_fieldsmemory($resultcontranslan,$c);
@@ -183,8 +183,6 @@ if ($sqlerro==false) {
           //$c46_evento      = ($c46_evento != "")?$c46_evento:0;
           //echo "<br>$c c46_valor $c46_valor c46_obrigatorio $c46_obrigatorio c46_evento $c46_evento";
 
-          // Seta o Globals em funcao de problema no metodo AtualizaCampos da classe cl_contranslan
-          //$GLOBALS["HTTP_POST_VARS"]["c46_obrigatorio"] = $c46_obrigatorio;
           $c46_obrigatorio = ($c46_obrigatorio=='t')?'true':'false';
 
           $cl_contranslan->c46_seqtrans    = $c46_seqtrans_novo;
