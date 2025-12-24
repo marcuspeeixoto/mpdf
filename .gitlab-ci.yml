@@ -283,6 +283,8 @@ cisajev3:
   script:
     - 'ssh contass@10.251.0.48 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
   environment: production
+  tags:
+    - contass-vpn
   only:
     - main
 
@@ -301,6 +303,8 @@ cmcapitaoeneasv3:
   script:
     - 'ssh contass@10.251.0.58 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
   environment: production
+  tags:
+    - contass-vpn
   only:
     - main
 
@@ -329,6 +333,8 @@ e-cidade-zerada:
   script:
     - 'ssh contass@10.250.30.100 "cd /var/www/e-cidade-zerada && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
   environment: production
+  tags:
+    - contass-vpn
   only:
     - main
 
@@ -448,6 +454,8 @@ cmbrasilandia:
   script:
     - 'ssh contass@10.250.30.100 "cd /var/www/cmbrasilandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
   environment: production
+  tags:
+    - contass-vpn
   only:
     - main
 
@@ -506,6 +514,8 @@ inframinas:
   script:
     - 'ssh contass@10.250.30.100 "cd /var/www/inframinas && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
   environment: production
+  tags:
+    - contass-vpn
   only:
     - main
 
