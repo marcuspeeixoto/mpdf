@@ -410,7 +410,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
         // Mescla filtros e opções padrão sem sobrescrever $request
         $req = $request->merge([
             'filter' => $request->input('filter', 'ac16_instit:' . Session::get('DB_instit')),
-            'order'  => $request->input('order', 'ar101_datafinal'),
+            'order'  => 'acordoresponsavel.ar101_datafinal',
             'dir'    => $request->input('dir', 'asc'),
         ]);
 
