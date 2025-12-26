@@ -16,7 +16,7 @@ class Atttabelascontratos2026 extends Migration
         $sql = "
         BEGIN;
 
-            DROP TABLE public.contratos102026 CASCADE;
+            DROP TABLE IF EXISTS public.contratos102026 CASCADE;
 
             CREATE TABLE public.contratos102026 (
                 si83_sequencial int8 DEFAULT 0 NOT NULL,
@@ -63,7 +63,7 @@ class Atttabelascontratos2026 extends Migration
             );
 
 
-            DROP TABLE public.contratos112026;
+            DROP TABLE IF EXISTS public.contratos112026;
 
             CREATE TABLE public.contratos112026 (
                 si84_sequencial int8 DEFAULT 0 NOT NULL,
@@ -84,7 +84,7 @@ class Atttabelascontratos2026 extends Migration
                 CONSTRAINT contratos112026_sequ_pk PRIMARY KEY (si84_sequencial)
             );
 
-            DROP TABLE public.contratos122026;
+            DROP TABLE IF EXISTS public.contratos122026;
 
 
             CREATE TABLE public.contratos122026 (
@@ -110,7 +110,7 @@ class Atttabelascontratos2026 extends Migration
 
 
 
-            DROP TABLE public.contratos132026;
+            DROP TABLE IF EXISTS public.contratos132026;
 
             CREATE TABLE public.contratos132026 (
                 si86_sequencial int8 DEFAULT 0 NOT NULL,
@@ -128,7 +128,7 @@ class Atttabelascontratos2026 extends Migration
             CREATE INDEX contratos132026_si86_reg10_index ON public.contratos132026 USING btree (si86_reg10);
 
 
-            DROP TABLE public.contratos202026;
+            DROP TABLE IF EXISTS public.contratos202026;
 
             CREATE TABLE public.contratos202026 (
                 si87_sequencial int8 DEFAULT 0 NOT NULL,
@@ -158,7 +158,7 @@ class Atttabelascontratos2026 extends Migration
                 CONSTRAINT contratos202026_sequ_pk PRIMARY KEY (si87_sequencial)
             );
 
-            DROP TABLE public.contratos212026;
+            DROP TABLE IF EXISTS public.contratos212026;
 
             CREATE TABLE public.contratos212026 (
                 si88_sequencial int8 DEFAULT 0 NOT NULL,
@@ -182,7 +182,7 @@ class Atttabelascontratos2026 extends Migration
 
 
 
-            DROP TABLE public.contratos302026;
+            DROP TABLE IF EXISTS public.contratos302026;
 
             CREATE TABLE public.contratos302026 (
                 si89_sequencial int8 DEFAULT 0 NOT NULL,
@@ -209,7 +209,7 @@ class Atttabelascontratos2026 extends Migration
             );
 
 
-            DROP TABLE public.contratos402026;
+            DROP TABLE IF EXISTS public.contratos402026;
 
             CREATE TABLE public.contratos402026 (
                 si91_sequencial int8 DEFAULT 0 NOT NULL,
