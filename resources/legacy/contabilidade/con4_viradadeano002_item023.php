@@ -25,6 +25,8 @@
  *                                licenca/licenca_pt.txt 
  */
 
+use Illuminate\Support\Facades\DB;
+
 require_once ('classes/db_orcparamseqfiltroorcamento_classe.php');
 require_once ('classes/db_orcparamseqfiltropadrao_classe.php');
 
@@ -116,38 +118,42 @@ if($sqlerro==false) {
   db_atutermometro(1, $iTotPassos, 'termometroitem', 1, $sMensagemTermometroItem);
   
     // orcparamseqfiltropadrao
-    $sqldeporigem = "select * from orcparamseqfiltropadrao  where o132_anousu = $anoorigem limit 1";
-    $resultdeporigem = db_query($sqldeporigem);
-    $linhasdeporigem = pg_num_rows($resultdeporigem);
+    
+    // Ajusta o sequence para garantir o próximo valor conforme max existente
+    $maxSequencial = DB::table('orcparamseqfiltropadrao')->max('o132_sequencial');
+    // Se nenhum registro, começa em 1. Senão, define próximo valor após o máximo encontrado
+    $nextSequencial = is_null($maxSequencial) ? 1 : $maxSequencial + 1;
+    DB::statement("SELECT setval('orcparamelementospadrao_o132_sequencial_seq', ?)", [$nextSequencial]);
+    
+    // Verifica se há registros de origem e se não existem registros no destino
+    $registroDestinoExiste = DB::table('orcparamseqfiltropadrao')
+      ->where('o132_anousu', $anodestino)
+      ->exists();
 
-    $sqldepdestino = "select * from orcparamseqfiltropadrao  where o132_anousu = $anodestino limit 1";
-    $resultdepdestino = db_query($sqldepdestino);
-    $linhasdepdestino = pg_num_rows($resultdepdestino);
+    if ($registroOrigemExiste && !$registroDestinoExiste) {
 
-    if (($linhasdeporigem > 0) && ($linhasdepdestino == 0 )) {
-		/*
-		 * Seleciona todos registros da tabela orcparamseqfiltropadrao onde o exercicio é igual ao ano de origem
-		 * e para cada registro, inseri na mesma tabela, os mesmos valores , porem no anousu, vai o novo ano de destino; 
-		 */  
-		$sSqlorcparamseqfiltropadrao = $oCl_orcparamseqfiltropadrao->sql_query_file("","*","","o132_anousu = {$anoorigem}");
-		$rsOrcparamseqfiltropadrao   = $oCl_orcparamseqfiltropadrao->sql_record($sSqlorcparamseqfiltropadrao);
-		$iTotalLinhaInsertpadrao     = pg_num_rows($rsOrcparamseqfiltropadrao);
-		for ($iLinhaInsertpadrao = 0; $iLinhaInsertpadrao < $iTotalLinhaInsertpadrao;  $iLinhaInsertpadrao++ ) {
-		  
-		  db_fieldsmemory($rsOrcparamseqfiltropadrao, $iLinhaInsertpadrao);
-		  $o132_sequencial = "";
-		  $oCl_orcparamseqfiltropadrao->o132_orcparamrel = $o132_orcparamrel;
-		  $oCl_orcparamseqfiltropadrao->o132_orcparamseq = $o132_orcparamseq;
-		  $oCl_orcparamseqfiltropadrao->o132_anousu      = $anodestino;
-		  $oCl_orcparamseqfiltropadrao->o132_filtro      = $o132_filtro;
-		  $oCl_orcparamseqfiltropadrao->incluir($o132_sequencial);
-      if ($oCl_orcparamseqfiltropadrao->erro_status == 0) {
-        
-        $sqlerro   = true;
-        $erro_msg .= $oCl_orcparamseqfiltropadrao->erro_msg;
-      } 	  	  		  
-		}
-      
+      // Obtém todos registros do ano de origem
+      $registrosOrigem = DB::table('orcparamseqfiltropadrao')
+        ->where('o132_anousu', $anoorigem)
+        ->get();
+
+      foreach ($registrosOrigem as $registro) {
+
+        // Monta os dados para insert (exceto chave primária/sequencial)
+        $novoRegistro = [
+          'o132_orcparamrel' => $registro->o132_orcparamrel,
+          'o132_orcparamseq' => $registro->o132_orcparamseq,
+          'o132_anousu'      => $anodestino,
+          'o132_filtro'      => $registro->o132_filtro
+        ];
+
+        $inserted = DB::table('orcparamseqfiltropadrao')->insert($novoRegistro);
+
+        if (!$inserted) {
+          $sqlerro   = true;
+          $erro_msg .= "Erro ao inserir registro em orcparamseqfiltropadrao para o ano {$anodestino}\n";
+        }
+      }
     } else {
       if ($linhasdeporigem == 0) {
         $cldb_viradaitemlog->c35_log = " Não existem registros na (orcparamseqfiltropadrao) para ano de origem $anoorigem";

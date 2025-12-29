@@ -23,6 +23,9 @@ for ($i = 0; $i < 2; $i++) {
     $this->objpdf->rect($xcol + 35, $xlin, 77, 45);
     $this->objpdf->Setfont('Arial', 'b', 8);
     $this->objpdf->text($xcol + 36, $xlin + 4,$this->selecao);
+    if ($this->gerado !== '') {
+        $this->objpdf->text($xcol + 36, $xlin + 8,"GERADO EM: ".$this->gerado);
+    }
 
     $this->objpdf->rect($xcol + 2, $xlin + 50, 110, $alt);
     $this->objpdf->Setfont('Arial', '', 5);
