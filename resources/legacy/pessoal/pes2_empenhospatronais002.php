@@ -442,11 +442,11 @@ if ($salario == 's') {
          rh25_recurso,
          o15_descr,
          false as suplementar,
-         sum(inss) as inss,
-         sum(salario_familia) as salario_familia,
-         sum(salario_maternidade) as salario_maternidade,
-         sum(salmat) as salmat,
-         sum(salmat13) as salmat13
+         inss,
+         salario_familia,
+         salario_maternidade,
+         salmat,
+         salmat13
   from 
   (
   select 
