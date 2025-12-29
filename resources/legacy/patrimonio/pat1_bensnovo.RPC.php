@@ -480,6 +480,35 @@ switch ($oParam->exec) {
       $sObservacao = db_stdClass::normalizeStringJson($oParam->sObservacao);
       $iDestino    = $oParam->iDestino;
 
+
+      $erro = Bem::validarBensNaoLiquidados($oParam->aBens);
+
+      if ($erro) {
+          throw new \Exception($erro);
+      }
+
+      $bensSemDepreciacao = Bem::bensSemDepreciacao($oParam->aBens);
+
+      if (!empty($bensSemDepreciacao)) {
+          $msg = 'Os bens de código: [' . implode(', ', $bensSemDepreciacao) . '] não possuem registro de depreciação.';
+          throw new \Exception($msg);
+      }
+
+      $oDataCorrente = new DBDate($dtBaixa);
+
+      $bensPendentes = BEM::validarPendenciaDepreciacaoLote(
+          $oParam->aBens,
+          $oDataCorrente
+      );
+
+      if (!empty($bensPendentes)) {
+
+         $sMensagemPendencia ='Não é possível realizar a baixa pois os bens [' .implode(', ', $bensPendentes) .'] não foram depreciados no mês anterior.';
+         throw new \Exception($sMensagemPendencia);
+
+      }
+
+
       db_inicio_transacao();
       $aBensErro = array();
       foreach ($oParam->aBens as $iCodigoBem) {
