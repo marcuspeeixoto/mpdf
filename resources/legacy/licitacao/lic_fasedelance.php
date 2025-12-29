@@ -561,6 +561,10 @@
         document.addEventListener('DOMContentLoaded', function() {
             <?php if (!empty($redirect)): ?>
                 licitacoesItensRedirect(<?= $redirect ?>);
+
+                document.getElementById('anexarDocumentoBT').classList.remove('disabled');
+                document.getElementById('anexarDocumentoBT').style.display = "block";
+                document.getElementById('anexarDocumentoBT').disabled = false;
             <?php endif; ?>
 
             <?php if (!empty($param->l13_avisodeacoestabela) && $param->l13_avisodeacoestabela): ?>

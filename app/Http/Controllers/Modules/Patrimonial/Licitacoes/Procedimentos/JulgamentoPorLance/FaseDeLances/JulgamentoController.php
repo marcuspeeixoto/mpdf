@@ -187,7 +187,7 @@ class JulgamentoController extends Controller
         try {
 
             $param = $this->faseDeLancesService->obterParametros();
-            $ignorarCache = request()->get('ignorarCache', false);
+            $ignorarCache = request()->boolean('ignorarCache', true);
             
             $liclicita = Liclicita::findOrFail($codigoLicitacao);
             
@@ -216,24 +216,26 @@ class JulgamentoController extends Controller
                 return !is_null($item->l224_vlrun);
             });
             
-            if (!empty($itensComValor)) {
-                foreach ($itensComValor as $indice => $value) {
-                    $julgitem = $this->julgitemRepository->findItemBudget($value->pc22_orcamitem);
-                    $julgforne = $this->julgforneRepository->findItemSupplier($value->pc21_orcamforne, $value->pc22_orcamitem);
-    
-                    if (!empty($julgforne) && !empty($julgitem)) {
-                        $julglance = $this->julglanceRepository->findLastBidSupplier($julgforne->l34_codigo, $julgitem->l30_codigo);
-                    }
-    
-                    if (empty($julgforne) || empty($julgitem) || empty($julglance)) {
-                        $julgLance = $this->julgamentoItemService->registrarLance(
-                            $value->l20_codigo,
-                            $value->pc21_codigo,
-                            $value->pc21_orcamforne,
-                            $value->l224_vlrun,
-                            $value->pc22_orcamitem,
-                            false
-                        );
+            if ($liclicita->l20_mododisputa != 1) {
+                if (!empty($itensComValor)) {
+                    foreach ($itensComValor as $indice => $value) {
+                        $julgitem = $this->julgitemRepository->findItemBudget($value->pc22_orcamitem);
+                        $julgforne = $this->julgforneRepository->findItemSupplier($value->pc21_orcamforne, $value->pc22_orcamitem);
+        
+                        if (!empty($julgforne) && !empty($julgitem)) {
+                            $julglance = $this->julglanceRepository->findLastBidSupplier($julgforne->l34_codigo, $julgitem->l30_codigo);
+                        }
+        
+                        if (empty($julgforne) || empty($julgitem) || empty($julglance)) {
+                            $julgLance = $this->julgamentoItemService->registrarLance(
+                                $value->l20_codigo,
+                                $value->pc21_codigo,
+                                $value->pc21_orcamforne,
+                                $value->l224_vlrun,
+                                $value->pc22_orcamitem,
+                                false
+                            );
+                        }
                     }
                 }
             }
@@ -287,7 +289,7 @@ class JulgamentoController extends Controller
         try {
 
             $param = $this->faseDeLancesService->obterParametros();
-            $ignorarCache = request()->get('ignorarCache', false);
+            $ignorarCache = request()->boolean('ignorarCache', true);
 
             $liclicita = Liclicita::findOrFail($codigoLicitacao);
 
@@ -312,23 +314,28 @@ class JulgamentoController extends Controller
                 return !is_null($item->l224_vlrun);
             });
             
-            if (!empty($lotesComValor)) {
-                foreach ($lotesComValor as $indice => $value) {
-                    $julgitem = $this->julgitemRepository->findItemBudget($value->pc22_orcamitem);
-                    $julgforne = $this->julgforneRepository->findItemSupplier($value->pc21_orcamforne, $value->pc22_orcamitem);
-    
-                    if (!empty($julgforne) && !empty($julgitem)) {
-                        $julglance = $this->julglanceRepository->findLastBidSupplier($julgforne->l34_codigo, $julgitem->l30_codigo);
-                    }
-    
-                    if (empty($julgforne) || empty($julgitem) || empty($julglance)) {
-                        $julgLance = $this->julgamentoItemService->registrarLance(
-                            $value->l20_codigo,
-                            $value->pc21_codigo,
-                            $value->pc21_orcamforne,
-                            $value->l224_vlrun,
-                            $value->pc22_orcamitem
-                        );
+            if ($liclicita->l20_mododisputa != 1) {
+                if (!empty($itensComValor)) {
+                    foreach ($lotesComValor as $indice => $value) {
+
+                        $julgitem = $this->julgitemRepository->findLotBudget($value->l04_numerolote);
+                        $julgforne = $this->julgforneRepository->findLotSupplier($value->pc21_orcamforne, $value->l04_numerolote);
+        
+                        if (!empty($julgforne) && !empty($julgitem)) {
+                            $julglance = $this->julglanceRepository->findLastBidSupplier($julgforne->l34_codigo, $julgitem->l30_codigo);
+                        } else {
+                            $julglance = null;
+                        }
+
+                        if (empty($julgforne) || empty($julgitem) || empty($julglance)) {
+                            $julgLance = $this->julgamentoLoteService->registrarLance(
+                                $liclicita->l20_codigo,
+                                $value->pc21_orcamforne,
+                                $value->l224_vlrun,
+                                $value->l04_numerolote,
+                                false
+                            );
+                        }
                     }
                 }
             }
@@ -443,7 +450,7 @@ class JulgamentoController extends Controller
         try {
 
             $param = $this->faseDeLancesService->obterParametros();
-            $ignorarCache = request()->get('ignorarCache', false);
+            $ignorarCache = request()->boolean('ignorarCache', true);
 
             if ($validated['tipoJulg'] == 1) {
 
@@ -502,7 +509,7 @@ class JulgamentoController extends Controller
         try {
 
             $param = $this->faseDeLancesService->obterParametros();
-            $ignorarCache = request()->get('ignorarCache', false);
+            $ignorarCache = request()->boolean('ignorarCache', true);
 
             if ($validated['tipoJulg'] == 1) {
 
