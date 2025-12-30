@@ -53,7 +53,7 @@ $clrotulo->label("pc01_descrmater");
 
 <form name="form1" method="post" action="">
     <center>
-        <fieldset style="margin-top:5px; width:45%;">
+        <fieldset style="margin-top:5px; width:1300px;">
             <legend><b>Elemento dos Itens</b></legend>
             <table border="0" cellpadding='0' cellspacing='0'>
                 <tr id="trelemento" style="height: 20px; display: none">
@@ -67,29 +67,33 @@ $clrotulo->label("pc01_descrmater");
                 </tr>
             </table>
         </fieldset>
-        <div class="container">
-    <div>
-        <!-- Tabela de itens -->
-        <table id="myTable" style="display: none" class="display nowrap">
-            <!-- Cabeçalho da tabela -->
-            <thead>
-                <tr>
-                    <!-- Cabeçalhos das colunas -->
-                    <th data-orderable="false"></th>
-                    <th data-orderable="false">Ordem</th>
-                    <th data-orderable="false">Item</th>
-                    <th data-orderable="false">Descrição Item</th>
-                    <th data-orderable="false">Unidade</th>
-                    <th data-orderable="false">Quantidade Disponivel</th>
-                    <th data-orderable="false">Valor Disponivel</th>
-                    <th data-orderable="false">Vl. Unitário</th>
-                    <th data-orderable="false">Qtd. Solicitada</th>
-                    <th data-orderable="false">Vlr. Total.</th>
-                    <th data-orderable="false" style="display: none;">Serviço Quantidade.</th>
-                </tr>
-            </thead>
-        </table>
-            <div class="text" style="text-align: right;">
+        <div class="" style="width:1300px;">
+            <!-- Tabela de itens -->
+            <table id="myTable" style="display: none;" >
+                <!-- Cabeçalho da tabela -->
+                <thead>
+                    <tr>
+                        <!-- Cabeçalhos das colunas -->
+                        <th data-orderable="false"><input type="checkbox" style="display: block; margin-left: -4px;" onchange="changeCheckboxAll(this)" /></th>
+                        <th data-orderable="false">Ordem</th>
+                        <th data-orderable="false">Item</th>
+                        <th data-orderable="false">Descrição Item</th>
+                        <th data-orderable="false">Unidade</th>
+                        <th data-orderable="false">Qtd. Solicitada</th>
+                        <th data-orderable="false">Qtd. Disponivel</th>
+                        <th data-orderable="false">Vlr. Disponivel</th>
+                        <th data-orderable="false">Valor Unitário</th>
+                        <th data-orderable="false">Qtd. a Autorizar</th>
+                        <th data-orderable="false">Vlr. Total</th>
+                        <th data-orderable="false" style="display: none;">Serviço Quantidade.</th>
+                    </tr>
+                </thead>
+            </table>
+            <div class="text" style="text-align: left;margin-top:10px;">
+                <span style="display:inline-block; width:15px; height:15px; background-color:rgb(192,192,192); border:1px solid #000; margin-right:5px;"></span>
+                <strong>Item Autorizado</strong>
+            </div>
+            <div class="text" style="text-align: right;margin-top:-20px;">
                 <div id="total_container" style="display: none;">
                     <label for="total"><strong>Qtd. Solicitada Total:</strong></label>
                     <input type="text" id="total" readonly style="width: 80px; margin-top: 5px; margin-right: 28px;">
@@ -100,9 +104,8 @@ $clrotulo->label("pc01_descrmater");
                 </div>
             </div>
         
-    </div>
+        </div>
         
-</div>
         <br />
         <input name="Salvar" type="button" id="salvar" value="Salvar" onclick="js_salvar();">
         <input name="Excluir" type="button" id="excluir" value="Excluir" onclick="js_excluir();">
@@ -112,10 +115,35 @@ $clrotulo->label("pc01_descrmater");
 <script src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
 <script>
     function js_loadTable() {
-
+        $('#myTable').show(); 
         $('#myTable').DataTable().clear().destroy();
         var table = $('#myTable').DataTable({
-            bAutoWidth: false,
+            autoWidth: false,
+            columns: [
+                { width: "10px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "200px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "40px" },
+                { width: "40px" },  
+                null   
+            ],
+            columnDefs: [
+                { targets: 11, visible: false },
+                { targets: [1, 2], className: "dt-center" },
+                { targets: "_all", className: "dt-nowrap" }
+            ],
+            createdRow: function(row, data) {
+                let cor = data[12]; // coluna da cor
+                if (cor) {
+                    $(row).css("background-color", cor);
+                }
+            },
             bInfo: false,
             searchable: false,
             paging: false,
@@ -237,27 +265,23 @@ $clrotulo->label("pc01_descrmater");
 }
     
 
-function js_calcula(origem) {
-    const item = origem.id.split('_');
-    const id = item[1];
+function js_calcula(id) {
 
-    origem.value = mascara(origem.value);
+    let quant = parseFloat($('#qtddautorizar_' + id).val().replace(',', '.'));
+    let vlun  = parseFloat($('#vlr_' + id).val().replace(',', '.'));
 
-    let quant = parseFloat($('#qtd_' + id).val().replace(',', '.'));
-    let vlun = parseFloat($('#vlr_' + id).val().replace(',', '.'));
+    $('#qtddautorizar_' + id).val(mascara($('#qtddautorizar_' + id).val()));
 
-    if (isNaN(quant)) { // Verificar se a quantidade é um número válido
-        quant = 0; // Definir a quantidade como 0 se não for um número válido
-    }
-
-    if(isNaN(vlun)){
-        vlun = 0;
-    }
+    if (isNaN(quant)) quant = 0;
+    if (isNaN(vlun))  vlun  = 0;
 
     const total = vlun * quant;
-    $('#total_' + id).val(mascara(roundTo(total, 2).toString()));
 
-    // Atualizar o valor total geral independentemente do estado do checkbox
+    // Formata com duas casas e converte para vírgula
+    const totalFormatado = total.toFixed(2).replace('.', ',');
+
+    $('#total_' + id).val(totalFormatado);
+
     atualizarTotalGeral();
 }
 
@@ -295,7 +319,7 @@ function mascara(valor){
 }
 
 // Adicionar evento de mudança para os campos de quantidade
-$(document).on('change', 'input[id^="qtd_"]', function() {
+$(document).on('change', 'input[id^="qtddautorizar_"]', function() {
     const id = this.id.split('_')[1]; // Obter o ID do item
     js_calcula(id); // Chamar a função js_calcula() ao alterar a quantidade
 });
@@ -306,7 +330,7 @@ function js_calculaVrUnit(origem) {
 
     origem.value = mascara(origem.value);
 
-    let quant = parseFloat($('#qtddisponivel_' + id).val().replace(',', '.'));
+    let quant = parseFloat($('#qtddautorizar_' + id).val().replace(',', '.'));
     let vlun = parseFloat($('#vlr_' + id).val().replace(',', '.'));
 
     if (isNaN(quant)) { // Verificar se a quantidade é um número válido
@@ -319,7 +343,7 @@ function js_calculaVrUnit(origem) {
 
     // Calcular o novo valor total e atualizar os campos
     const total = vlun * quant;
-    $('#qtd_' + id).val(mascara(quant.toString()));
+    $('#qtddautorizar_' + id).val(mascara(quant.toString()));
     $('#total_' + id).val(mascara(roundTo(total, 2).toString()));
 
     // Atualizar o valor total geral
@@ -345,36 +369,43 @@ function js_salvar() {
     $("#mytable tr").each(function() {
 
         if ($(this).find("input[type='checkbox']").is(":checked")) {
-            var qtdDisponivel = $(this).find("td").eq(5).find("input").val();
-            var qtdSolicitada = $(this).find("td").eq(8).find("input").val();
-            var vlrDisponivel = $(this).find("td").eq(6).find("input").val();
-            var vlrSolicitado = $(this).find("td").eq(7).find("input").val();
+            var qtdDisponivel = $(this).find("td").eq(6).find("input").val();
+            var qtdSolicitada = $(this).find("td").eq(5).find("input").val();
+            var qtdAutorizada = $(this).find("td").eq(9).find("input").val();
+            var vlrDisponivel = $(this).find("td").eq(7).find("input").val();
+            var vlrSolicitado = $(this).find("td").eq(8).find("input").val();
+
+            qtdDisponivel =  qtdDisponivel.replace(/\./g, "").replace(",", ".");
+            qtdAutorizada =  qtdAutorizada.replace(/\./g, "").replace(",", ".");
+            vlrSolicitado =  vlrSolicitado.replace(/\./g, "").replace(",", ".");
+            vlrDisponivel =  vlrDisponivel.replace(/\./g, "").replace(",", ".");
+            let id = $(this).find("td").eq(2).html();
 
             if(Number(vlrSolicitado) <= 0){
-                alert('Vlr. Solicitado deve ser maior que Zero!');
+                alert(`Erro ao salvar o Item ${id}.\nVlr. Solicitado deve ser maior que Zero!`);
                 return false;
             }
 
-            if(Number(qtdSolicitada) <= 0){
-                alert('Qtd. Solicitada deve ser maior que Zero!');
+            if(Number(qtdAutorizada) <= 0){
+                alert(`Erro ao salvar o Item ${id}.\nQtd. Autorizada deve ser maior que Zero!`);
                 return false;
             }
 
             if (Number(vlrSolicitado) > Number(vlrDisponivel)) {
-                alert('Vlr. Solicitado maior que a Vlr. Disponível!');
+                alert(`Erro ao salvar o Item ${id}.\nVlr. Solicitado maior que a Vlr. Disponível!`);
                 return false;
             }
 
-            if (Number(qtdSolicitada) > Number(qtdDisponivel)) {
-                alert('Qtd. Solicitada maior que a Qtd. Disponível!');
+            if (Number(qtdAutorizada) > Number(qtdDisponivel)) {
+                alert(`Erro ao salvar o Item ${id}.\nQtd. Autorizada maior que a Qtd. Disponível!`);
                 return false;
             }
             oDados.id = $(this).find("td").eq(2).html();
             oDados.unidade = $(this).find("td").eq(4).find("select").val();
-            oDados.vlrunit = $(this).find("td").eq(7).find("input").val();
-            oDados.qtd = $(this).find("td").eq(8).find("input").val();
-            oDados.total = $(this).find("td").eq(9).find("input").val();
-            oDados.servicoquantidade = $(this).find("td").eq(10).find("input").val();
+            oDados.vlrunit = $(this).find("td").eq(8).find("input").val();
+            oDados.qtd = $(this).find("td").eq(9).find("input").val();
+            oDados.total = $(this).find("td").eq(10).find("input").val();
+            oDados.servicoquantidade = $(this).find("td").eq(11).find("input").val();
 
             aDados.push(oDados);
             oDados = {};
@@ -456,7 +487,7 @@ function js_somaTotal(linha) {
 }
 
 // Adicionar evento de mudança para os campos de quantidade e valor unitário
-$(document).on('input', 'input[id^="qtd_"], input[id^="vlr_"]', function() {
+$(document).on('input', 'input[id^="qtddautorizar_"], input[id^="vlr_"]', function() {
     // Captura o ID do item a partir do ID do campo de entrada
     let id = $(this).attr('id').split('_')[1];
 
@@ -464,7 +495,9 @@ $(document).on('input', 'input[id^="qtd_"], input[id^="vlr_"]', function() {
     let valorUnitarioAtual = parseFloat($('#vlr_' + id).val());
 
     // Obtém a quantidade atual do item
-    let quant = parseFloat($('#qtd_' + id).val());
+    let quant = parseFloat($('#qtddautorizar_' + id).val());
+
+    mascara($('#qtddautorizar_' + id).val());
 
     // Verifica se o valor unitário e a quantidade são números válidos
     if (!isNaN(valorUnitarioAtual) && !isNaN(quant)) {
@@ -487,7 +520,7 @@ function atualizarTotalGeral() {
     let totalGeral = 0;
     let totalValorGeral = 0;
 
-    $('input[id^="qtd_"]').each(function() {
+    $('input[id^="qtddautorizar_"]').each(function() {
         let valor = parseFloat($(this).val().replace(',', '.'));
         if (!isNaN(valor)) {
             totalGeral += valor;
@@ -513,6 +546,12 @@ function atualizarTotalGeral() {
 
 function roundTo(value, decimals) {
     return Number(Math.round(value + "e" + decimals) + "e-" + decimals);
+}
+
+function changeCheckboxAll(master) {
+    // Marca ou desmarca todos os checkboxes da tabela
+    $("input[type='checkbox']").prop("checked", master.checked);
+    atualizarTotalGeral();
 }
 
 </script>
