@@ -243,7 +243,7 @@ class Instituicao {
       $sSqlDBConfig  = $oDaoDBConfig->sql_query_file($iSequencial, $sCampos);
       $rsDBConfig    = $oDaoDBConfig->sql_record($sSqlDBConfig);
       if (!$rsDBConfig || $oDaoDBConfig->erro_status == "0") {
-        throw new DBException(_M(self::MENSAGEM . 'instituicao_nao_encontrada'));
+        throw new DBException('Não foi possível localizar os dados da instituição.');
       }
 
       if ($oDaoDBConfig->numrows > 0) {
@@ -528,7 +528,7 @@ class Instituicao {
 
     $rsDBConfig    = $oDaoDBConfig->sql_record($sSqlDBConfig);
     if (!$rsDBConfig || $oDaoDBConfig->erro_status == "0") {
-      throw new DBException(_M(self::MENSAGEM . 'instituicao_nao_encontrada'));
+      throw new DBException('Não foi possível localizar os dados da instituição.');
     }
 
     $oRetorno = new StdClass();
