@@ -108,6 +108,7 @@ for ($i = 0; $i < pg_num_rows($rsOrcdot); $i++) {
     $cl_orcdotacao->o58_instit = $aDot[$i]['o58_instit'];
     $cl_orcdotacao->o58_concarpeculiar = '000';
     $cl_orcdotacao->o58_localizadorgastos = $aDot[$i]['o58_localizadorgastos'];
+    $cl_orcdotacao->o58_emendaimpositiva = $aDot[$i]['o58_emendaimpositiva'];
 
     $cl_orcdotacao->incluir($cl_orcdotacao->o58_anousu, $cl_orcdotacao->o58_coddot);
     if ($cl_orcdotacao->erro_status == 0) {
