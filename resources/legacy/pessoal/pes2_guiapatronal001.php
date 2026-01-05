@@ -122,7 +122,7 @@ function js_emite(){
         <td >
          <?
            $xx = array("s"=>"Salário","d"=>"13o. Salário");
-           db_select('tipo',$xx,true,4,"onchange='js_verificaArquivo();'");
+           db_select('tipo',$xx,true,4);
          ?>
 	
 	      </td>

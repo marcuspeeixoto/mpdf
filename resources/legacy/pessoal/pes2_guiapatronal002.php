@@ -39,28 +39,10 @@ $clrhautonomolanc = new cl_rhautonomolanc();
 
 parse_str($HTTP_SERVER_VARS['QUERY_STRING']);
 $mesPdf = $mes;
+$gerado = '';
 if ($tipo == 'd') {
-    $mes = 12;
     $mesPdf = 13;
-    $iInstituicao        = db_getsession('DB_instit');
-    $oCompetenciaAtual = DBPessoal::getCompetenciaFolha();
-
-    $oDaoCfpess = new cl_cfpess();
-    $sSqlCfpess = $oDaoCfpess->sql_query_file(
-        $oCompetenciaAtual->getAno(),
-        '',
-        $iInstituicao,
-        'distinct r11_mes13'
-    );
-    $rsCfPess   = $oDaoCfpess->sql_record($sSqlCfpess);
-    if (pg_num_rows($rsCfPess) > 1) {
-        $vir = "";
-    }
-    $sMeses = '';
-    for ($i = 0; $i < pg_num_rows($rsCfPess); $i++) {
-        $sMeses .= $vir . db_utils::fieldsMemory($rsCfPess, $i)->r11_mes13;
-        $vir = ",";
-    }
+    $gerado = $mes . " / " . $ano;
 }
 
 $sql_in = $clbasesr->sql_query_file($ano, $mes, "B501", null, db_getsession("DB_instit"), "r09_rubric as rubric_salmat");
@@ -317,20 +299,17 @@ for ($iCont = 0; $iCont < pg_num_rows($rsPrevidencia); $iCont++) {
 
     if ($tipo == 'd') {
 
-        if (pg_num_rows($rsCfPess) > 1) {
-            $mes = $sMeses;
-        }
-
         $sSqlValores = "
 
     select count(soma) as soma1,
-           round(sum(base),2)                 as base1,
-           round(sum(ded),2)                  as ded1,
-           round(sum(dev),2)                  as dev1,
-           round(sum(desco),2)                as desco1,
-           round(sum(parcela_patronal),2)     as patronal1,
-           round(sum(campoextra),2) AS campoextra1,
-           round(sum(agentes_nocivos),2) AS agentes_nocivos1
+           sum(base)                 as base1,
+           sum(ded)                  as ded1,
+           sum(dev)                  as dev1,
+           sum(desco)                as desco1,
+           sum(parcela_patronal)     as patronal1,
+           sum(gilrat)               as gilrat,
+           sum(campoextra)           as campoextra1,
+           sum(agentes_nocivos)      as agentes_nocivos1
     from
     (
     select r01_regist                           as soma,
@@ -338,7 +317,8 @@ for ($iCont = 0; $iCont < pg_num_rows($rsPrevidencia); $iCont++) {
            sum(ded)                             as ded,
            sum(dev)                             as dev,
            sum(desco)                           as desco,
-           sum(base - ded)/100*$oPrevidencia->r33_ppatro   as parcela_patronal,
+           sum(base - ded)/100 * ".($oPrevidencia->r33_ppatro + $gilratajust)." as parcela_patronal,
+           sum(base - ded)/100 * {$gilratajust} as gilrat,
            sum(base - ded)/100* " . $campoextra . " AS campoextra,
            sum(nocivo) AS agentes_nocivos
     from
@@ -453,6 +433,7 @@ $pdf1->atu_monetaria    = 0;
 $pdf1->juros            = 0;
 $pdf1->previdencia      = strtoupper($tipo == 's' ? $descr_nome : $descr_nome . ' S/ 13º');
 $pdf1->selecao          = $selecao . " - " . $r44_descr;
+$pdf1->gerado           = $gerado;
 $pdf1->imprime();
 
 $pdf1->objpdf->output();

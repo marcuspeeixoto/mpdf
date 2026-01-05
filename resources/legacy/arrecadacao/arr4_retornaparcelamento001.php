@@ -469,34 +469,36 @@ if (isset($oPost->processar)) {
 
 ?>
 <html>
- <head>
-   <title>DBSeller Inform&aacute;tica Ltda - P&aacute;gina Inicial</title>
-   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-   <meta http-equiv="Expires" CONTENT="0">
- </head>
+
+<head>
+    <title>DBSeller Inform&aacute;tica Ltda - P&aacute;gina Inicial</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta http-equiv="Expires" CONTENT="0">
+</head>
 <?
   db_app::load("scripts.js");
   db_app::load("estilos.css");
 ?>
-<body bgcolor=#CCCCCC leftmargin="0" topmargin="0" marginwidth="0" marginheight="0"  onload="">
-<br><br><br><br><br>
-<center>
-<form name="form1" action="" method="post">
- <fieldset style="width: 400px; height: 50px;">
-   <legend><b>Retivação de Parcelamento</b></legend>
-   <br>
-   <table align="center" border="0" cellspacing="0" cellpadding="0">
-    <tr>
-     <td width="100"><b>Parcelamento :</b> </td>
-     <td width="300"><input type="text" name="parcelamento" size="10"></td>
-    </tr>
-   </table>
- </fieldset>
- <br>
- <input type="submit" name="processar" disabled id="processar" value="Processar" onclick="js_processar();">
-</form>
-</center>
-<?
+
+<body bgcolor=#CCCCCC leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onload="">
+    <br><br><br><br><br>
+    <center>
+        <form name="form1" action="" method="post">
+            <fieldset style="width: 400px; height: 50px;">
+                <legend><b>Retivação de Parcelamento</b></legend>
+                <br>
+                <table align="center" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td width="100"><b>Parcelamento :</b> </td>
+                        <td width="300"><input type="text" name="parcelamento" size="10"></td>
+                    </tr>
+                </table>
+            </fieldset>
+            <br>
+            <input type="submit" name="processar" disabled id="processar" value="Processar" onclick="js_processar();">
+        </form>
+    </center>
+    <?
 
   /*
    * ATENÇÃO:
@@ -514,13 +516,14 @@ if (isset($oPost->processar)) {
    *
    */
   //Liberação adicional para a prefeitura de Pirapora, usuários 2046 (Renata Cristina Cabral Lopes) - 2050 (Gisele Pereira Cunha)
-  //Liberação adicional para a prefeitura de Buritizeiro, usuário 1193 (ADENILSON GONCALVES DE OLIVEIRA)
-  $arrayUsuarios = array('2046','2050');
-  if ((db_getsession("DB_id_usuario") == 1) || ( $oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && 
-       in_array(db_getsession("DB_id_usuario"), $arrayUsuarios) ) ) {
-      echo "<script> document.form1.processar.disabled = false </script>";
-    }else if(db_getsession("DB_id_usuario") == 1193 && db_getsession("DB_login") == 'adenilson'){
-      echo "<script> document.form1.processar.disabled = false </script>";
+  //Liberação adicional para a prefeitura de Buritizeiro, usuário 1193 (Adenilson Gonçalves de Oliveira)
+  $userPirapora = array('2046','2050');
+  $userBuritizeiro = array('1193');
+  if ((db_getsession("DB_id_usuario") == 1) || 
+      ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && in_array(db_getsession("DB_id_usuario"), $userPirapora)) ||
+      ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_BURITIZEIRO && in_array(db_getsession("DB_id_usuario"), $userBuritizeiro))
+    ) {
+      echo "<script> document.form1.processar.disabled = false </script>";    
     } 
     else {
       echo "<script> alert('Rotina bloqueada!') </script>";
@@ -530,19 +533,20 @@ if (isset($oPost->processar)) {
 
 ?>
 </body>
+
 </html>
 <script>
 function js_processar() {
 
-  if ( document.form1.parcelamento.value =="" ) {
-    alert("Informe o parcelamento a ser retornado!");
-  }
+    if (document.form1.parcelamento.value == "") {
+        alert("Informe o parcelamento a ser retornado!");
+    }
 
-  if(confirm("Deseja realmente reativar o parcelamento "+document.form1.parcelamento.value+"?")) {
-    return true;
-  } else {
-    return false;
-  }
+    if (confirm("Deseja realmente reativar o parcelamento " + document.form1.parcelamento.value + "?")) {
+        return true;
+    } else {
+        return false;
+    }
 
 }
 </script>

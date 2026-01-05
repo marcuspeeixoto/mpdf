@@ -109,16 +109,16 @@ if(isset($excluir)){
       $sqlerro=true;
       $erro_msg = "Campo data exclusão obrigatorio.";
     }
-    
+
     $dtexclusao  = DateTime::createFromFormat('d/m/Y', $t52_dtexclusao);
     $dtaquisicao = DateTime::createFromFormat('d/m/Y', $t52_dtaqu);
     if ($dtexclusao < $dtaquisicao) {
       $sqlerro=true;
       $erro_msg = "Campo data exclusão deve ser igual ou maior que o campo data da aquisição do bem.";
     }
-  
+
     if ($sqlerro == false) {
-     
+      
       $oDaoEmpnotaitem    = db_utils::getDao('empnotaitem');
       $sWhere             = " e72_sequencial =  '{$e72_sequencial}' and e62_numemp = '{$t53_empen}' ";
       $sSqlNotaLiquidacao = $oDaoEmpnotaitem->sql_query_empenho_item(""," * ","",$sWhere );
@@ -145,9 +145,9 @@ if(isset($excluir)){
           $erro_msg = "Data inferior à data do fim do período contábil.";
         }
       }
-     
+
       if ($sqlerro == false) { 
-  
+
         $anoEmpenho = db_utils::fieldsMemory($rsEmpenho, 0)->e60_anousu;
         $dataObj = DateTime::createFromFormat('d/m/Y', $t52_dtexclusao);
         $anoEstorno =  $dataObj->format('Y');
@@ -168,7 +168,7 @@ if(isset($excluir)){
         $oParametros->t52_ident          = $t52_ident;
         $oParametros->t53_ntfisc         = $t53_ntfisc;
         $oParametros->e69_numero         = db_utils::fieldsMemory($rsNotaLiquidacao, 0)->e69_numero;
-
+        
         if ($sqlerro == false) {
           if(processarLancamento($iCodigoDocumento,$oParametros->iCodigoEmpNotaItem, $oParametros)) {
             if ($oDaoEmpnotaitem->numrows > 0) {
@@ -369,7 +369,7 @@ if(isset($chavepesquisa)){
 
 function excluirBem($t52_bem) 
 {
-  global $clbensplaca, $clbensmaterialempempenho, $clbensdepreciacao, $clbensempnotaitem, $clbenslote, $clbensmater, $clhistbem, $clbenscedente, $clconlancambem, $clbens, $clbemfoto,$clhistbemocorrencia,$clbensdiv;
+  global $clbensplaca, $clbensmaterialempempenho, $clbensdepreciacao, $clbensempnotaitem, $clbenslote, $clbensmater, $clhistbem, $clbenscedente, $clconlancambem, $clbens, $clbemfoto, $clhistbemocorrencia,$clbensdiv;
   
   $sqlerro = false;
   $erro_msg = '';
@@ -386,8 +386,8 @@ function excluirBem($t52_bem)
       ['obj' => $clbensdiv, 'campo' => 't33_bem'],
       ['obj' => $clbenscedente, 'campo' => 't09_bem'],
       ['obj' => $clconlancambem, 'campo' => 'c110_bem'],
-      ['obj' => $clbens, 'campo' => 't52_bem'],
-      ['obj' => $clbemfoto, 'campo' => 't54_numbem']
+      ['obj' => $clbemfoto, 'campo' => 't54_numbem'],
+      ['obj' => $clbens, 'campo' => 't52_bem']
   ];
 
   foreach ($entidades as $entidade) {

@@ -25,120 +25,86 @@
  *                                licenca/licenca_pt.txt
  */
 
-// Para garantir que nao houve erros em outros itens
-if ($sqlerro == false) {
+ use Illuminate\Support\Facades\DB;
+ 
+ // Para garantir que nao houve erros em outros itens
+ if ($sqlerro == false) {
+ 
+     try {
+ 
+         // PERMISSÕES DE USUÁRIOS (tabela configuracoes.db_permissao)
+         $usuarios = DB::table('configuracoes.db_permissao')
+             ->select('id_usuario')
+             ->distinct()
+             ->where('anousu', $anoorigem)
+             ->get();
+ 
+         if ($usuarios->isEmpty()) {
+ 
+             // Não existem permissões no exercício de origem: registra log em contabilidade.db_viradaitemlog
+             DB::table('contabilidade.db_viradaitemlog')->insert([
+                 'c35_log'           => "Não existem Permissões de usuário para o exercício {$anoorigem}",
+                 'c35_codarq'        => 174,
+                 'c35_db_viradaitem' => $cldb_viradaitem->c31_sequencial,
+                 'c35_data'          => date("Y-m-d"),
+                 'c35_hora'          => date("H:i"),
+             ]);
+ 
+         } else {
+ 
+             $totalUsuarios = count($usuarios);
+ 
+             // 1) Exclui permissões no ano destino para garantir reprocessamento
+             DB::table('configuracoes.db_permissao')
+                 ->where('anousu', $anodestino)
+                 ->delete();
 
-  // PERMISSÕES DE USUÁRIOS";
-  $oDaoDBPermissao = db_utils::getDao("db_permissao");
-  $oDaoDBUsuMod    = db_utils::getDao("db_usumod");
-
-  // Lista permissoes do ano de origem
-  $sqlorigem    = $oDaoDBPermissao->sql_query_file(null, null, null, null, null, "distinct id_usuario", null, "anousu = {$anoorigem}");
-  $resultorigem = $oDaoDBPermissao->sql_record($sqlorigem);
-  if (is_resource($resultorigem)) {
-  	$linhasorigem = $oDaoDBPermissao->numrows;
-
-    $usuariodest  = "";
-    $vir          = "";
-
-    for ($pu = 0; $pu < $linhasorigem; $pu++) {
-
-      db_fieldsmemory($resultorigem, $pu);
-      db_atutermometro($pu, $linhasorigem, 'termometroitem', 1, $sMensagemTermometroItem);
-
-      // Exclui permissoes no ano destino para garantir Reprocessamento
-      $oDaoDBPermissao->excluir(null, null, null, null, null, "anousu = $anodestino and id_usuario = $id_usuario");
-      if ($oDaoDBPermissao->erro_status == 0) {
-
-        $sqlerro   = true;
-        $erro_msg .= $oDaoDBPermissao->erro_msg;
-        break;
-      }
-
-      // inclui no ano destino
-      $sqlinclui    = "select *                                                       ";
-      $sqlinclui   .= "  from db_permissao                                            ";
-      $sqlinclui   .= " where id_usuario = {$id_usuario}                              ";
-      $sqlinclui   .= "   and anousu     = {$anoorigem}                               ";
-      $sqlinclui   .= "   and not exists( select *                                    ";
-      $sqlinclui   .= "                     from db_permissao a                       ";
-      $sqlinclui   .= "                    where a.id_usuario = {$id_usuario}         ";
-      $sqlinclui   .= "                      and a.anousu     = {$anodestino}         ";
-      $sqlinclui   .= "                      and a.id_item    = db_permissao.id_item) ";
-
-      $resultinclui = db_query($sqlinclui);
-      $linhasinclui = pg_num_rows($resultinclui);
-
-      if ($linhasinclui > 0) {
-
-        for ($pui = 0; $pui < $linhasinclui; $pui++) {
-
-          db_fieldsmemory($resultinclui, $pui);
-
-          $oDaoDBPermissao->id_usuario     = $id_usuario;
-          $oDaoDBPermissao->id_item        = $id_item;
-          $oDaoDBPermissao->permissaoativa = $permissaoativa;
-          $oDaoDBPermissao->anousu         = $anodestino;
-          $oDaoDBPermissao->id_instit      = $id_instit;
-          $oDaoDBPermissao->id_modulo      = $id_modulo;
-          $oDaoDBPermissao->incluir($id_usuario,$id_item,$anodestino,$id_instit,$id_modulo);
-          if ($oDaoDBPermissao->erro_status == 0) {
-
-            $sqlerro   = true;
-            $erro_msg .= $oDaoDBPermissao->erro_msg;
-            break;
-          }
-        }
-
-        if ($sqlerro == true) {
-          break;
-        }
-      }
-    }
-
-//    if ($sqlerro == false) {
-//
-//      // deletar permissoes do ano de origem dos usuários NAO ADMINISTRADORES
-//      $dbwhere  = " anousu = {$anoorigem}                                                     ";
-//      $dbwhere .= "and not exists (select *                                                   ";
-//      $dbwhere .= "                  from db_usuarios                                         ";
-//      $dbwhere .= "                 where db_usuarios.id_usuario    = db_permissao.id_usuario ";
-//      $dbwhere .= "                   and db_usuarios.administrador = 1)                      ";
-//      $oDaoDBPermissao->excluir(null, null, null, null, null, $dbwhere);
-//      if ($oDaoDBPermissao->erro_status == 0) {
-//
-//        $sqlerro   = true;
-//        $erro_msg .= $oDaoDBPermissao->erro_msg;
-//      }
-//    }
-//
-//    if ($sqlerro == false) {
-//
-//      $sWhere               = "anousu = {$anoorigem}";
-//      $oDaoDBUsuMod->anousu = $anodestino;
-//      $oDaoDBUsuMod->alterar_where($sWhere);
-//      if ($oDaoDBUsuMod->erro_status == 0) {
-//
-//        $sqlerro   = true;
-//        $erro_msg .= $oDaoDBUsuMod->erro_msg;
-//      }
-//    }
-
-  } else {
-
-    $cldb_viradaitemlog->c35_log           = "Não existem Permissões de usuário para o exercício {$anoorigem}";
-    $cldb_viradaitemlog->c35_codarq        = 174;
-    $cldb_viradaitemlog->c35_db_viradaitem = $cldb_viradaitem->c31_sequencial;
-    $cldb_viradaitemlog->c35_data          = date("Y-m-d");
-    $cldb_viradaitemlog->c35_hora          = date("H:i");
-    $cldb_viradaitemlog->incluir(null);
-    if ($cldb_viradaitemlog->erro_status == 0) {
-
-      $sqlerro   = true;
-      $erro_msg .= $cldb_viradaitemlog->erro_msg;
-    }
-  }
-
-  DBMenu::limpaCache();
-}
-?>
+             foreach ($usuarios as $indice => $rowUsuario) {
+ 
+                 $idUsuario = $rowUsuario->id_usuario;
+ 
+                 // Termômetro de progresso (mantido igual ao legado)
+                 db_atutermometro($indice, $totalUsuarios, 'termometroitem', 1, $sMensagemTermometroItem);
+ 
+ 
+                 // 2) Busca permissões de origem para o usuário
+                 $permissoesOrigem = DB::table('configuracoes.db_permissao')
+                     ->where('id_usuario', $idUsuario)
+                     ->where('anousu', $anoorigem)
+                     ->get();
+ 
+                 // 3) Inclui no ano destino, evitando duplicar por (usuario, item, anousu)
+                 foreach ($permissoesOrigem as $permissao) {
+ 
+                     $jaExiste = DB::table('configuracoes.db_permissao')
+                         ->where('id_usuario', $permissao->id_usuario)
+                         ->where('id_item',    $permissao->id_item)
+                         ->where('anousu',     $anodestino)
+                         ->exists();
+ 
+                     if (!$jaExiste) {
+ 
+                         DB::table('configuracoes.db_permissao')->insert([
+                             'id_usuario'     => $permissao->id_usuario,
+                             'id_item'        => $permissao->id_item,
+                             'permissaoativa' => $permissao->permissaoativa,
+                             'anousu'         => $anodestino,
+                             'id_instit'      => $permissao->id_instit,
+                             'id_modulo'      => $permissao->id_modulo,
+                         ]);
+                     }
+                 }
+             } 
+         }
+ 
+         // Limpa cache de menu (mesmo comportamento do legado)
+         if (class_exists('DBMenu') && method_exists('DBMenu', 'limpaCache')) {
+             DBMenu::limpaCache();
+         }
+ 
+     } catch (\Exception $e) {
+ 
+         $sqlerro   = true;
+         $erro_msg .= "Erro ao processar permissões de usuário na virada de exercício: " . $e->getMessage();
+     }
+ }
