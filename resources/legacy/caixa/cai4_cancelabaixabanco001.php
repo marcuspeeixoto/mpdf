@@ -23,11 +23,13 @@ $oInstit = new Instituicao(db_getsession('DB_instit'));
 $userPirapora = array(2050); // Usuário(s) autorizado(s) - Prefeitura de Pirapora 
 $userCapitaoEneas = array(40);  // Usuário(s) autorizado(s) - Prefeitura de Capitão Enéas
 $userSerranopolis = array(751);  // Usuário(s) autorizado(s) - Prefeitura de Serranópolis de Minas
+$userSGRP = array(65);  // Usuário(s) autorizado(s) - Prefeitura de São Gonçalo do Rio Preto
 
 if ((db_getsession("DB_id_usuario") == 1) || 
     ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && in_array(db_getsession("DB_id_usuario"), $userPirapora)) ||
     ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMCAPITAOENEAS && in_array(db_getsession("DB_id_usuario"), $userCapitaoEneas)) || 
-    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_SERRANOPOLIS_DE_MINAS && in_array(db_getsession("DB_id_usuario"), $userSerranopolis))
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_SERRANOPOLIS_DE_MINAS && in_array(db_getsession("DB_id_usuario"), $userSerranopolis)) || 
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMSAOGONCALORIOPRETO && in_array(db_getsession("DB_id_usuario"), $userSGRP))
    ) {
 
 ?>
