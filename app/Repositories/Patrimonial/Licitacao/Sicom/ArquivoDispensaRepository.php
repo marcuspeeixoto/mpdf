@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025;
+namespace App\Repositories\Patrimonial\Licitacao\Sicom;
 
 use Illuminate\Database\Capsule\Manager as DB;
 
@@ -885,6 +885,7 @@ class ArquivoDispensaRepository
           END AS coditem,
           itemprecoreferencia.si02_vlprecoreferencia as vlCotPrecosUnitario,
           pcorcamval.pc23_quant as quantidade,
+          pcorcamval.pc23_percentualdesconto as percentual,
           manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
         FROM
           liclicitem

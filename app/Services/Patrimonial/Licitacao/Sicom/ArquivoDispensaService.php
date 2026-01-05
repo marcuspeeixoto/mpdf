@@ -1,11 +1,11 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoDispensaRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoDispensaRepository;
 use App\Services\Licitacao\Sicom\StringService;
 use Illuminate\Database\Capsule\Manager as DB;
 use GerarAM;
@@ -72,10 +72,11 @@ class ArquivoDispensaService extends GerarAM
 
         foreach ($dadosReg10 as $dadoReg10) {
 
+            $codunidadesubresp = !empty($dadoReg10->codunidsubant) ? $dadoReg10->codunidsubant : $dadoReg10->codunidadesubresp;
+
             $aCSV10['tiporegistro']                             = $this->padLeftZero($dadoReg10->tiporegistro, 2);
             $aCSV10['tipocadastro']           = 1;
             $aCSV10['codorgaoresp']                            = $this->padLeftZero($dadoReg10->codorgaoresp, 3);
-            $codunidadesubresp = !empty($dadoReg10->codunidsubant) ? $dadoReg10->codunidsubant : $dadoReg10->codunidadesubresp;
             $aCSV10['codunidadesub'] =  in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesubresp, 5); 
             $aCSV10['codunidadesubedital'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg10->codunidadesubrespestadual, 4) : '';
             $aCSV10['exerciciolicitacao']                  = $this->padLeftZero($dadoReg10->exerciciolicitacao, 4);
@@ -116,9 +117,10 @@ class ArquivoDispensaService extends GerarAM
 
                 if (!isset($aDadosAgrupados11[$sHash11])) {
 
+                    $codunidadesub = !empty($dadoReg11->codunidsubant) ? $dadoReg11->codunidsubant : $dadoReg11->codunidadesubresp;
+
                     $aCSV11['tiporegistro']                    = 11;
                     $aCSV11['codorgaoresp']                        = $this->padLeftZero($dadoReg11->codorgaoresp, 3);
-                    $codunidadesub = !empty($dadoReg11->codunidsubant) ? $dadoReg11->codunidsubant : $dadoReg11->codunidadesubresp;
                     $aCSV11['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                     $aCSV11['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg11->codunidadesubrespestadual, 4) : '';
                     $aCSV11['exerciciolicitacao']              = $this->padLeftZero($dadoReg11->exerciciolicitacao, 4);
@@ -141,16 +143,17 @@ class ArquivoDispensaService extends GerarAM
 
             foreach ($dadosReg12 as $dadoReg12) {
 
+                $codunidadesub = !empty($dadoReg12->codunidsubant) ? $dadoReg12->codunidsubant : $dadoReg12->codunidadesubresp;
+                $nroitem++;
+
                 $aCSV12['tiporegistro']                    = 12;
                 $aCSV12['codorgaoresp']                        = $this->padLeftZero($dadoReg12->codorgaoresp, 3);
-                $codunidadesub = !empty($dadoReg12->codunidsubant) ? $dadoReg12->codunidsubant : $dadoReg12->codunidadesubresp;
                 $aCSV12['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                 $aCSV12['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg12->codunidadesubrespestadual, 4) : '';
                 $aCSV12['exerciciolicitacao']              = $this->padLeftZero($dadoReg12->exerciciolicitacao, 4);
                 $aCSV12['nroprocessolicitatorio']          = substr($dadoReg12->nroprocessolicitatorio, 0, 12);
                 $aCSV12['tipoprocesso']               = $this->padLeftZero($dadoReg12->tipoprocesso, 1);
                 $aCSV12['coditem'] = substr($dadoReg12->coditem, 0, 15);
-                $nroitem++;
                 $aCSV12['nroitem'] = substr($nroitem, 0, 5);
 
                 $this->sLinha = $aCSV12;
@@ -161,9 +164,10 @@ class ArquivoDispensaService extends GerarAM
 
             foreach ($dadosReg13 as $dadoReg13) {
 
+                $codunidadesub = !empty($dadoReg13->codunidsubant) ? $dadoReg13->codunidsubant : $dadoReg13->codunidadesubresp;
+
                 $aCSV13['tiporegistro']                    = 13;
                 $aCSV13['codorgaoresp']                        = $this->padLeftZero($dadoReg13->codorgaoresp, 3);
-                $codunidadesub = !empty($dadoReg13->codunidsubant) ? $dadoReg13->codunidsubant : $dadoReg13->codunidadesubresp;
                 $aCSV13['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                 $aCSV13['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg13->codunidadesubrespestadual, 4) : '';
                 $aCSV13['exerciciolicitacao']              = $this->padLeftZero($dadoReg13->exerciciolicitacao, 4);
@@ -185,9 +189,10 @@ class ArquivoDispensaService extends GerarAM
                 if ($dadoReg14->tiporesp == 7) {
                   if ($tipoRes == 0) {
 
+                    $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
+
                     $aCSV14['tiporegistro']                    = 14;
                     $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                    $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                     $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                     $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                     $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -208,10 +213,10 @@ class ArquivoDispensaService extends GerarAM
                       if ($oDados10Preco !== null && $oDados10Preco->si01_tipocotacao != "") {
         
                         $rsResultCPF = DB::select("select z01_cgccpf from cgm where z01_numcgm =  $oDados10Preco->si01_numcgmcotacao")[0] ?? null;
-        
+                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
+
                         $aCSV14['tiporegistro']                    = 14;
                         $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                         $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                         $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                         $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -224,10 +229,10 @@ class ArquivoDispensaService extends GerarAM
                         $this->adicionaLinha();
 
                         $rsResultCPF1 = DB::select("select z01_cgccpf from cgm where z01_numcgm =  $oDados10Preco->si01_numcgmorcamento")[0] ?? null;
+                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
 
                         $aCSV14['tiporegistro']                    = 14;
                         $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                         $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                         $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                         $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -244,10 +249,11 @@ class ArquivoDispensaService extends GerarAM
                     $tipoRes = 1;
                   }
                 } else {
-        
+                    
+                    $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
+
                     $aCSV14['tiporegistro']                    = 14;
                     $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                    $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                     $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                     $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                     $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -267,10 +273,10 @@ class ArquivoDispensaService extends GerarAM
                     if ($oDados10Preco !== null && $oDados10Preco->si01_tipocotacao != "") {
 
                         $rsResultCPF = DB::select("select z01_cgccpf from cgm where z01_numcgm =  $oDados10Preco->si01_numcgmcotacao")[0] ?? null;
-        
+                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
+
                         $aCSV14['tiporegistro']                    = 14;
                         $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                         $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                         $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                         $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -283,10 +289,10 @@ class ArquivoDispensaService extends GerarAM
                         $this->adicionaLinha();
         
                         $rsResultCPF1 = DB::select("select z01_cgccpf from cgm where z01_numcgm =  $oDados10Preco->si01_numcgmorcamento")[0] ?? null;
+                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
 
                         $aCSV14['tiporegistro']                    = 14;
                         $aCSV14['codorgaoresp']                        = $this->padLeftZero($dadoReg14->codorgaoresp, 3);
-                        $codunidadesub = !empty($dadoReg14->codunidsubant) ? $dadoReg14->codunidsubant : $dadoReg14->codunidadesubresp;
                         $aCSV14['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                         $aCSV14['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg14->codunidadesubrespestadual, 4) : '';
                         $aCSV14['exerciciolicitacao']              = $this->padLeftZero($dadoReg14->exerciciolicitacao, 4);
@@ -327,6 +333,7 @@ class ArquivoDispensaService extends GerarAM
                     $oDados15->coditem = substr($dadoReg15->coditem, 0, 15);
                     $oDados15->vlcotprecosunitario = $this->sicomNumberReal($dadoReg15->vlcotprecosunitario, 4);
                     $oDados15->quantidade = $dadoReg15->quantidade;
+                    $oDados15->percentual = in_array($aCSV10['tipocriterio'],[1,2]) ? $this->sicomNumberReal($dadoReg15->percentual, 4) : '';
                     $aDadosAgrupados15[$sHash15] = $oDados15;
 
                 } else {
@@ -348,6 +355,7 @@ class ArquivoDispensaService extends GerarAM
                 $aCSV15['coditem'] = $oDadosAgrupados15->coditem;
                 $aCSV15['vlcotprecosunitario'] = $oDadosAgrupados15->vlcotprecosunitario;
                 $aCSV15['quantidade'] = $this->sicomNumberReal($oDadosAgrupados15->quantidade, 4);
+                $aCSV15['percentualdesconto'] = $oDadosAgrupados15->percentual;
 
                 $this->sLinha = $aCSV15;
                 $this->adicionaLinha();
@@ -358,9 +366,19 @@ class ArquivoDispensaService extends GerarAM
 
             foreach ($dadosReg16 as $dadoReg16) {
 
+                $codunidadesub = !empty($dadoReg16->codunidsubant) ? $dadoReg16->codunidsubant : $dadoReg16->codunidadesubresp;
+                $nrocertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->nrocertidaoregularidadeinss : "";
+                $dtemissaocertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->dataemissaocertidaoregularidadeinss : "";
+                $dtvalidadecertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->datavalidadecertidaoregularidadeinss : "";
+                $nrocertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->nrocertidaoregularidadefgts : "";
+                $dtemissaocertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->dataemissaocertidaoregularidadefgts : "";
+                $dtvalidadecertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->datavalidadecertidaoregularidadefgts : "";
+                $nrocndt = $dadoReg16->tipodocumento == 1 ? ' ' : $dadoReg16->nrocndt;
+                $dtemissaocndt = $dadoReg16->tipodocumento == 1 ? '' : $dadoReg16->dtemissaocndt;
+                $dtvalidadecndt = $dadoReg16->tipodocumento == 1 ? '' : $dadoReg16->dtvalidadecndt;
+
                 $aCSV16['tiporegistro']                    = 16;
                 $aCSV16['codorgaoresp']                        = $this->padLeftZero($dadoReg16->codorgaoresp, 3);
-                $codunidadesub = !empty($dadoReg16->codunidsubant) ? $dadoReg16->codunidsubant : $dadoReg16->codunidadesubresp;
                 $aCSV16['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                 $aCSV16['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg16->codunidadesubrespestadual, 4) : '';
                 $aCSV16['exerciciolicitacao']              = $this->padLeftZero($dadoReg16->exerciciolicitacao, 4);
@@ -368,32 +386,18 @@ class ArquivoDispensaService extends GerarAM
                 $aCSV16['tipoprocesso']               = $this->padLeftZero($dadoReg16->tipoprocesso, 1);
                 $aCSV16['tipodocumento'] = $this->padLeftZero($dadoReg16->tipodocumento, 1);
                 $aCSV16['nrodocumento'] = substr($dadoReg16->nrodocumento, 0, 14);
+                $aCSV16['nomeestrangeiro'] = "";
                 $aCSV16['nroinscricaoestadual'] = substr($dadoReg16->nroinscricaoestadual, 0, 30);
                 $aCSV16['ufinscricaoestadual'] = strlen($dadoReg16->ufinscricaoestadual) < 2 ? ' ' : substr($dadoReg16->ufinscricaoestadual, 0, 2);
-
-
-                $nrocertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->nrocertidaoregularidadeinss : "";
-                $dtemissaocertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->dataemissaocertidaoregularidadeinss : "";
-                $dtvalidadecertidaoregularidadeinss = $dadoReg16->tipodocumento == 2 ? $dadoReg16->datavalidadecertidaoregularidadeinss : "";
-                $nrocertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->nrocertidaoregularidadefgts : "";
-                $dtemissaocertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->dataemissaocertidaoregularidadefgts : "";
-                $dtvalidadecertidaoregularidadefgts = $dadoReg16->tipodocumento == 2 ? $dadoReg16->datavalidadecertidaoregularidadefgts : "";
-
                 $aCSV16['nrocertidaoregularidadeinss'] = substr($nrocertidaoregularidadeinss, 0, 30);
                 $aCSV16['dtemissaocertidaoregularidadeinss'] = $this->sicomDate($dtemissaocertidaoregularidadeinss);
                 $aCSV16['dtvalidadecertidaoregularidadeinss'] = $this->sicomDate($dtvalidadecertidaoregularidadeinss);
                 $aCSV16['nrocertidaoregularidadefgts'] = substr($nrocertidaoregularidadefgts, 0, 30);
                 $aCSV16['dtemissaocertidaoregularidadefgts'] = $this->sicomDate($dtemissaocertidaoregularidadefgts);
                 $aCSV16['dtvalidadecertidaoregularidadefgts'] = $this->sicomDate($dtvalidadecertidaoregularidadefgts);
-
-                $nrocndt = $dadoReg16->tipodocumento == 1 ? ' ' : $dadoReg16->nrocndt;
-                $dtemissaocndt = $dadoReg16->tipodocumento == 1 ? '' : $dadoReg16->dtemissaocndt;
-                $dtvalidadecndt = $dadoReg16->tipodocumento == 1 ? '' : $dadoReg16->dtvalidadecndt;
-
                 $aCSV16['nrocndt'] = substr($nrocndt, 0, 30);
                 $aCSV16['dtemissaocndt'] = $this->sicomDate($dtemissaocndt);
                 $aCSV16['dtvalidadecndt'] = $this->sicomDate($dtvalidadecndt);
-
                 $aCSV16['nrolote'] = $dadoReg16->nrolote == 0 ? ' ' : substr($dadoReg16->nrolote, 0, 4);
                 $aCSV16['coditem'] = substr($dadoReg16->coditem, 0, 15);
                 $aCSV16['quantidade'] = $this->sicomNumberReal($dadoReg16->quantidade, 4);
@@ -409,9 +413,11 @@ class ArquivoDispensaService extends GerarAM
         $dadosReg20 = $this->arquivoDispensaRepository->getDadosRegistro20($licitacoes);
 
         foreach ($dadosReg20 as $dadoReg20) {
+
+            $codunidadesub = !empty($dadoReg20->codunidsubant) ? $dadoReg20->codunidsubant : $dadoReg20->codunidadesubresp;
+
             $aCSV20['tiporegistro']                    = 20;
             $aCSV20['codorgaoresp']                        = $this->padLeftZero($dadoReg20->codorgaoresp, 3);
-            $codunidadesub = !empty($dadoReg20->codunidsubant) ? $dadoReg20->codunidsubant : $dadoReg20->codunidadesubresp;
             $aCSV20['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
             $aCSV20['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg20->codunidadesubrespestadual, 4) : '';
             $aCSV20['exerciciolicitacao']              = $this->padLeftZero($dadoReg20->exerciciolicitacao, 4);
@@ -419,7 +425,7 @@ class ArquivoDispensaService extends GerarAM
             $aCSV20['tipoprocesso']               = $this->padLeftZero($dadoReg20->tipoprocesso, 1);
             $aCSV20['tipodocumento'] = $this->padLeftZero($dadoReg20->tipodocumento, 1);
             $aCSV20['nrodocumento'] = substr($dadoReg20->nrodocumento, 0, 14);
-
+            $aCSV20['nomeestrangeiro'] = "";
             $aCSV20['datacredenciamento']                  = $this->sicomDate($dadoReg20->datacredenciamento);
             $aCSV20['nrolote']                             = $dadoReg20->nrolote == '0' ? ' ' : substr($dadoReg20->nrolote, 0, 4);
             $aCSV20['nrolote']                             = $dadoReg20->processoporlote == "1" ? $aCSV20['nrolote'] : ' ';
@@ -444,9 +450,10 @@ class ArquivoDispensaService extends GerarAM
 
         foreach ($dadosReg30 as $dadosReg30) {
 
+            $codunidadesub = !empty($dadosReg30->codunidsubant) ? $dadosReg30->codunidsubant : $dadosReg30->codunidadesubresp;
+
             $aCSV30['tiporegistro']                    = 30;
             $aCSV30['codorgaoresp']                        = $this->padLeftZero($dadosReg30->codorgaoresp, 3);
-            $codunidadesub = !empty($dadosReg30->codunidsubant) ? $dadosReg30->codunidsubant : $dadosReg30->codunidadesubresp;
             $aCSV30['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
             $aCSV30['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadosReg30->codunidadesubrespestadual, 4) : '';
             $aCSV30['exerciciolicitacao']              = $this->padLeftZero($dadosReg30->exerciciolicitacao, 4);
@@ -454,6 +461,7 @@ class ArquivoDispensaService extends GerarAM
             $aCSV30['tipoprocesso']               = $this->padLeftZero($dadosReg30->tipoprocesso, 1);
             $aCSV30['tipodocumento'] = $this->padLeftZero($dadosReg30->tipodocumento, 1);
             $aCSV30['nrodocumento'] = substr($dadosReg30->nrodocumento, 0, 14);
+            $aCSV30['nomeestrangeiro'] = "";
             $aCSV30['nrolote'] = $dadosReg30->processoporlote == 1 ? substr($dadosReg30->nrolote, 0, 4) : '';
             $aCSV30['coditem'] = $dadosReg30->processoporlote == 1 ? '' : substr($dadosReg30->coditem, 0, 15);
             $aCSV30['percdesconto']       = $this->sicomNumberReal($dadosReg30->percdesconto, 2);
@@ -466,9 +474,9 @@ class ArquivoDispensaService extends GerarAM
 
         foreach ($dadosReg40 as $dadosReg40) {
 
+            $codunidadesub = !empty($dadosReg40->codunidsubant) ? $dadosReg40->codunidsubant : $dadosReg40->codunidadesubresp;
             $aCSV40['tiporegistro']                    = 40;
             $aCSV40['codorgaoresp']                        = $this->padLeftZero($dadosReg40->codorgaoresp, 3);
-            $codunidadesub = !empty($dadosReg40->codunidsubant) ? $dadosReg40->codunidsubant : $dadosReg40->codunidadesubresp;
             $aCSV40['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
             $aCSV40['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadosReg40->codunidadesubrespestadual, 4) : '';
             $aCSV40['exerciciolicitacao']              = $this->padLeftZero($dadosReg40->exerciciolicitacao, 4);
@@ -476,6 +484,7 @@ class ArquivoDispensaService extends GerarAM
             $aCSV40['tipoprocesso']               = $this->padLeftZero($dadosReg40->tipoprocesso, 1);
             $aCSV40['tipodocumento'] = $this->padLeftZero($dadosReg40->tipodocumento, 1);
             $aCSV40['nrodocumento'] = substr($dadosReg40->nrodocumento, 0, 14);
+            $aCSV40['nomeestrangeiro'] = "";
             $aCSV40['nrolote'] = $dadosReg40->processoporlote == 1 ? substr($dadosReg40->nrolote, 0, 4) : '';
             $aCSV40['coditem'] = $dadosReg40->processoporlote == 1 ? '' : substr($dadosReg40->coditem, 0, 15);
 
@@ -502,10 +511,10 @@ class ArquivoDispensaService extends GerarAM
 
             if (!isset($aDadosAgrupados50[$sHash50])) {
 
+                $codunidadesub = !empty($dadosReg50->codunidsubant) ? $dadosReg50->codunidsubant : $dadosReg50->codunidadesubresp;
 
                 $aCSV50['tiporegistro']                    = 50;
                 $aCSV50['codorgaoresp']                        = $this->padLeftZero($dadosReg50->codorgaoresp, 3);
-                $codunidadesub = !empty($dadosReg50->codunidsubant) ? $dadosReg50->codunidsubant : $dadosReg50->codunidadesubresp;
                 $aCSV50['codunidadesubresp'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codunidadesub, 5);
                 $aCSV50['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadosReg50->codunidadesubrespestadual, 4) : '';
                 $aCSV50['exercicioprocesso']              = $this->padLeftZero($dadosReg50->exercicioprocesso, 4);

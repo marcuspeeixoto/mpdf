@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025;
+namespace App\Repositories\Patrimonial\Licitacao\Sicom;
 
 use Illuminate\Database\Capsule\Manager as DB;
 

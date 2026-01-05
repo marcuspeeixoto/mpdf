@@ -1,11 +1,11 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoHomolicRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoHomolicRepository;
 use GerarAM;
 use stdClass;
 
@@ -49,16 +49,18 @@ class ArquivoHomolicService extends GerarAM
 
         foreach ($dadosReg10 as $dadoReg10) {
 
+            $codUnidadeSub = !empty($dadoReg10->codunidsubant) ? $dadoReg10->codunidsubant : $dadoReg10->codunidadesubresp;
+
             $aCSV10['tiporegistro']          = $this->padLeftZero('10', 2);
             $aCSV10['tipocadastro']          = "1";
             $aCSV10['codorgao']              = $this->padLeftZero($dadoReg10->codorgaoresp, 3);
-            $codUnidadeSub = !empty($dadoReg10->codunidsubant) ? $dadoReg10->codunidsubant : $dadoReg10->codunidadesubresp;
             $aCSV10['codunidadesub'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codUnidadeSub, 5);
             $aCSV10['codunidadesubrespestadual'] =in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dadoReg10->codunidadesubrespestadual,4) : '';
             $aCSV10['exerciciolicitacao']             = $this->padLeftZero($dadoReg10->exerciciolicitacao, 4);
             $aCSV10['nroprocessolicitatorio']             = substr($dadoReg10->nroprocessolicitatorio, 0, 12);
             $aCSV10['tipodocumento']       = $this->padLeftZero($dadoReg10->tipodocumento, 1);
             $aCSV10['nrodocumento']           = substr($dadoReg10->nrodocumento, 0, 14);
+            $aCSV10['nomeestrangeiro']           = "";
             $aCSV10['nrolote']                = substr($dadoReg10->nrolote, 0, 4);
             $aCSV10['coditem']               = substr($dadoReg10->coditem, 0, 15);
             $aCSV10['quantidade']   = $this->sicomNumberReal($dadoReg10->quantidade, 4);
@@ -110,9 +112,9 @@ class ArquivoHomolicService extends GerarAM
             $aCSV20['codunidadesubrespestadual'] = $oDadosAgrupados->codunidadesubrespestadual == '' ? '' : $this->padLeftZero($oDadosAgrupados->codunidadesubrespestadual, 4);   
             $aCSV20['exerciciolicitacao']             = $this->padLeftZero($oDadosAgrupados->exerciciolicitacao, 4);
             $aCSV20['nroprocessolicitatorio']             = substr($oDadosAgrupados->nroprocessolicitatorio, 0, 12);
-
             $aCSV20['tipodocumento']       = $this->padLeftZero($oDadosAgrupados->tipodocumento, 1);
             $aCSV20['nrodocumento']           = substr($oDadosAgrupados->nrodocumento, 0, 14);
+            $aCSV20['nomeestrangeiro']           = "";
             $aCSV20['nrolote']                = substr($oDadosAgrupados->nrolote, 0, 4);
             $aCSV20['coditem']               = substr($oDadosAgrupados->coditem, 0, 15);
             $aCSV20['percdesconto']   = $this->sicomNumberReal($oDadosAgrupados->percdesconto, 2);
@@ -163,9 +165,9 @@ class ArquivoHomolicService extends GerarAM
             $aCSV30['codunidadesubrespestadual'] = $oDadosAgrupados->codunidadesubrespestadual == '' ? '' : $this->padLeftZero($oDadosAgrupados->codunidadesubrespestadual, 4);    
             $aCSV30['exerciciolicitacao']             = $this->padLeftZero($oDadosAgrupados->exerciciolicitacao, 4);
             $aCSV30['nroprocessolicitatorio']             = substr($oDadosAgrupados->nroprocessolicitatorio, 0, 12);
-
             $aCSV30['tipodocumento']       = $this->padLeftZero($oDadosAgrupados->tipodocumento, 1);
             $aCSV30['nrodocumento']           = substr($oDadosAgrupados->nrodocumento, 0, 14);
+            $aCSV30['nomeestrangeiro']           = "";
             $aCSV30['nrolote']                = substr($oDadosAgrupados->nrolote, 0, 4);
             $aCSV30['coditem']               = substr($oDadosAgrupados->coditem, 0, 15);
             $aCSV30['perctaxaadm']   = $this->sicomNumberReal($oDadosAgrupados->perctaxaadm, 2);

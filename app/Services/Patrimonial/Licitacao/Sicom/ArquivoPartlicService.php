@@ -1,49 +1,46 @@
 <?php
 
 
-namespace App\Services\Licitacao\Sicom\Ano2025;
+namespace App\Services\Licitacao\Sicom;
 
 require_once("model/contabilidade/arquivos/sicom/mensal/geradores/GerarAM.model.php");
 
-use App\Repositories\Patrimonial\Licitacao\Sicom\Ano2025\ArquivoParelicRepository;
+use App\Repositories\Patrimonial\Licitacao\Sicom\ArquivoPartlicRepository;
 use GerarAM;
 
-class ArquivoParelicService extends GerarAM
+class ArquivoPartlicService extends GerarAM
 {
 
     /**
-     * @var ArquivoParelicRepository
+     * @var ArquivoPartlicRepository
      */
-    private $arquivoParelicRepository;
+    private $arquivoPartlicRepository;
 
     public function __construct()
     {
-        $this->arquivoParelicRepository = new ArquivoParelicRepository();
+        $this->arquivoPartlicRepository = new ArquivoPartlicRepository();
     }
 
     public function gerarArquivo($licitacoes)
     {
-
-        $this->sArquivo = "tmp/PARELIC";
+        $this->sArquivo = "tmp/PARTLIC";
         $this->abreArquivo();
 
         if (empty($licitacoes)) {
             $aCSV10 = array();
             $aCSV10['tiporegistro'] = '99';
             $this->sLinha = $aCSV10;
-            $this->abreArquivo();
             $this->adicionaLinha();
             $this->fechaArquivo();
             return;
         }
 
         $aCSV = array();
-  
 
         $tiposOrgaos = ["50","51","52","53","54","55","56","57","58"];
         $tipoOrgao = db_gettipoinstit(db_getsession('DB_instit'));
 
-        $dados = $this->arquivoParelicRepository->getDados($licitacoes);
+        $dados = $this->arquivoPartlicRepository->getDados($licitacoes);
 
         if (empty($dados)) {
             $aCSV['tiporegistro'] = '99';
@@ -55,17 +52,19 @@ class ArquivoParelicService extends GerarAM
 
         foreach ($dados as $dado) {
 
+            $codUnidadeSub = !empty($dado->codunidsubant)
+                ? $dado->codunidsubant
+                : (!empty($dado->codunidadesubresp) ? $dado->codunidadesubresp : '00000');
+
             $aCSV['tiporegistro']          = $this->padLeftZero('10', 2);
             $aCSV['codorgao']         =  $this->padLeftZero($dado->codorgaoresp, 3);
-            $codUnidadeSub = !empty($dado->codunidsubant) ? $dado->codunidsubant : $dado->codunidadesubresp;
             $aCSV['codunidadesub'] = in_array($tipoOrgao, $tiposOrgaos) ? '' : $this->padLeftZero($codUnidadeSub, 5);
-            $aCSV['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dado->codunidadesubrespestadual, 4) : '';   
+            $aCSV['codunidadesubrespestadual'] = in_array($tipoOrgao, $tiposOrgaos) ? $this->padLeftZero($dado->codunidadesubrespestadual, 4) : '';            
             $aCSV['exerciciolicitacao']             = $this->padLeftZero($dado->exerciciolicitacao, 4);
             $aCSV['nroprocessolicitatorio']             = substr($dado->nroprocessolicitatorio, 0, 12);
-            $aCSV['dataparecer']           = $this->sicomDate($dado->dataparecer);
-            $aCSV['tipoparecer']            = $this->padLeftZero($dado->tipoparecer, 1);
-            $aCSV['descricaoparecer']      = $dado->tipoparecer == "4" ? $dado->descricaoparecer : '';
-            $aCSV['nrocpf']            = $this->padLeftZero($dado->nrocpf, 11);
+            $aCSV['tipodocumento']           = $this->padLeftZero($dado->tipodocumento, 1);
+            $aCSV['nrodocumento'] = substr($dado->nrodocumento, 0, 14);
+            $aCSV['nomeestrangeiro'] = "";
 
             $this->sLinha = $aCSV;
             $this->adicionaLinha();
