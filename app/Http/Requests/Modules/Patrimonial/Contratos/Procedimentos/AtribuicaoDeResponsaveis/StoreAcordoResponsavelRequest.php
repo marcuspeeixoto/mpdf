@@ -55,10 +55,6 @@ class StoreAcordoResponsavelRequest extends FormRequest
     {
         $validator->after(function ($validator) {
 
-            if ($validator->fails()) {
-                return;
-            }
-
             $existeConflito = AcordoResponsavel::where('ar101_acordo', $this->ar101_acordo)
                 ->where('ar101_responsavel', $this->z01_numcgm)
                 ->where('ar101_tipo', $this->ar101_tipo)
