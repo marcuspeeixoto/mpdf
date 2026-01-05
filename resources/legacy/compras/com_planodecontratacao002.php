@@ -464,6 +464,7 @@
             <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
                 <?php $component->render('inputs/text/simple', [
                     'id'          => 'mpcpc01_qtdd',
+                    'type'        => 'number',
                     'placeholder' => '',
                     'name'        => 'mpcpc01_qtdd',
                     'label'       => StringHelper::convertToUtf8('Qtd.:'),
@@ -634,11 +635,11 @@
         observer.observe(wrapper, { childList: true, subtree: true });
     })
 
-    new Cleave('#mpcpc01_qtdd', {
-        numeral: true,
-        numeralDecimalScale: 0,
-        numeralThousandsGroupStyle: 'none'
-    });
+    // new Cleave('#mpcpc01_qtdd', {
+    //     numeral: true,
+    //     numeralDecimalScale: 0,
+    //     numeralThousandsGroupStyle: 'none'
+    // });
 
     new Cleave('#mpcpc01_vlrunit', {
         numeral: true,
@@ -1103,10 +1104,9 @@
         rows.forEach(row => {
             itens.push({
                 mpc02_codmater: row.cells[2],
-                mpcpc01_qtdd: row.cells[6],
-                mpcpc01_vlrunit: row.cells[7],
-                mpcpc01_vlrtotal: row.cells[8],
-                o56_codele: row.cells[row.cells.length - 13],
+                mpcpc01_qtdd: row.cells[5],
+                mpcpc01_vlrunit: row.cells[6],
+                mpcpc01_vlrtotal: row.cells[7],
                 mpc02_codigo: row.cells[row.cells.length - 12],
                 mpc02_categoria: row.cells[row.cells.length - 11],
                 mpc02_depto: row.cells[row.cells.length - 10],

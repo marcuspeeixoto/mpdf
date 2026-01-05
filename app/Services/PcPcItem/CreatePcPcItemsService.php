@@ -41,7 +41,7 @@ class CreatePcPcItemsService{
                         $value['mpc02_catalogo'],
                         $value['mpc02_tproduto'],
                         $value['mpc02_subgrupo'],
-                        $value['o56_codele']
+                        // $value['o56_codele']
                     );
 
                     if(empty($pcPlanoContratacaoItem)){
@@ -54,7 +54,7 @@ class CreatePcPcItemsService{
                                 'mpc02_catalogo'  => $value['mpc02_catalogo'],
                                 'mpc02_tproduto'  => $value['mpc02_tproduto'],
                                 'mpc02_subgrupo'  => $value['mpc02_subgrupo'],
-                                'mpc02_codele'    => $value['o56_codele']
+                                // 'mpc02_codele'    => $value['o56_codele']
                             ]
                         );
                     }
@@ -64,15 +64,15 @@ class CreatePcPcItemsService{
                     $pcPlanoContratacaoItem = $this->pcPcItemRepository->getByCodigo($value['mpc02_codigo']);
                 }
 
-                if(empty($pcPlanoContratacaoItem->mpc02_codele)){
-                    $this->pcPcItemRepository->update(
-                        $pcPlanoContratacaoItem->mpc02_codigo, 
-                        [
-                            'mpc02_codele' => $value['o56_codele']
-                        ]
-                    );
-                    $pcPlanoContratacaoItem = $this->pcPcItemRepository->getByCodigo($value['mpc02_codigo']);
-                }
+                // if(empty($pcPlanoContratacaoItem->mpc02_codele)){
+                //     $this->pcPcItemRepository->update(
+                //         $pcPlanoContratacaoItem->mpc02_codigo, 
+                //         [
+                //             'mpc02_codele' => $value['o56_codele']
+                //         ]
+                //     );
+                //     $pcPlanoContratacaoItem = $this->pcPcItemRepository->getByCodigo($value['mpc02_codigo']);
+                // }
 
                 $pcPlanoContratacaoPcItem = $this->pcPlanoContratacaoPcPcItem->find($pcPlanoContratacao->mpc01_codigo, $pcPlanoContratacaoItem->mpc02_codigo);
                 if(empty($pcPlanoContratacaoPcItem)){
