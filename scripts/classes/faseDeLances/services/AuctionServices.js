@@ -25,9 +25,9 @@ export class AuctionServices {
      * Ela também lida com possíveis erros e alterna o estado de carregamento.
      *
      * @param {boolean} ignoreCache - Indica se o cache deve ser ignorado na requisição. 
-     *                                O padrão é `false`, ou seja, utiliza o cache.
+     *                                O padrão é `true`, ou seja, utiliza o cache.
      */
-    async fetchSuppliers(ignoreCache = false) {
+    async fetchSuppliers(ignoreCache = true) {
         try {
             let tipojulg = GetValuesUi.getTypeJulg();
             let response = await this.judgmentFetch.fetchSuppliers(routeObterFornecedoresProposta, ignoreCache, tipojulg);

@@ -717,7 +717,6 @@ class LicilicitemRepository
             'cgm.z01_cgccpf',
             'cgm.z01_nome',
             'licproposta.l224_codigo',
-            'licproposta.l224_vlrun'
         ]);
 
         if (!empty($valorDeReferencia)) {
@@ -760,8 +759,8 @@ class LicilicitemRepository
                 'pcorcamforne.pc21_orcamforne',
                 'cgm.z01_cgccpf',
                 'cgm.z01_nome',
-                'licproposta.l224_sequencial',
-                'licproposta.l224_vlrun'
+                DB::raw('MIN(licproposta.l224_sequencial) AS l224_sequencial'),
+                DB::raw('SUM(licproposta.l224_valor) AS l224_vlrun')
             )
             ->join('licitacao.liclicitemlote', 'liclicitemlote.l04_liclicitem', '=', 'liclicitem.l21_codigo')
             ->join('licitacao.liclicita', 'liclicita.l20_codigo', '=', 'liclicitem.l21_codliclicita')
@@ -782,8 +781,8 @@ class LicilicitemRepository
                     ->on('licitacao.licproposta.l224_propitem', '=', 'licitacao.liclicitem.l21_codpcprocitem');
             })
             ->join('protocolo.cgm', 'cgm.z01_numcgm', '=', 'pcorcamforne.pc21_numcgm')
-            ->where('liclicita.l20_codigo', '=', $codigoLicitacao)
-            ->where('liclicitemlote.l04_numerolote', '=', $numeroLoteCodigo)
+            ->where('liclicita.l20_codigo', $codigoLicitacao)
+            ->where('liclicitemlote.l04_numerolote', $numeroLoteCodigo)
             ->where(function($query) {
                 $query->whereNotIn('julgfornelic.l38_julgfornelicstatus', [2, 3])
                     ->orWhereNull('julgfornelic.l38_julgfornelicstatus');
@@ -795,41 +794,42 @@ class LicilicitemRepository
                 'liclicitemlote.l04_numerolote',
                 'pcorcamforne.pc21_orcamforne',
                 'cgm.z01_cgccpf',
-                'cgm.z01_nome',
-                'licproposta.l224_sequencial',
-                'licproposta.l224_vlrun'    
+                'cgm.z01_nome'
             ]);
 
             
         if (!empty($valorDeReferencia)) {
-            $query->whereBetween('licitacao.licproposta.l224_vlrun', [
-                DB::raw('(CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL) / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL)) * (1 - (CAST(' . $valorDeReferencia . ' AS DECIMAL) / CAST(100 AS DECIMAL)))'),
-                DB::raw('(CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL) / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL)) * (1 + (CAST(' . $valorDeReferencia . ' AS DECIMAL) / CAST(100 AS DECIMAL)))')
-            ]);
+            $query->havingRaw("
+                SUM(licproposta.l224_valor) BETWEEN
+                (
+                    (CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL)
+                    / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL))
+                    * (1 - (CAST(? AS DECIMAL) / 100))
+                )
+                AND
+                (
+                    (CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL)
+                    / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL))
+                    * (1 + (CAST(? AS DECIMAL) / 100))
+                )
+            ", [$valorDeReferencia, $valorDeReferencia]);
         }
 
         $query->orderByRaw("
                 CASE 
-                    WHEN licproposta.l224_sequencial IS NULL AND licproposta.l224_vlrun IS NULL THEN 0 
-                    ELSE 1 
+                    WHEN MIN(licproposta.l224_sequencial) IS NULL THEN 0
+                    ELSE 1
                 END
             ")
             ->orderByRaw("
-                CASE 
-                    WHEN licproposta.l224_sequencial IS NULL AND licproposta.l224_vlrun IS NULL THEN cgm.z01_nome
+                CASE
+                    WHEN MIN(licproposta.l224_sequencial) IS NULL THEN cgm.z01_nome
                     ELSE NULL
                 END ASC
             ")
-            ->orderByDesc(DB::raw("
-                CASE 
-                    WHEN licproposta.l224_sequencial IS NOT NULL AND licproposta.l224_vlrun IS NOT NULL 
-                    THEN licproposta.l224_vlrun 
-                    ELSE NULL 
-                END
-            "));
-            
+            ->orderByRaw('SUM(licproposta.l224_valor) DESC');
 
-        return $query->get();
+            return $query->get();
     }
 
     public function getProposalSupplier($codigoLicitacao, $codigoLicitacaoItem, $codigoOrcamforne)

@@ -774,7 +774,7 @@ class cl_rhrubricas
                 $this->erro_status = "0";
                 return false;
             } else {
-                $sql  .= $virgula . " rh27_codincidprev = '{$this->rh27_codincidprev}' ";
+                $sql  .= $virgula . " rh27_codincidprev = {$this->rh27_codincidprev} ";
             }
         }
         if (trim($this->rh27_codincidirrf) != "" || isset($GLOBALS["HTTP_POST_VARS"]["rh27_codincidirrf"])) {
