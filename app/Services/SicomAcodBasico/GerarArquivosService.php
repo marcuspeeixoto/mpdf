@@ -107,11 +107,11 @@ class GerarArquivosService extends GerarAM{
           $filePaths[] = 'ITEM';
           $zip->addFile('tmp/'.$remessa.'/ITEM.csv', 'ITEM.csv');
         }
-        if(in_array('PESSOA', $data->itens)){
+        /*if(in_array('PESSOA', $data->itens)){
           $generatePESSOA99 = $this->generateFilePESSOA($remessa, $data->instit, $data->l228_datainicial, $data->l228_datafim);
           $filePaths[] = 'PESSOA';
           $zip->addFile('tmp/'.$remessa.'/PESSOA.csv', 'PESSOA.csv');
-        }
+        }*/
 
         $zip->close();
 
@@ -173,7 +173,6 @@ class GerarArquivosService extends GerarAM{
         $aCSV['exercicioReferencia'] = $this->padLeftZero($anousu, 4);
         $aCSV['dataGeracao']         = $this->sicomDate(date("Y-m-d"));
         $aCSV['codControleRemessa']  = $codcontrole;
-        $aCSV['codSeqRemessa']       = $remessa;
 
         $this->sLinha = $aCSV;
         $this->adicionaLinha();
