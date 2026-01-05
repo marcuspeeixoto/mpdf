@@ -90,7 +90,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if (empty($acordoCodigo)) {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('O código do acordo não foi informado.')
+                    'O código do acordo não foi informado.'
                 );
             }
 
@@ -104,7 +104,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if (!$oAcordo) {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('Nenhum contrato correspondente foi encontrado para o codigo informado.')
+                    'Nenhum contrato correspondente foi encontrado para o codigo informado.'
                 );
             }
 
@@ -198,7 +198,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if ($q === '') {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('O filtro de pesquisa não foi informado.')
+                    'O filtro de pesquisa não foi informado.'
                 );
             }
 
@@ -248,7 +248,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if ($cgmCodigo === '') {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('O código do CGM não foi informado.')
+                    'O código do CGM não foi informado.'
                 );
             }
 
@@ -258,7 +258,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if (!$oCgm) {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('Nenhum registro de CGM válido foi encontrado.')
+                    'Nenhum registro de CGM válido foi encontrado.'
                 );
             }
             
@@ -344,7 +344,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
 
             if ($q === '') {
                 throw new \Exception(
-                    StringHelper::convertToUtf8('O filtro de pesquisa não foi informado.')
+                    'O filtro de pesquisa não foi informado.'
                 );
             }
 

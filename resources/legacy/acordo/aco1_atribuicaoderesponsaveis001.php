@@ -143,7 +143,7 @@
                     'size'                  => 'md',
                     'inputChangeFunction'   => 'getCgm',
                     'required'              => true,
-                    'delay'                 => 400
+                    'delay'                 => 2500
                 ]) ?>
             </div>
 
