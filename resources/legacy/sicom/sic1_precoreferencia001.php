@@ -38,6 +38,27 @@ $sql = "select pc30_prazoent from pcparam where pc30_instit = ".db_getsession('D
 $oParam = db_query($sql);
 $aParamCompras = db_utils::getCollectionByRecord($oParam);
 
+$sqlPrecoReferenciaProcessoCompras = "select
+        itemprecoreferencia.si02_sequencial
+    from
+        sicom.itemprecoreferencia
+    join compras.pcorcamitem on
+        pc22_orcamitem = si02_itemproccompra
+    join compras.pcorcamitemproc on
+        pc31_orcamitem = pc22_orcamitem
+    join compras.pcprocitem on
+        pc81_codprocitem = pc31_pcprocitem
+    where
+        pc81_codproc = {$si01_processocompra}";
+
+$getPrecoReferenciaProcessoCompras = db_query($sqlPrecoReferenciaProcessoCompras);
+
+if (pg_numrows($getPrecoReferenciaProcessoCompras) > 0) {
+    $msg = "O processo de compras {$si01_processocompra} já se encontra referenciado em um preço de referência, verifique.";
+    unset($incluir);
+    db_msgbox($msg);
+}
+
 if (isset($incluir)) {
     db_inicio_transacao();
     $clprecoreferencia->si01_tipoCotacao  = 3;
