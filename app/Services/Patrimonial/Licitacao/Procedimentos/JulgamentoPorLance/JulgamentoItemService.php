@@ -134,7 +134,7 @@ class JulgamentoItemService
      * 
      * @return \Illuminate\Support\Collection A coleção de resultados da consulta.
      */
-    public function obterListaDeFornecedoresEProposta($liclicitaCodigo, $liclicitemCodigo, $valorDeReferencia = null, $ignorarCache = false)
+    public function obterListaDeFornecedoresEProposta($liclicitaCodigo, $liclicitemCodigo, $valorDeReferencia = null, $ignorarCache = true)
     {
         try {
 
@@ -153,7 +153,7 @@ class JulgamentoItemService
         }
     }
 
-    public function obterListaDeFornecedores($liclicitaCodigo, $liclicitemCodigo, $valorDeReferencia = null, $ignorarCache = false)
+    public function obterListaDeFornecedores($liclicitaCodigo, $liclicitemCodigo, $valorDeReferencia = null, $ignorarCache = true)
     {
         try {
 
@@ -267,7 +267,7 @@ class JulgamentoItemService
      * 
      * @throws JulgamentoException Se não for possível encontrar um fornecedor válido.
      */
-    public function obterProximoFornecedorParaLance($liclicitaCodigo, $liclicitemCodigo, $julgItemCodigo = null, $valorDeReferencia = null, $ignorarCache = false,  $list = null)
+    public function obterProximoFornecedorParaLance($liclicitaCodigo, $liclicitemCodigo, $julgItemCodigo = null, $valorDeReferencia = null, $ignorarCache = true,  $list = null)
     {
         try {
 

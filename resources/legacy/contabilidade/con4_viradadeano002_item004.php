@@ -25,6 +25,8 @@
  *                                licenca/licenca_pt.txt 
  */
 
+ use Illuminate\Support\Facades\DB;
+
 // Para garantir que nao houve erros em outros itens
 if ($sqlerro == false) {
   // NUMERAÇÃO EMPENHO
@@ -117,15 +119,39 @@ if ($sqlerro == false) {
   
   if ($sqlerro == false) {
   	
-    $oDaoEmpParametro             = db_utils::getDao("empparametro");
-    
-    $oDaoEmpParametro->e30_codemp = '0';
-    $oDaoEmpParametro->e39_anousu = $anodestino;
-    $oDaoEmpParametro->alterar($oDaoEmpParametro->e39_anousu);
-    if ($oDaoEmpParametro->erro_status == 0) {
-    	
-      $sqlerro  = true;
-      $erro_msg = $oDaoEmpParametro->erro_msg;
+    // Verifica se existe registro para o ano de destino
+    $registroDestino = DB::table('empparametro')->where('e39_anousu', $anodestino)->first();
+
+    if ($registroDestino) {
+      // Atualiza o registro existente para o ano de destino
+      $updated = DB::table('empparametro')
+        ->where('e39_anousu', $anodestino)
+        ->update(['e30_codemp' => '0']);
+      if (!$updated) {
+        $sqlerro  = true;
+        $erro_msg = "Erro ao atualizar dados em empparametro para o ano {$anodestino}.";
+      }
+    } else {
+      // Busca registro do ano de origem para clonar
+      $registroOrigem = DB::table('empparametro')->where('e39_anousu', $anoorigem)->first();
+
+      if ($registroOrigem) {
+        // Copia todos campos do registro de origem, ajustando o ano de uso e codemp
+        $dataToInsert = (array) $registroOrigem;
+        $dataToInsert['e39_anousu'] = $anodestino;
+        $dataToInsert['e30_codemp'] = '0';
+        unset($dataToInsert['id']); // Remove chave primária se necessário
+
+        $inserted = DB::table('empparametro')->insert($dataToInsert);
+
+        if (!$inserted) {
+          $sqlerro  = true;
+          $erro_msg = "Erro ao inserir dados em empparametro para o ano {$anodestino}.";
+        }
+      } else {
+        $sqlerro  = true;
+        $erro_msg = "Não existe registro de empparametro para o ano de origem {$anoorigem}.";
+      }
     }
   }
 }

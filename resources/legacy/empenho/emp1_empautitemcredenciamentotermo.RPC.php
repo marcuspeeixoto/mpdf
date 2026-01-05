@@ -115,7 +115,7 @@ switch ($_POST["action"]) {
 
 
                 if($pc01_unid != ""){
-                    $desabilitarUnidade = "disabled style='background-color: #DEB887;'";
+                    $desabilitarUnidade = "disabled style='border:none;text-align:center;'";
                 }
 
                 $selectunid = "";
@@ -140,38 +140,40 @@ switch ($_POST["action"]) {
                 }
                 $pc01_descrmater = utf8_encode($oDados->pc01_descrmater);
 
+                $disabledItemAutorizado = pg_numrows($resultEmpAutItem) > 0 ? "disabled" : "";
+
                 $desabilitarCheckbox = ($qtd_disponivel < 0)
                     ? "disabled style='background-color: #DEB887;'"
                     : "";
 
+                $styleInputValor = ($oDados->pc11_servicoquantidade == "t")
+                    ? "disabled style='width: 100%;text-align:center background-color: #DEB887;'"
+                    : "$disabledItemAutorizado style='width: 100%;text-align:center'";
+
+                $styleInputQuantidade = ($oDados->pc11_servicoquantidade == "f")
+                    ? "disabled style='width: 100%;text-align:center background-color: #DEB887;'"
+                    : "$disabledItemAutorizado style='width: 100%;text-align:center'";
+
                 $itemRows  = array();
+
                 $itemRows[] = "<input $desabilitarCheckbox type='checkbox' id='checkbox_{$oDados->pc01_codmater}' name='checkbox_{$oDados->pc01_codmater}'>";
                 $itemRows[] = $oDados->pc11_seq;
                 $itemRows[] = $oDados->pc01_codmater;
-                $itemRows[] = "<input type='text' title='{$pc01_descrmater}' value='{$pc01_descrmater}' readonly style='background-color: #DEB887; width: 300px' />";
+                $itemRows[] = "<input title='$pc01_descrmater' readonly style='width: 100%;border:none;text-align:center;' type='text' readonly value='$pc01_descrmater' />";
                 $itemRows[] = $selectunid;
-                if($oDados->pc01_servico == "f"){
-                    $vlr_disponivel = $oDados->pc23_vlrun * $qtd_disponivel;
-                    $itemRows[] = "<input type='text' id='qtddisponivel_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlrdisponivel_{$oDados->pc01_codmater}' value='".number_format($vlr_disponivel, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlr_{$oDados->pc01_codmater}' value='".number_format($oDados->pc23_vlrun, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='qtd_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' onkeyup='js_calcula(this)' maxlength='10' style='width: 80px' />";                }
-                if($oDados->pc01_servico == "t" && $oDados->pc11_servicoquantidade == "f"){
-                    $itemRows[] = "<input type='text' id='qtddisponivel_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlrdisponivel_{$oDados->pc01_codmater}' value='".number_format($vlr_disponivel, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlr_{$oDados->pc01_codmater}' value='".number_format($vlr_disponivel, 2, ',', '')."' onkeyup='js_calculaVrUnit(this)' style='width: 80px' />";
-                    $itemRows[] = "<input type='text' id='qtd_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' onkeyup='js_calcula(this)' maxlength='10' readonly style='background-color: #DEB887; width: 80px' />";
-                }
-                if($oDados->pc01_servico == "t" && $oDados->pc11_servicoquantidade == "t"){
-                    $itemRows[] = "<input type='text' id='qtddisponivel_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlrdisponivel_{$oDados->pc01_codmater}' value='".number_format($vlr_total, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='vlr_{$oDados->pc01_codmater}' value='".number_format($oDados->pc23_vlrun, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                    $itemRows[] = "<input type='text' id='qtd_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' onkeyup='js_calcula(this)' maxlength='10' style='width: 80px' />";
-                }
-
-                $itemRows[] = "<input type='text' id='total_{$oDados->pc01_codmater}' value='".number_format($vlr_total, 2, ',', '')."' readonly style='background-color: #DEB887; width: 80px' />";
-                $itemRows[] = "<input style='display: none;' type='text' id='servicoquantidade_{$oDados->pc01_codmater}' value='{$oDados->pc11_servicoquantidade}' width: 80px' />";
+                $qtdsolicitaca = pg_numrows($resultEmpAutItem) > 0 ? $oDadosEmpAutItem->e55_quant : $qtd_disponivel;
+                $valorunitario =  pg_numrows($resultEmpAutItem) > 0 ? $oDadosEmpAutItem->e55_vlrun : $oDados->pc23_vlrun;
+                $vlr_total = pg_numrows($resultEmpAutItem) > 0 ? $oDadosEmpAutItem->e55_vltot : $vlr_total;
+                $itemRows[] = "<input readonly style='width: 100%;border:none;text-align:center;' type='text' readonly id='qtd_{$oDados->pc01_codmater}' value='".number_format($qtdsolicitaca, 2, ',', '')."' onkeyup='js_calcula(this)' />";
+                $itemRows[] = "<input readonly style='width: 100%;border:none;text-align:center;' type='text' id='qtddisponivel_{$oDados->pc01_codmater}' value='".number_format($qtd_disponivel, 2, ',', '')."' />";
+                $itemRows[] = "<input readonly style='width: 100%;border:none;text-align:center;' type='text' id='vlrdisponivel_{$oDados->pc01_codmater}' value='".number_format($vlr_total, 2, ',', '')."' />";
+                $itemRows[] = "<input onkeyup='js_calculaVrUnit(this)'; $styleInputValor type='text' id='vlr_{$oDados->pc01_codmater}' value='".number_format($valorunitario, 2, ',', '')."'  />";
+                $itemRows[] = "<input onkeyup='js_calcula($oDados->pc01_codmater)'; $styleInputQuantidade type='text' id='qtddautorizar_{$oDados->pc01_codmater}' value='".number_format($qtdsolicitaca, 2, ',', '')."' />";
+                $itemRows[] = "<input readonly style='width: 100%;border:none;text-align:center;' type='text' id='total_{$oDados->pc01_codmater}' value='".number_format($vlr_total, 2, ',', '')."'/>";
+                $itemRows[] = "<input style='display: none;' type='text' id='servicoquantidade_{$oDados->pc01_codmater}' value='{$oDados->pc11_servicoquantidade}' />";
+                $itemRows[] = pg_numrows($resultEmpAutItem) > 0 ? '#c0c0c0' : '#ffffff';
                 $employeeData[] = $itemRows;
+
             }
 
             $oRetorno = array(
@@ -401,7 +403,7 @@ switch ($_POST["action"]) {
 
         $cl_credenciamentosaldo = new cl_credenciamentosaldo();
 
-        $rsCredenciamentoSaldo = $cl_credenciamentosaldo->sql_record($cl_credenciamentosaldo->sql_query(null, "l213_sequencial", null, "l213_licitacao = {$licitacao} and l213_contratado = {$fornecedor} and l213_item = " . $item['id']));
+        $rsCredenciamentoSaldo = $cl_credenciamentosaldo->sql_record($cl_credenciamentosaldo->sql_query(null, "l213_sequencial", null, "l213_autori =" . $_POST['autori'] .  " and l213_item = " . $item['id']));
 
         $oDadosCredenciamentoSaldo = db_utils::fieldsMemory($rsCredenciamentoSaldo, 0);
 

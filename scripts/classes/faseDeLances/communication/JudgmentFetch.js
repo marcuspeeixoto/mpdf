@@ -35,7 +35,7 @@ export class JudgmentFetch {
         }
     }
 
-    async fetchSuppliers(route, ignoreCache = false, tipojulg = null) {
+    async fetchSuppliers(route, ignoreCache = true, tipojulg = null) {
         return this.fetchData(`${route}?ignorarCache=${ignoreCache}&tipojulg=${tipojulg}`);
     }
     
