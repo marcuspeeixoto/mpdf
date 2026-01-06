@@ -42,6 +42,8 @@ class FaseDeLancesController extends DataGridController
     protected $julgItemRepository;
     protected $julgForneRepository;
     protected $julgForneStatusRepository;
+    protected $liclicitaRepository;
+    protected $licilicitemRepository;
     private $columns;
 
     /**

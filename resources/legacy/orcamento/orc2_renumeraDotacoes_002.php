@@ -29,7 +29,7 @@ $cl_orcsuplementacaoparametro = new cl_orcsuplementacaoparametro;
 
 $campos = "row_number() over(order by o58_orgao, o58_unidade, o58_funcao, o58_subfuncao, o58_programa, o58_projativ, o56_elemento, o58_codigo) as new_seq_dot, 
            o58_coddot as dot_antiga,
-           o58_instit, o58_orgao, o58_unidade, o58_funcao, o58_subfuncao, o58_programa, o58_projativ, o56_elemento, o58_codigo, o58_codele, o58_valor, o58_localizadorgastos";
+           o58_instit, o58_orgao, o58_unidade, o58_funcao, o58_subfuncao, o58_programa, o58_projativ, o56_elemento, o58_codigo, o58_codele, o58_valor, o58_localizadorgastos, o58_emendaimpositiva";
 $orderBy = "o58_orgao, o58_unidade, o58_funcao, o58_subfuncao, o58_programa, o58_projativ, o56_elemento, o58_codigo";
 $sqlOrcDot = $cl_orcdotacao->sql_query_ele($anoSessao, null, $campos, $orderBy);
 $sqlOrcDot = str_replace("and db_config.codigo = {$institSessao}", '', $sqlOrcDot);
@@ -108,6 +108,7 @@ for ($i = 0; $i < pg_num_rows($rsOrcdot); $i++) {
     $cl_orcdotacao->o58_instit = $aDot[$i]['o58_instit'];
     $cl_orcdotacao->o58_concarpeculiar = '000';
     $cl_orcdotacao->o58_localizadorgastos = $aDot[$i]['o58_localizadorgastos'];
+    $cl_orcdotacao->o58_emendaimpositiva = $aDot[$i]['o58_emendaimpositiva'];
 
     $cl_orcdotacao->incluir($cl_orcdotacao->o58_anousu, $cl_orcdotacao->o58_coddot);
     if ($cl_orcdotacao->erro_status == 0) {
