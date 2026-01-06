@@ -44,6 +44,7 @@ class EmpempenhoDTO
     private ?string $e60_node_id_libresing;
     private ?int $e60_dividaconsolidada;
     private ?int $e60_numcgmordenador;
+    private ?bool $e60_emendaimpositiva;
 
     public function __construct(
         ?int $codemp,
@@ -81,7 +82,8 @@ class EmpempenhoDTO
         ?string $id_documento_assinado,
         ?string $node_id_libresing,
         ?int $dividaconsolidada,
-        ?int $numcgmordenador
+        ?int $numcgmordenador,
+        ?bool $emendaimpositiva
     )
     {
         $this->e60_codemp = $codemp;
@@ -120,6 +122,7 @@ class EmpempenhoDTO
         $this->e60_node_id_libresing = $node_id_libresing;
         $this->e60_dividaconsolidada = $dividaconsolidada;
         $this->e60_numcgmordenador = $numcgmordenador;
+        $this->e60_emendaimpositiva = $emendaimpositiva;
     }
 
     public static function fromArray(array $dados)
@@ -160,7 +163,8 @@ class EmpempenhoDTO
             $dados['id_documento_assinado'],
             $dados['node_id_libresing'],
             $dados['dividaconsolidada'],
-            $dados['numcgmordenador']
+            $dados['numcgmordenador'],
+            $dados['emendaimpositiva']
         );
     }
 
