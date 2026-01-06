@@ -17,7 +17,7 @@ class AddGrupoServicoAtividade extends Migration
 
 SELECT setval(
     'issgruposervicoativid_q127_sequencial_seq',
-    COALESCE((SELECT MAX(q127_sequencial) FROM issgruposervicoativid), 0),
+    COALESCE((SELECT MAX(q127_sequencial) FROM issgruposervicoativid), 1),
     TRUE
 );
 

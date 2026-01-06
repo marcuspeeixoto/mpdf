@@ -16,7 +16,7 @@ class AddIssConfigGrupoServico extends Migration
         $sql = " begin;
 SELECT setval(
     'issconfiguracaogruposervico_q136_sequencial_seq',
-    COALESCE((SELECT MAX(q136_sequencial) FROM issconfiguracaogruposervico), 0),
+    COALESCE((SELECT MAX(q136_sequencial) FROM issconfiguracaogruposervico), 1),
     TRUE
 );
 
