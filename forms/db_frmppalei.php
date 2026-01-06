@@ -426,7 +426,7 @@ db_input('o01_numerolei',10,$Io01_numerolei,true,'text',$db_opcao,"","","","",6)
         </td>
         <td><?
             $aOpcoes = array("f"=>"Não","t"=>"Sim",""=>"Selecione");
-            db_select("o142_orcmodalidadeaplic",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplic,);
+            db_select("o142_orcmodalidadeaplic",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplic);
             ?>
         </td>
     </tr>
@@ -703,7 +703,7 @@ db_input('o01_numeroleiano3',10,$Io01_numeroleiano3,true,'text',$db_opcao,"style
         </td>
         <td><?
             $aOpcoes = array("f"=>"Não","t"=>"Sim",""=>"Selecione");
-            db_select("o142_orcmodalidadeaplicano3",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplicano3,);
+            db_select("o142_orcmodalidadeaplicano3",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplicano3);
             ?>
         </td>
     </tr>
@@ -841,7 +841,7 @@ db_input('o01_numeroleiano4',10,$Io01_numeroleiano4,true,'text',$db_opcao,"style
         </td>
         <td><?
             $aOpcoes = array("f"=>"Não","t"=>"Sim",""=>"Selecione");
-            db_select("o142_orcmodalidadeaplicano4",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplicano4,);
+            db_select("o142_orcmodalidadeaplicano4",$aOpcoes,true,$db_opcao, "style='width: 84px;'","","",$o142_orcmodalidadeaplicano4);
             ?>
         </td>
     </tr>
