@@ -41,7 +41,7 @@ class InserirParecerService{
     $oLicitacao = $this->liclicitaRepository->getLicitacao($data->l200_licitacao);
     $oLicSituacao = $this->licLicitaSituacaoRepository->findSituacaoParecer($oLicitacao->l20_codigo, 1);
 
-    if ($oLicitacao->l20_lance === true) {
+    if ($oLicitacao->l20_lances === true) {
 
       $tipoCompra = Cflicita::where('l03_codigo', $oLicitacao->l20_codtipocom)->first();
 
