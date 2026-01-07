@@ -1,30 +1,4 @@
 <?php
-/**
- *     E-cidade Software Publico para Gestao Municipal
- *  Copyright (C) 2015  DBseller Servicos de Informatica
- *                            www.dbseller.com.br
- *                         e-cidade@dbseller.com.br
- *
- *  Este programa e software livre; voce pode redistribui-lo e/ou
- *  modifica-lo sob os termos da Licenca Publica Geral GNU, conforme
- *  publicada pela Free Software Foundation; tanto a versao 2 da
- *  Licenca como (a seu criterio) qualquer versao mais nova.
- *
- *  Este programa e distribuido na expectativa de ser util, mas SEM
- *  QUALQUER GARANTIA; sem mesmo a garantia implicita de
- *  COMERCIALIZACAO ou de ADEQUACAO A QUALQUER PROPOSITO EM
- *  PARTICULAR. Consulte a Licenca Publica Geral GNU para obter mais
- *  detalhes.
- *
- *  Voce deve ter recebido uma copia da Licenca Publica Geral GNU
- *  junto com este programa; se nao, escreva para a Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
- *  02111-1307, USA.
- *
- *  Copia da licenca no diretorio licenca/licenca_en.txt
- *                                licenca/licenca_pt.txt
- */
-
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 require_once("libs/db_sessoes.php");
@@ -45,16 +19,18 @@ require_once("libs/db_utils.php");
  <div class="container">
 <?php
 
-$cldb_config = new cl_db_config;
-$rsConfig = $cldb_config->sql_record($cldb_config->sql_query_file(db_getsession('DB_instit'),"db21_codcli"));
-$oConfig  = db_utils::fieldsMemory($rsConfig,0);
+$oInstit = new Instituicao(db_getsession('DB_instit'));
+$userPirapora = array(2050); // Usuário(s) autorizado(s) - Prefeitura de Pirapora 
+$userCapitaoEneas = array(40);  // Usuário(s) autorizado(s) - Prefeitura de Capitão Enéas
+$userSerranopolis = array(751);  // Usuário(s) autorizado(s) - Prefeitura de Serranópolis de Minas
+$userSGRP = array(65);  // Usuário(s) autorizado(s) - Prefeitura de São Gonçalo do Rio Preto
 
-$cldb_usuarios = new cl_db_usuarios;
-$rsUsuarios = $cldb_usuarios->sql_record($cldb_usuarios->sql_query_file(db_getsession('DB_id_usuario'),"administrador"));
-$oUsuarios  = db_utils::fieldsMemory($rsUsuarios,0);
-
-if (db_getsession("DB_id_usuario") == 1 || ( $oConfig->db21_codcli == Instituicao::COD_CLI_PMPIRAPORA && db_getsession("DB_id_usuario") == 2050 )
-  || ( $oConfig->db21_codcli == Instituicao::COD_CLI_PMCAPITAOENEAS && db_getsession("DB_id_usuario") == 40 ) ) {
+if ((db_getsession("DB_id_usuario") == 1) || 
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && in_array(db_getsession("DB_id_usuario"), $userPirapora)) ||
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMCAPITAOENEAS && in_array(db_getsession("DB_id_usuario"), $userCapitaoEneas)) || 
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_SERRANOPOLIS_DE_MINAS && in_array(db_getsession("DB_id_usuario"), $userSerranopolis)) || 
+    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMSAOGONCALORIOPRETO && in_array(db_getsession("DB_id_usuario"), $userSGRP))
+   ) {
 
 ?>
   <form name="form1" method="POST">

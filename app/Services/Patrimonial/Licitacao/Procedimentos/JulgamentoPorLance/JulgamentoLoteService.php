@@ -106,7 +106,7 @@ class JulgamentoLoteService
      * 
      * @return \Illuminate\Support\Collection A coleção de resultados da consulta.
      */
-    public function obterListaDeFornecedoresEProposta($liclicitaCodigo, $numeroLoteCodigo, $valorDeReferencia = null, $ignorarCache = false)
+    public function obterListaDeFornecedoresEProposta($liclicitaCodigo, $numeroLoteCodigo, $valorDeReferencia = null, $ignorarCache = true)
     {
         try {
 
@@ -127,7 +127,7 @@ class JulgamentoLoteService
         }
     }
 
-    public function obterListaDeFornecedores($liclicitaCodigo, $numeroLoteCodigo, $valorDeReferencia = null, $ignorarCache = false)
+    public function obterListaDeFornecedores($liclicitaCodigo, $numeroLoteCodigo, $valorDeReferencia = null, $ignorarCache = true)
     {
         try {
 
@@ -215,7 +215,7 @@ class JulgamentoLoteService
      * 
      * @throws JulgamentoException Se não for possível encontrar um fornecedor válido.
      */
-    public function obterProximoFornecedorParaLance($liclicitaCodigo, $numeroloteCodigo, $julgItemCodigo = null, $valorDeReferencia = null, $ignorarCache = false, $list = null)
+    public function obterProximoFornecedorParaLance($liclicitaCodigo, $numeroloteCodigo, $julgItemCodigo = null, $valorDeReferencia = null, $ignorarCache = true, $list = null)
     {
         try {
 

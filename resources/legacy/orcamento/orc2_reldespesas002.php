@@ -104,9 +104,6 @@ $head5 = "Período : ".$data_ini_exibida."   à  ".$data_fin_exibida;
 /////////////////////////////////////////////////////////
 
 $sele_work = $clselorcdotacao->getDados()." and w.o58_instit in ($instits)";
-if ($emendaimpositiva) {
-  $sele_work = $clselorcdotacao->getDados() . " and w.o58_instit in ($instits) and w.o58_emendaimpositiva = '{$emendaimpositiva}'";
-}
  //Filtro abaixo é incluido com o sql dinamico para as colunas
  //comprometido e automatico.
  $filtro = str_replace("1=1","",$sele_work);
@@ -1500,7 +1497,6 @@ function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $desc
                         orcelementoanalitico.o56_descr,
                         o58_codigo,
                         o15_descr,
-                        o58_emendaimpositiva,
                         sum(dot_ini) AS dot_ini,
                         sum(saldo_anterior) AS saldo_anterior,
                         sum(empenhado) AS empenhado,
@@ -1554,8 +1550,7 @@ function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $desc
                             orcelementoanalitico.o56_elemento,
                             orcelementoanalitico.o56_descr,
                             o58_codigo,
-                            o15_descr,
-                            o58_emendaimpositiva
+                            o15_descr
                 ORDER BY o58_orgao,
                             o40_descr,
                             o58_unidade,

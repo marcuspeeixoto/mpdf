@@ -564,6 +564,22 @@ if (isset($chavepesquisa) && $db_opcao == 1) {
                         ?>
                     </td>
                 </tr>
+                <?php if (db_getsession("DB_anousu") > 2024) { ?>
+                 <tr id="trEmendaMunicipalImpositiva" name="trEmendaMunicipalImpositiva" >
+                    <td nowrap title="Emenda Municipal Impositiva,">
+                        <strong>Emenda Municipal Impositiva:</strong>
+                    </td>
+                    <td>
+                        <?php
+                        $arr  = array(
+                            'f' => 'Não',
+                            't' => 'Sim'
+                        );
+                        db_select("o58_emendaimpositiva", $arr, true, 1);
+                        ?>
+                    </td>
+                </tr>
+                <?php } ?>
                 <?php if (substr($aCodele[$codele],0,6) == '339030') { ?>
                     <tr id="trAquisicaoProducaoRural">
                         <td nowrap title="Aquisição de Produção Rural ">
@@ -1790,6 +1806,7 @@ if (isset($chavepesquisa) && $db_opcao == 1) {
         $('e56_codele2').style.width = "52.5%";
         $('e60_tipodespesa').style.width = "68.6%";
         $('efd60_cessaomaoobra').style.width = "68.6%";
+        $('o58_emendaimpositiva').style.width = "68.6%";
         $('e60_emendaparlamentar').style.width = "68.6%";
         $('e60_esferaemendaparlamentar').style.width = "68.6%";
         $('o41_cgmordenador').style.width = "10%";
@@ -1817,6 +1834,7 @@ if (isset($chavepesquisa) && $db_opcao == 1) {
         $('e56_codele2').style.width = "52.7%";
         $('e60_tipodespesa').style.width = "68.6%";
         $('efd60_cessaomaoobra').style.width = "68.6%";
+        $('o58_emendaimpositiva').style.width = "68.6%";
         $('e60_resumo').style.width = "100%";
         $('e50_obs').style.width = "100%";
         $('c206_objetoconvenio').style.width = "58%";

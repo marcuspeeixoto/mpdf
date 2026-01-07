@@ -1,0 +1,610 @@
+stages:
+  - deploy
+
+before_script:
+  - 'which ssh-agent'
+  - 'eval $(ssh-agent -s)'
+  - 'echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+
+pmjuramento:
+  stage: deploy
+  script:
+   - 'ssh contass@10.251.0.13 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+ecidade_v3:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmburitizeiro:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.9 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmmonteazul_v3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/pmmonteazul && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+ciassistcarinhanha:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/ciassistcarinhanha && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmsaogoncalodoriopreto:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.21 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmsantafev3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.19 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmfranciscodumont:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmfranciscodumont && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cismesf:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/cismesf && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cias:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/cias && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+treinamentoconsorcio:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/treinamentoconsorcio && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmmontalvaniav3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.15 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmpedrasdemariadacruzv3:
+  stage: deploy
+  script:
+      - 'ssh contass@10.250.30.100 "cd /var/www/pmpedrasdemariadacruz && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmsaoromaov3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.24 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmsaojoaodapontev3:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmsaojoaodaponte && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmverdelandiav3:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmverdelandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmpiraporav3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.18 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmgraomogolv3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.11 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmserranopolisv3:
+  stage: deploy
+  script:
+    - 'ssh -o StrictHostKeyChecking=no contass@10.251.0.4 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+codanortev3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.41 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmubaiv3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.23 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmclarodospocoesv3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.10 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmvarzelandiav3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/pmvarzelandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmibiracatuv3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.12 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+e-cidadev3:
+  stage: deploy
+  script:
+    - 'ssh-add <(echo "$PRODUCTION_PRIVATE_KEY")'
+    - 'ssh -o StrictHostKeyChecking=no contass@10.250.30.100 "cd /var/www/e-cidade && git pull origin ecidade_v3 && ./composer.phar install --no-dev  "'
+    - 'ssh -p22 contass@10.250.30.100 "cd /var/www/e-cidade && php deploy_git.php "'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - ecidade_v3
+
+pmsaojoaomissoes:
+  stage: deploy
+  script:
+    - 'ssh contass@172.31.212.161 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmlagoadospatos:
+  stage: deploy
+  script:
+    - 'ssh contass@172.31.212.161 "cd /var/www/pmlagoadospatos && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cisajev3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.48 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmsaofrancisco:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.20 "cd /var/www/e-cidade && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cmcapitaoeneasv3:
+  stage: deploy
+  script:
+    - 'ssh contass@10.251.0.58 "cd /var/www/e-cidade-laravel && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+homologacao-nfse:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/homologacao-nfse && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+samu:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/samu && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+e-cidade-zerada:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/e-cidade-zerada && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+saude:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/saude && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+ammesf:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/ammesf && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+arsamb:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/arsamb && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+arsan:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/arsan && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+arsarp:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/arsarp && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cimams:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cimams && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cimvales:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cimvales && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cisame:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cisame && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cisarp:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cisarp && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cisgraomogol:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cisgraomogol && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+
+cisnorte:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cisnorte && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cmbrasilandia:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cmbrasilandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cmmatiascardoso:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cmmatiascardoso && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cmmirabela:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cmmirabela && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cmpatis:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/cmpatis && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+comar:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/comar && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+converdegran:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/converdegran && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+inframinas:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/inframinas && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+mctrans:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/mctrans && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+prevcap:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/prevcap && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+prevponte:
+  stage: deploy
+  script:
+    - 'ssh contass@10.250.30.100 "cd /var/www/prevponte && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+cimva:
+  stage: deploy
+  script:
+    - 'ssh contass@172.31.212.161 "cd /var/www/cimva && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmurucuia:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmurucuia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmninheira:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmninheira && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmibiai:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmibiai && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmpintopolis:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmpintopolis && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main
+
+pmglaucilandia:
+  stage: deploy
+  script:
+    - 'ssh info@10.251.0.44 "cd /var/www/pmglaucilandia && git pull origin main && composer install --no-dev && php artisan migrate --force --no-interaction && php deploy_git.php"'
+  environment: production
+  tags:
+    - contass-vpn
+  only:
+    - main

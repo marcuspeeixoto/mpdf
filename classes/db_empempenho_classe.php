@@ -100,6 +100,7 @@ class cl_empempenho
     var $op01_numerocontratoopc = null;
     var $e60_dividaconsolidada = null;
     var $e60_numcgmordenador = null;
+    var $e60_emendaimpositiva = null;
 
     // cria propriedade com as variaveis do arquivo
     var $campos = "
@@ -140,6 +141,7 @@ class cl_empempenho
                  e60_node_id_libresing = varchar = e60_node_id_libresing
                  e60_dividaconsolidada = int8 = Dívida Consolidada
                  e60_numcgmordenador = int8 = Numero CGM do Ordenador
+                 e60_emendaimpositiva = char(1) = Emenda Impositiva
                  ";
     //funcao construtor da classe
     function cl_empempenho()
@@ -203,6 +205,7 @@ class cl_empempenho
             $this->e60_concarpeculiar = ($this->e60_concarpeculiar == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_concarpeculiar"] : $this->e60_concarpeculiar);
             $this->e60_convenio = ($this->e60_convenio == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_convenio"] : $this->e60_convenio);
             $this->e60_numconvenio = ($this->e60_numconvenio == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_numconvenio"] : $this->e60_numconvenio);
+            $this->e60_emendaimpositiva = ($this->e60_emendaimpositiva == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_emendaimpositiva"] : $this->e60_emendaimpositiva);
             if ($this->e60_dataconvenio == "") {
                 $this->e60_dataconvenio_dia = ($this->e60_dataconvenio_dia == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_dataconvenio_dia"] : $this->e60_dataconvenio_dia);
                 $this->e60_dataconvenio_mes = ($this->e60_dataconvenio_mes == "" ? @$GLOBALS["HTTP_POST_VARS"]["e60_dataconvenio_mes"] : $this->e60_dataconvenio_mes);
@@ -280,6 +283,9 @@ class cl_empempenho
             $this->erro_msg   .=  str_replace('"', "", str_replace("'", "",  "Administrador: \\n\\n " . $this->erro_banco . " \\n"));
             $this->erro_status = "0";
             return false;
+        }
+        if ($this->e60_emendaimpositiva == null) {
+           $this->e60_emendaimpositiva = 'f';
         }
         if ($this->e60_emiss == null) {
             $this->erro_sql = " Campo Data Emissão nao Informado.";
@@ -511,6 +517,7 @@ class cl_empempenho
                                       ,e60_node_id_libresing
                                       ,e60_dividaconsolidada
                                       ,e60_numcgmordenador
+                                      ,e60_emendaimpositiva
                        )
                 values (
                                 $this->e60_numemp
@@ -550,6 +557,7 @@ class cl_empempenho
                                ,'$this->e60_node_id_libresing'
                                ,$this->e60_dividaconsolidada
                                ,$this->e60_numcgmordenador
+                               ,'$this->e60_emendaimpositiva'
                       )"; 
         $result = db_query($sql);
         if ($result == false) {
@@ -682,6 +690,10 @@ class cl_empempenho
             $sql  .= $virgula . " e60_numcgmordenador = $this->e60_numcgmordenador ";
             $virgula = ",";
 
+        }
+        if (trim($this->e60_emendaimpositiva) != "" || isset($GLOBALS["HTTP_POST_VARS"]["e60_emendaimpositiva"]) &&  ($GLOBALS["HTTP_POST_VARS"]["e60_emendaimpositiva"] != "")) {
+            $sql  .= $virgula . " e60_emendaimpositiva = '$this->e60_emendaimpositiva' ";
+            $virgula = ",";
         }
         if (trim($this->e60_emiss) != "" || isset($GLOBALS["HTTP_POST_VARS"]["e60_emiss_dia"]) &&  ($GLOBALS["HTTP_POST_VARS"]["e60_emiss_dia"] != "")) {
             $sql  .= $virgula . " e60_emiss = '$this->e60_emiss' ";

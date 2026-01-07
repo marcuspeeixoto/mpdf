@@ -32,6 +32,7 @@
     <filtro condicao="q81_tipo = 1"         obrigatorio="false"/>
     <filtro condicao="q85_var = true"       obrigatorio="false"/>
     <filtro condicao="q72_cnae is not null" obrigatorio="false"/>
+    <filtro condicao="q126_datalimite is null" obrigatorio="false"/>
     <filtro label="exercicio"   condicao="q136_exercicio = '$exercicio'" obrigatorio="true"                           />
   </filtros>
   <agrupamento campos=""         />

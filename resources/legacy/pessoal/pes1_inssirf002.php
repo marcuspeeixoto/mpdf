@@ -308,6 +308,7 @@ else if(isset($alterar)){
 					$clrhrubricas->rh27_descr  = $descricao;
 					$clrhrubricas->rh27_rubric = "R9".db_formatar($i,"s","0",2,"e",0);
 					$clrhrubricas->rh27_instit = db_getsession('DB_instit');
+					$clrhrubricas->rh27_codincidprev = 'null';
 					$clrhrubricas->alterar("R9".db_formatar($i,"s","0",2,"e",0), db_getsession('DB_instit'));
 					if($clrhrubricas->erro_status=="0"){
 						throw new \Exception($clrhrubricas->erro_msg);
