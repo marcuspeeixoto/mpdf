@@ -464,7 +464,6 @@
             <div class="col xs-12 sm-12 md-12 md-2 lg-2 xl-2">
                 <?php $component->render('inputs/text/simple', [
                     'id'          => 'mpcpc01_qtdd',
-                    'type'        => 'number',
                     'placeholder' => '',
                     'name'        => 'mpcpc01_qtdd',
                     'label'       => StringHelper::convertToUtf8('Qtd.:'),
@@ -635,11 +634,13 @@
         observer.observe(wrapper, { childList: true, subtree: true });
     })
 
-    // new Cleave('#mpcpc01_qtdd', {
-    //     numeral: true,
-    //     numeralDecimalScale: 0,
-    //     numeralThousandsGroupStyle: 'none'
-    // });
+    new Cleave('#mpcpc01_qtdd', {
+        numeral: true,
+        numeralThousandsGroupStyle: 'thousand',
+        delimiter: '.',
+        numeralDecimalMark: ',',
+        numeralDecimalScale: 4
+    });
 
     new Cleave('#mpcpc01_vlrunit', {
         numeral: true,
@@ -659,12 +660,20 @@
 
     document.getElementById('mpcpc01_qtdd').addEventListener('blur', calcValorTotal);
     document.getElementById('mpcpc01_vlrunit').addEventListener('blur', calcValorTotal);
+    
+    function convertToBrFormatNumber(value){
+        return (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(value);
+    }
+
+    function convertToEnFormatNumber(value){
+        return parseFloat(value.replaceAll('.', '').replace(',', '.'));
+    }
 
     function calcValorTotal(){
-        let qtd = parseFloat(document.getElementById('mpcpc01_qtdd').value.replace('.', '').replaceAll(',', '.'));
-        let valorUnit = parseFloat(document.getElementById('mpcpc01_vlrunit').value.replace('.', '').replaceAll(',', '.'));
+        let qtd = parseFloat(convertToEnFormatNumber(document.getElementById('mpcpc01_qtdd').value));
+        let valorUnit = parseFloat(convertToEnFormatNumber(document.getElementById('mpcpc01_vlrunit').value));
         let valorTotal = (qtd || 0) * (valorUnit || 0);
-        document.getElementById('mpcpc01_vlrtotal').value = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(valorTotal);
+        document.getElementById('mpcpc01_vlrtotal').value = convertToBrFormatNumber(valorTotal);
     }
 
     function processarFiltroItensPlanoContratacao(){
@@ -817,6 +826,8 @@
                         createToast('Item salvo com sucesso', 'success', 3000);
                         LimparItemPlanoContratacao();
                         refreshGridListaPlanoContratacaoItens();
+                        updateValoresPlano();
+                        loadDadosGrafico();
                     } else {
                         createToast(data.message, 'danger', 3000);
                     }
@@ -834,6 +845,8 @@
                     createToast('Item salvo com sucesso', 'success', 3000);
                     LimparItemPlanoContratacao();
                     refreshGridListaPlanoContratacaoItens();
+                    updateValoresPlano();
+                    loadDadosGrafico();
                 } else {
                     createToast(data.message, 'danger', 3000);
                 }
@@ -968,9 +981,9 @@
                 document.getElementById('mpcpc01_datap').value = pcitem.mpcpc01_datap;
                 setSelectValue_mpc02categoria(pcitem.mpc02_categoria.toString());
 
-                document.getElementById('mpcpc01_qtdd').value = pcitem.mpcpc01_qtdd;
-                document.getElementById('mpcpc01_vlrunit').value = pcitem.mpcpc01_vlrunit;
-                document.getElementById('mpcpc01_vlrtotal').value = pcitem.mpcpc01_vlrtotal;
+                document.getElementById('mpcpc01_qtdd').value = convertToBrFormatNumber(pcitem.mpcpc01_qtdd);
+                document.getElementById('mpcpc01_vlrunit').value = convertToBrFormatNumber(pcitem.mpcpc01_vlrunit);
+                document.getElementById('mpcpc01_vlrtotal').value = convertToBrFormatNumber(pcitem.mpcpc01_vlrtotal);
 
                 setSelectValue_mpc02un(pcitem.mpc02_un.toString());
                 setSelectValue_mpc02depto(pcitem.mpc02_depto.toString());
@@ -1056,6 +1069,7 @@
                     LimparItemPlanoContratacao();
                     refreshGridListaPlanoContratacaoItens();
                     updateValoresPlano();
+                    loadDadosGrafico();
                 } else {
                     createToast(data.message, 'danger', 3000);
                 }
@@ -1159,8 +1173,8 @@
                     qtde = valores.qtdeitens || 0;
                     vlr = valores.vlrestimado || 0;
                 }
-                document.getElementById('valor_estimado').textContent = 'R$ ' + (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(vlr);
-                document.getElementById('qtde_itens').textContent = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(qtde);
+                document.getElementById('valor_estimado').textContent = 'R$ ' + convertToBrFormatNumber(vlr);
+                document.getElementById('qtde_itens').textContent = convertToBrFormatNumber(qtde);
             })
             .catch(error => {
                 createToast('Erro ao carregar valores do plano de contratação', 'danger', 3000);
@@ -1175,7 +1189,7 @@
     function formatLabelGraficoPlanoContratacao(tooltipItem, chartData, quantidades = []){
         const dataset = chartData.datasets[tooltipItem.datasetIndex];
         const value = dataset.data[tooltipItem.index];
-        const valor = (new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })).format(value)
+        const valor = convertToBrFormatNumber(value);
         const qtd = quantidades[tooltipItem.index] || 0;
         return chartData.labels[tooltipItem.index] + ': ' + valor + ' Qtd: ' + qtd;
     }
@@ -1212,6 +1226,8 @@
                     createToast('Item(s) salvo(s) com sucesso!', 'success', 3000);
                     updateValoresPlano();
                     refreshGridListaPlanoContratacaoItens();
+                    updateValoresPlano();
+                    loadDadosGrafico();
                 } else {
                     createToast(data.message, 'danger', 3000);
                 }
@@ -1261,6 +1277,8 @@
                     createToast('Item(s) retificado(s) com sucesso!', 'success', 3000);
                     updateValoresPlano();
                     refreshGridListaPlanoContratacaoItens();
+                    updateValoresPlano();
+                    loadDadosGrafico();
                 } else {
                     createToast(data.message, 'danger', 3000);
                 }
@@ -1335,6 +1353,7 @@
                     LimparItemPlanoContratacao();
                     refreshGridListaPlanoContratacaoItens();
                     updateValoresPlano();
+                    loadDadosGrafico();
                 } else {
                     createToast(data.message, 'danger', 3000);
                 }

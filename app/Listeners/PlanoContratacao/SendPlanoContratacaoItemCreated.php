@@ -117,8 +117,8 @@ class SendPlanoContratacaoItemCreated extends BasePNCP{
             $oData = [
                 'numeroItem'                  => $this->pcPcItemRepository->generateUniqueInt32(),
                 'categoriaItemPca'            => $value->categoriaitempca,
-                'descricao'                   => utf8_encode(substr($value->descricao, 0, 2048)),
-                'unidadeFornecimento'         => utf8_encode($value->unidadefornecimento),
+                'descricao'                   => substr($value->descricao, 0, 2048),
+                'unidadeFornecimento'         => $value->unidadefornecimento,
                 'quantidade'                  => $value->quantidade,
                 'valorUnitario'               => $value->valorunitario,
                 'valorTotal'                  => $value->valortotal,
@@ -131,7 +131,7 @@ class SendPlanoContratacaoItemCreated extends BasePNCP{
                 'classificacaoCatalogo'       => $value->classificacaocatalogo,
                 'codigoItem'                  => $value->codigoitem,
                 'classificacaoSuperiorCodigo' => $value->classificacaosuperiorcodigo,
-                'classificacaoSuperiorNome'   => utf8_encode($value->classificacaosuperiornome),
+                'classificacaoSuperiorNome'   => $value->classificacaosuperiornome,
                 'pdmCodigo'                   => $value->pdmcodigo,
                 'pdmDescricao'                => $value->pdmdescricao
             ];

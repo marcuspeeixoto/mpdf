@@ -193,6 +193,7 @@ class PlanoDeContratacaoItensController extends DataGridController {
         $collection = $query->paginate($show, ['*'], 'page', $page);
 
         $collection->getCollection()->transform(function($item){
+            $item->qtde = !empty($item->qtde) ? number_format((float)$item->qtde, 4, ',', '.') : '0';
             $item->vlrunit = !empty($item->vlrunit) ? 'R$ ' . number_format((float)$item->vlrunit, 4, ',', '.') : 'R$ 0,00';
             $item->vlrtotal = !empty($item->vlrtotal) ? 'R$ ' . number_format((float)$item->vlrtotal, 4, ',', '.') : 'R$ 0,00';
             $item->mpcpc01_is_send_pncp = ($item->mpcpc01_is_send_pncp == 1 ? 'Enviado' : StringHelper::convertToUtf8('Não Enviado'));
