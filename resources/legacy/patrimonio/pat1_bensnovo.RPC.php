@@ -494,7 +494,7 @@ switch ($oParam->exec) {
           throw new \Exception($msg);
       }
 
-      $oDataCorrente = new DBDate($dtBaixa);
+      $oDataCorrente = new DBDate($dDataBaixa);
 
       $bensPendentes = BEM::validarPendenciaDepreciacaoLote(
           $oParam->aBens,
