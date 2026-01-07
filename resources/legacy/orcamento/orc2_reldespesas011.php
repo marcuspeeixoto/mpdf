@@ -206,6 +206,14 @@ $clrotulo->label('DBtxt22');
         ?>
       </tr>
       <tr>
+        <td><b>Emenda Municipal Impositiva:</b></td>
+        <td>
+          <?php
+          db_select('emendaimpositiva', array('' => "TODOS", 'f' => "NÃO", 't' => 'SIM',), true, 1);
+          ?>
+        </td>
+      </tr>
+      <tr>
         <td nowrap align="right"><b> Período inicial: </b></td>
         <td colspan="2">
           <? db_inputdata('data_ini', @$data_ini_dia, @$data_ini_mes, @$data_ini_ano, true, 'text', 1);  ?>
