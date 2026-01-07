@@ -765,6 +765,7 @@ if(isset($incluir)) {
             $clempempenho->e60_concarpeculiar = $e54_concarpeculiar;
             $clempempenho->e60_codco          = $e60_codco;
             $clempempenho->e60_dividaconsolidada = $op01_numerocontratoopc;
+            $clempempenho->e60_emendaimpositiva = $o58_emendaimpositiva;
 
             /**
              * Validação solicitada pela OC 6457

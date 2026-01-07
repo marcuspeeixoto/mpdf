@@ -194,6 +194,7 @@ switch($oParam->exec) {
         $sSentenca           = $oParam->sentenca;
         $iTipoDespesa        = $oParam->tipodespesa;
         $iReinfCessao        = $oParam->reinfcessao;
+        $iEmendaImpositiva   = $oParam->emendaimpositiva;
         $iReinfCno           = $oParam->reinfcno;
         $iReinfNumeroCno     = $oParam->reinfnumcno;
         $iReinfPrestacaoServ = $oParam->reinfprestserv;
@@ -587,6 +588,7 @@ switch($oParam->exec) {
                     'emendaparlamentar' => $iEmenda,
                     'tipodespesa'       => $iTipoDespesa,
                     'esferaemendaparlamentar' => $iEsfera,
+                    'emendaimpositiva'  => $iEmendaImpositiva,
                 ];
 
                 $aEmpempenhoStatus = $empempenhoService->inserirEmTransaction($aDados);
