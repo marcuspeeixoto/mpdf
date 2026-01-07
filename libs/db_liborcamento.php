@@ -1469,7 +1469,8 @@ function db_dotacaosaldo($nivel = 8, $tipo_nivel = 1, $tipo_saldo = 2, $descr = 
           o58_projativ,
           o58_codele,
           o58_elemento,
-          o58_coddot, ";
+          o58_coddot, 
+          o58_emendaimpositiva,";
       } elseif ($tipo_nivel == 3) {
         $xnivel8 = "   -1 as o58_orgao,
           -1 as o58_unidade,
@@ -1562,7 +1563,8 @@ function db_dotacaosaldo($nivel = 8, $tipo_nivel = 1, $tipo_saldo = 2, $descr = 
         o58_projativ,
         o58_codele,
         o58_elemento,
-        o58_coddot ,";
+        o58_coddot ,
+        o58_emendaimpositiva,";
     }
     $nivel8 .= "o58_codigo
       ) as i";
