@@ -497,6 +497,8 @@ if(isset($alterar)){
     $e60_codco = $oCodigoAcompanhamento->getCodigoParaEmpenho();
 
     $clempempenho->e60_codco = $e60_codco;
+    $clempempenho->e60_emendaimpositiva = $e60_emendaimpositiva;
+
     $clempempenho->alterar($e60_numemp);
     if($clempempenho->erro_status == 0) {
         $sqlerro=true;

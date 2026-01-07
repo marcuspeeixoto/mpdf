@@ -340,6 +340,22 @@ $aDataEmpenho = explode("-", $e60_emiss);
                     ?>
                 </td>
             </tr>
+             <?php if (db_getsession("DB_anousu") > 2024) { ?>
+                 <tr id="trEmendaMunicipalImpositiva" name="trEmendaMunicipalImpositiva" >
+                    <td nowrap title="Emenda Municipal Impositiva,">
+                        <strong>Emenda Municipal Impositiva:</strong>
+                    </td>
+                    <td>
+                        <?php
+                        $arr  = array(
+                            'f' => 'Não',
+                            't' => 'Sim'
+                        );
+                        db_select("e60_emendaimpositiva", $arr, true, 1,"","","",$e60_emendaimpositiva);
+                        ?>
+                    </td>
+                </tr>
+                <?php } ?>
             <?php if (substr($aCodele[$codele],0,6) == '339030') { ?>
                 <tr id="trAquisicaoProducaoRural">
                     <td nowrap title="Aquisição de Produção Rural ">
@@ -1176,6 +1192,7 @@ $aDataEmpenho = explode("-", $e60_emiss);
     $('e60_tipodespesa').style.width = "80.4%";
     $('efd60_cessaomaoobra').style.width = "80.4%";
     $('e60_emendaparlamentar').style.width = "80.4%";
+    $('e60_emendaimpositiva').style.width = "80.4%";
     $("e60_destin").style.width       = "80.4%";
     $('e54_gestaut').style.width = "15%";
     $('e60_resumo').style.width = "100%";

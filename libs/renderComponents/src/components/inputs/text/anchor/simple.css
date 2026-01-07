@@ -39,23 +39,30 @@
     transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.textfield-anchor-container .textfield-anchor-input:disabled  {
+.textfield-anchor-container .textfield-anchor-input:disabled {
+    cursor: not-allowed;
     background-color: #dddddd;
 }
 
 .textfield-anchor-container-sm {
-    padding: 0.5rem; /* 8px */
-    font-size: 0.75rem; /* 12px */
+    padding: 0.5rem;
+    /* 8px */
+    font-size: 0.75rem;
+    /* 12px */
 }
 
 .textfield-anchor-container-md {
-    padding: 0.625rem; /* 10px */
-    font-size: 0.875rem; /* 14px */
+    padding: 0.625rem;
+    /* 10px */
+    font-size: 0.875rem;
+    /* 14px */
 }
 
 .textfield-anchor-container-lg {
-    padding: 1rem; /* 16px */
-    font-size: 1.125rem; /* 18px */
+    padding: 1rem;
+    /* 16px */
+    font-size: 1.125rem;
+    /* 18px */
 }
 
 .textfield-anchor-container .form-input:focus {

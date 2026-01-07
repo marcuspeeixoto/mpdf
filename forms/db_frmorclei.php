@@ -104,7 +104,7 @@ db_inputdata('o45_datalei',@$o45_datalei_dia,@$o45_datalei_mes,@$o45_datalei_ano
         '3' => 'LAO - Lei de Alteração Orçamentária',
         '4' => 'LAOP - Lei de Alteração da Lei Orçamentária (Alteração de Percentual)'
     );
-    db_select('o45_tipolei', $aTipoLei, true, $db_opcao, "style='width:411px'");
+    db_select('o45_tipolei', $aTipoLei, true, $db_opcao, "style='width:411px'","","",$o45_tipolei);
     ?>
     </td>
   </tr>
