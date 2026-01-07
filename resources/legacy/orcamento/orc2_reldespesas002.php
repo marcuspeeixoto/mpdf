@@ -128,7 +128,7 @@ if (substr($nivel,-1) == 'A'){
   if ($modalidade_aplicacao) {
       $result = getDotacaoSaldoModalidadeAplic($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   } else {
-      $result = db_dotacaosaldo($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
+      $result = saldoVerbasDespesa($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   }
 
   pg_exec("commit");
@@ -933,7 +933,7 @@ if (substr($nivel,-1) == 'A'){
   if ($modalidade_aplicacao) {
     $result = getDotacaoSaldoModalidadeAplic($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   } else {
-    $result = db_dotacaosaldo($nivela,3,2,true,$sele_work,$anousu,$dataini,$datafin);
+    $result = saldoVerbasDespesa($nivela,3,2,true,$sele_work,$anousu,$dataini,$datafin);
   }
   //db_criatabela($result);exit;
   // funcao para gerar work
@@ -1480,7 +1480,7 @@ function retornaSqlReservadoSoNivel($oData,$iNivel,$iAnousu,$dataini,$datafin){
  */
 function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin) {
 
-    $sql    = db_dotacaosaldo($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin, 8, 0, true);
+    $sql    = saldoVerbasDespesa($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin, 8, 0, true);
     $sql2   = " SELECT o58_orgao,
                         o40_descr,
                         o58_unidade,
