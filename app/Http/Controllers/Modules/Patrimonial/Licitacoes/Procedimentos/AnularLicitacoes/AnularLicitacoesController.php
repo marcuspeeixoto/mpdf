@@ -343,7 +343,7 @@ class AnularLicitacoesController extends DataGridController {
 
             return response()->json(['success' => true, 'data' => $oResult['data']['anexos']], 200);
         } catch(\Exception $e) {
-            return response()->json(['success' => false, 'message' => StringHelper::convertToUtf8($e->getMessage())], 500);
+            return response()->json(['success' => true, 'data' => []], 200);
         }
     }
     

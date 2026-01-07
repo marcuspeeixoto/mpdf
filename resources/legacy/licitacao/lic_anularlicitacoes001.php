@@ -477,6 +477,15 @@
     wrappers.forEach(wrapper => {
         observer.observe(wrapper, { childList: true, subtree: true });
     })
+    
+    function toggleLoading(show = true){
+        const loadingElement = document.getElementById('loadingAnulacao');
+        if(show){
+            loadingElement.style.display = 'flex';
+        } else {
+            loadingElement.style.display = 'none';
+        }
+    }
 
     function loadLicitacaoData(row){
         const liclicita = row._cells[0].data;
@@ -564,20 +573,22 @@
     }
 
     function salvarDadosAnularLicitacao(){
-
+    
         if(!validateSave()){
             return false;
         }
 
+        toggleLoading(true);
+        
         if(document.getElementById('l11_sequencial').value){
-            updateRevogacao();
+            updateAnulacao();
             return;
         }
 
         createAnulacao();
     }
 
-    async function updateRevogacao(){
+    async function updateAnulacao(){
         const l11_liclicita = document.getElementById('l11_liclicita').value;
         const l11_obs = document.getElementById('l11_obs').value;
         const l11_sequencial = document.getElementById('l11_sequencial').value;
@@ -602,6 +613,9 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao atualizar a anulação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -632,6 +646,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao criar a anulação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -673,6 +689,7 @@
         filesAnulacao = {};
         limparDadosAnularLicitacao();
         loadAnexosAnulacao();
+        toggleLoading(true);
 
         await fetchData('<?= route('AnularLicitacoes.get') ?>?l11_sequencial=' + l11_sequencial)
             .then(response => response.json())
@@ -698,10 +715,13 @@
                 document.getElementById('l11_obs').disabled = true;
 
                 document.getElementById('salvarDadosAnularLicitacao').disabled = true;
+                toggleAnexarDocumentos(false);
             })
             .catch(error => {
                 console.log(error);
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar a anulação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -745,6 +765,8 @@
             createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 3000 caracteres.') ?>', 'warning', 3000);
             return false;
         }
+        
+        toggleLoading(true);
 
         let oParam = {
             l11_sequencial,
@@ -766,6 +788,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao cancelar a anulação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
     
@@ -876,7 +900,7 @@
         const fileInput = document.getElementById('inputFileDocumentoAnulacao');
         fileInput.value = '';
         document.getElementById('inputNomeArquivoAnulacao').value = '';
-        resetSelectToDefault_selectTipoDocumentoAnulacao();
+        // resetSelectToDefault_selectTipoDocumentoAnulacao();
     }
 
     async function salvarDocumentoAnulacao(){
@@ -910,6 +934,8 @@
             loadAnexosAnulacao();
             return false;
         }
+        
+        toggleLoading(true);
 
         const formData = new FormData();
         formData.append('arquivo', fileInput.files[0]);
@@ -930,10 +956,13 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao salvar o documento.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
     
     async function downloadAnexoAnulacao(l216_sequencial) {
+        toggleLoading(true);
         try {
             const response = await fetch("<?= route('AnularLicitacoes.downloadAnexo') ?>?l216_sequencial=" + l216_sequencial);
 
@@ -967,6 +996,8 @@
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        } finally {
+            toggleLoading(false);
         }
     }
     
@@ -976,9 +1007,9 @@
             <p><?= StringHelper::convertToUtf8('Esta ação não poderá ser desfeita!') ?></p>
         `;
         
-        document.getElementById('aceiteDialogoAnexoAnulacaoModal').onclick = function(){
-            removerAnexo(l216_sequencial);
-            deleteAnexoAnulacaoLocal(l216_nomedocumento);
+        document.getElementById('aceiteDialogoAnexoAnulacaoModal').onclick = async function(){
+            await removerAnexo(l216_sequencial);
+            await deleteAnexoAnulacaoLocal(l216_nomedocumento);
             closeModal('dialogoAnexoAnulacao');
         }
 
@@ -992,6 +1023,7 @@
     }
 
     async function removerAnexo(l216_sequencial){
+        toggleLoading(true);
         try {
             const response = await fetch("<?= route('AnularLicitacoes.deleteAnexo') ?>?l216_sequencial=" + l216_sequencial);
 
@@ -1001,10 +1033,11 @@
             }
 
             createToast('Arquivo removido com sucesso!', 'success', 3000);
-            await loadAnexosAnulacao();
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        } finally {
+            toggleLoading(false);
         }
     }
     

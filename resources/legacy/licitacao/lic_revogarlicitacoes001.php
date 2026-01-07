@@ -452,7 +452,7 @@
             ]); ?>
         </div>
     <?php $component->render('modais/simpleModal/endModal', [], true); ?>
-    <?= $component->render('loading', ['id' => 'loadingPublicacaoPlanoContratacao', 'show' => false ]); ?>
+    <?= $component->render('loading', ['id' => 'loadingRevogacao', 'show' => false ]); ?>
     <?= $component->render('tooltip/default', ['id' => 'tooltipDescricao']) ?>
 </body>
 
@@ -478,6 +478,15 @@
     wrappers.forEach(wrapper => {
         observer.observe(wrapper, { childList: true, subtree: true });
     })
+    
+    function toggleLoading(show = true){
+        const loadingElement = document.getElementById('loadingRevogacao');
+        if(show){
+            loadingElement.style.display = 'flex';
+        } else {
+            loadingElement.style.display = 'none';
+        }
+    }
 
     function loadLicitacaoData(row){
         const liclicita = row._cells[0].data;
@@ -569,6 +578,8 @@
         if(!validateSave()){
             return false;
         }
+    
+        toggleLoading(true);
 
         if(document.getElementById('l11_sequencial').value){
             updateRevogacao();
@@ -603,6 +614,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao atualizar a revogação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -633,6 +646,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao criar a revogação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -674,6 +689,7 @@
         filesRevogacao = {};
         limparDadosRevogarLicitacao();
         loadAnexosRevogacao();
+        toggleLoading(true);
 
         await fetchData('<?= route('RevogarLicitacoes.get') ?>?l11_sequencial=' + l11_sequencial)
             .then(response => response.json())
@@ -699,9 +715,13 @@
                 document.getElementById('l11_obs').disabled = true;
 
                 document.getElementById('salvarDadosRevogarLicitacao').disabled = true;
+                toggleAnexarDocumentos(false);
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao buscar a revogação.') ?>', 'danger', 3000);
+            })
+            .finally(() => {
+                toggleLoading(false);
             });
     }
 
@@ -745,6 +765,8 @@
             createToast('<?= StringHelper::convertToUtf8('A justificativa deve ter no máximo 3000 caracteres.') ?>', 'warning', 3000);
             return false;
         }
+    
+        toggleLoading(true);
 
         let oParam = {
             l11_sequencial,
@@ -766,6 +788,8 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao cancelar a revogação.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
     
@@ -876,7 +900,7 @@
         const fileInput = document.getElementById('inputFileDocumentoRevogacao');
         fileInput.value = '';
         document.getElementById('inputNomeArquivoRevogacao').value = '';
-        resetSelectToDefault_selectTipoDocumentoRevogacao();
+        // resetSelectToDefault_selectTipoDocumentoRevogacao();
     }
 
     async function salvarDocumentoRevogacao(){
@@ -910,6 +934,8 @@
             loadAnexosRevogacao();
             return false;
         }
+    
+        toggleLoading(true);
 
         const formData = new FormData();
         formData.append('arquivo', fileInput.files[0]);
@@ -930,10 +956,13 @@
             })
             .catch(error => {
                 createToast('<?= StringHelper::convertToUtf8('Erro ao salvar o documento.') ?>', 'danger', 3000);
+            }).finally(() => {
+                toggleLoading(false);
             });
     }
     
     async function downloadAnexoRevogacao(l216_sequencial) {
+        toggleLoading(true);
         try {
             const response = await fetch("<?= route('RevogarLicitacoes.downloadAnexo') ?>?l216_sequencial=" + l216_sequencial);
 
@@ -967,6 +996,8 @@
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        } finally {
+            toggleLoading(false);
         }
     }
     
@@ -976,9 +1007,9 @@
             <p><?= StringHelper::convertToUtf8('Esta ação não poderá ser desfeita!') ?></p>
         `;
         
-        document.getElementById('aceiteDialogoAnexoRevogacaoModal').onclick = function(){
-            removerAnexo(l216_sequencial);
-            deleteAnexoRevogacaoLocal(l216_nomedocumento);
+        document.getElementById('aceiteDialogoAnexoRevogacaoModal').onclick = async function(){
+            await removerAnexo(l216_sequencial);
+            await deleteAnexoRevogacaoLocal(l216_nomedocumento);
             closeModal('dialogoAnexoRevogacao');
         }
 
@@ -992,6 +1023,7 @@
     }
 
     async function removerAnexo(l216_sequencial){
+        toggleLoading(true);
         try {
             const response = await fetch("<?= route('RevogarLicitacoes.deleteAnexo') ?>?l216_sequencial=" + l216_sequencial);
 
@@ -1005,6 +1037,8 @@
         } catch (error) {
             console.log(error);
             createToast('Erro ao realizar o download do documento.', 'danger', 3000);
+        } finally {
+            toggleLoading(false);
         }
     }
     
