@@ -104,9 +104,6 @@ $head5 = "Período : ".$data_ini_exibida."   à  ".$data_fin_exibida;
 /////////////////////////////////////////////////////////
 
 $sele_work = $clselorcdotacao->getDados()." and w.o58_instit in ($instits)";
-if ($emendaimpositiva) {
-  $sele_work = $clselorcdotacao->getDados() . " and w.o58_instit in ($instits) and w.o58_emendaimpositiva = '{$emendaimpositiva}'";
-}
  //Filtro abaixo é incluido com o sql dinamico para as colunas
  //comprometido e automatico.
  $filtro = str_replace("1=1","",$sele_work);
@@ -128,7 +125,7 @@ if (substr($nivel,-1) == 'A'){
   if ($modalidade_aplicacao) {
       $result = getDotacaoSaldoModalidadeAplic($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   } else {
-      $result = saldoVerbasDespesa($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
+      $result = db_dotacaosaldo($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   }
 
   pg_exec("commit");
@@ -933,7 +930,7 @@ if (substr($nivel,-1) == 'A'){
   if ($modalidade_aplicacao) {
     $result = getDotacaoSaldoModalidadeAplic($nivela,1,2,true,$sele_work,$anousu,$dataini,$datafin);
   } else {
-    $result = saldoVerbasDespesa($nivela,3,2,true,$sele_work,$anousu,$dataini,$datafin);
+    $result = db_dotacaosaldo($nivela,3,2,true,$sele_work,$anousu,$dataini,$datafin);
   }
   //db_criatabela($result);exit;
   // funcao para gerar work
@@ -1480,7 +1477,7 @@ function retornaSqlReservadoSoNivel($oData,$iNivel,$iAnousu,$dataini,$datafin){
  */
 function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin) {
 
-    $sql    = saldoVerbasDespesa($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin, 8, 0, true);
+    $sql    = db_dotacaosaldo($nivela, $tipo_nivel, $tipo_saldo, $descr, $sele_work, $anousu, $dataini, $datafin, 8, 0, true);
     $sql2   = " SELECT o58_orgao,
                         o40_descr,
                         o58_unidade,
@@ -1500,7 +1497,6 @@ function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $desc
                         orcelementoanalitico.o56_descr,
                         o58_codigo,
                         o15_descr,
-                        o58_emendaimpositiva,
                         sum(dot_ini) AS dot_ini,
                         sum(saldo_anterior) AS saldo_anterior,
                         sum(empenhado) AS empenhado,
@@ -1554,8 +1550,7 @@ function getDotacaoSaldoModalidadeAplic($nivela, $tipo_nivel, $tipo_saldo, $desc
                             orcelementoanalitico.o56_elemento,
                             orcelementoanalitico.o56_descr,
                             o58_codigo,
-                            o15_descr,
-                            o58_emendaimpositiva
+                            o15_descr
                 ORDER BY o58_orgao,
                             o40_descr,
                             o58_unidade,
