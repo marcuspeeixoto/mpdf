@@ -16,4 +16,6 @@ Route::prefix('procedimentos')->group(function () {
     Route::post('envioLicitar', [LicitarDigitalController::class, 'envioLicitar'])->name('envioLicitar');
     Route::post('resultadoLicitar', [LicitarDigitalController::class, 'resultadoLicitar'])->name('resultadoLicitar');
     Route::post('getParam', [LicitarDigitalController::class, 'getParam'])->name('getParam');
+    Route::post('sicom/validacaoParecer', [SicomLicitacaoController::class, 'validacaoParecer'])->name('validacaoParecer');
+
 });

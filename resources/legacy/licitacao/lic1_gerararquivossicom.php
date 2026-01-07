@@ -446,6 +446,27 @@ require_once("libs/renderComponents/index.php");
             return alert(retornoValidacaoFornecedoresHabilitados);
         }
 
+        let retornoValidacaoParecer = "";
+
+        const oAjaxValidacaoParecer = new Ajax.Request(
+            `${sUrlRpc}/validacaoParecer`, {
+                method: 'post',
+                asynchronous: false,
+                parameters: { processos: JSON.stringify(aProcessos)},  
+                onComplete: function(oAjaxValidacaoParecer) {
+                    const oRetorno = eval('(' + oAjaxValidacaoParecer.responseText + ')');
+                    if (oAjaxValidacaoParecer.status == 500) {
+                        retornoValidacaoParecer = oRetorno.responseMessage;
+                    }
+                    
+                }
+            }
+        );
+
+        if (retornoValidacaoParecer != "") {
+            return alert(retornoValidacaoParecer);
+        }
+
         const oAjax = new Ajax.Request(
             `${sUrlRpc}/getCodigoRemessa`, {
                 method: 'post',
