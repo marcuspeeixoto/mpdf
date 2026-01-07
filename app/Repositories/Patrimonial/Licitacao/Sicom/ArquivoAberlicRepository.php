@@ -158,7 +158,8 @@ class ArquivoAberlicRepository
                 liclicita.l20_edital AS nroProcessoLicitatorio,
                 liclicitemlote.l04_numerolote AS nroLote,
                 liclicitemlote.l04_descricao AS dscLote,
-                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
+                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant,
+                liclicitem.l21_codigo
             FROM 
                 liclicitem
                 INNER JOIN liclicita ON (liclicitem.l21_codliclicita=liclicita.l20_codigo)
@@ -169,7 +170,7 @@ class ArquivoAberlicRepository
             WHERE 
                 db_config.codigo=" . db_getsession("DB_instit") . " 
                 AND liclicita.l20_tipojulg = 3
-                AND liclicita.l20_codigo=$codigoLicitacao order by liclicitemlote.l04_numerolote
+                AND liclicita.l20_codigo=$codigoLicitacao order by liclicitem.l21_codigo
         ";
 
         return DB::select($sql);
@@ -203,7 +204,8 @@ class ArquivoAberlicRepository
                     WHEN (pcmater.pc01_codmaterant != 0 or pcmater.pc01_codmaterant != null) THEN pcmater.pc01_codmaterant::varchar
                     ELSE pcmater.pc01_codmater::varchar 
                 END AS coditem,
-                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
+                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant,
+                liclicitem.l21_codigo
             FROM 
                 liclicitem
                 INNER JOIN liclicita on (liclicitem.l21_codliclicita=liclicita.l20_codigo)
@@ -218,7 +220,8 @@ class ArquivoAberlicRepository
                 LEFT JOIN manutencaolicitacao on (manutencaolicitacao.manutlic_licitacao = liclicita.l20_codigo)
             WHERE 
                 db_config.codigo= " . db_getsession("DB_instit") . "
-                AND liclicita.l20_codigo= $codigoLicitacao";
+                AND liclicita.l20_codigo= $codigoLicitacao
+                order by liclicitem.l21_codigo";
 
         return DB::select($sql);
     }
@@ -252,7 +255,8 @@ class ArquivoAberlicRepository
                     WHEN (pcmater.pc01_codmaterant != 0 or pcmater.pc01_codmaterant != null) THEN pcmater.pc01_codmaterant::varchar
                     ELSE pcmater.pc01_codmater::varchar 
                 END AS coditem,
-                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
+                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant,
+                liclicitem.l21_codigo
             FROM 
                 liclicitem
                 INNER JOIN liclicita on (liclicitem.l21_codliclicita=liclicita.l20_codigo)
@@ -269,7 +273,8 @@ class ArquivoAberlicRepository
             WHERE 
                 db_config.codigo= " . db_getsession("DB_instit") . " 
                 AND liclicita.l20_tipojulg = 3
-                AND liclicita.l20_codigo= $codigoLicitacao";
+                AND liclicita.l20_codigo= $codigoLicitacao
+                order by liclicitem.l21_codigo";
             
         return DB::select($sql);
     }
@@ -309,7 +314,8 @@ class ArquivoAberlicRepository
                 pc23_perctaxadesctabela,
                 '0' as vlMinAlienBens,
                 public.infocomplementaresinstit.si09_codunidadesubunidade AS codUnidadeSubRespEstadual,
-                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
+                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant,
+                liclicitem.l21_codigo
             FROM 
                 liclicitem
                 INNER JOIN liclicita on (liclicitem.l21_codliclicita=liclicita.l20_codigo)
@@ -334,7 +340,8 @@ class ArquivoAberlicRepository
             WHERE 
                 db_config.codigo= " . db_getsession("DB_instit") . " 
                 AND pctipocompratribunal.l44_sequencial != 102
-                AND liclicita.l20_codigo= $codigoLicitacao";
+                AND liclicita.l20_codigo= $codigoLicitacao
+                order by liclicitem.l21_codigo";
 
         return DB::select($sql);
     }
@@ -369,7 +376,8 @@ class ArquivoAberlicRepository
                     ELSE pcmater.pc01_codmater::varchar 
                 END AS coditem,
                 itemprecoreferencia.si02_vlprecoreferencia as vlItem,
-                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant
+                manutencaolicitacao.manutlic_codunidsubanterior AS codunidsubant,
+                liclicitem.l21_codigo
             FROM 
                 liclicitem
                 INNER JOIN liclicita on (liclicitem.l21_codliclicita=liclicita.l20_codigo)
@@ -395,6 +403,7 @@ class ArquivoAberlicRepository
                 db_config.codigo= " . db_getsession("DB_instit") . " 
                 AND pctipocompratribunal.l44_sequencial = 102
                 AND liclicita.l20_codigo= $codigoLicitacao
+                order by liclicitem.l21_codigo
         ";
 
         return DB::select($sql);
@@ -489,7 +498,8 @@ class ArquivoAberlicRepository
                 obrasdadoscomplementareslote.db150_latitude AS latitude,
                 obrasdadoscomplementareslote.db150_longitude AS longitude,
                 db72_descricao AS municipio,
-                public.infocomplementaresinstit.si09_codunidadesubunidade AS codUnidadeSubRespEstadual
+                public.infocomplementaresinstit.si09_codunidadesubunidade AS codUnidadeSubRespEstadual,
+                liclicitem.l21_codigo
             FROM 
                 obrasdadoscomplementareslote
                 INNER JOIN obrascodigos ON db151_sequencial = db150_seqobrascodigos
@@ -522,7 +532,7 @@ class ArquivoAberlicRepository
                 AND l03_pctipocompratribunal in (48,49,50,51,52,53,54,110) 
                 AND l20_codigo in ($licitacoes)
             ORDER BY 
-                l20_codigo, db150_sequencial;";
+                order by liclicitem.l21_codigo";
                 
         return DB::select($sql);
     }

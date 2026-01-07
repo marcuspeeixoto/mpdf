@@ -102,7 +102,9 @@ class ArquivoJulglicRepository
         l20_codigo,
         liclicita.l20_criterioadjudicacao,
         manutencaolicitacao.manutlic_codunidsubanterior,
-        infocomplementaresinstit.si09_codunidadesubunidade
+        infocomplementaresinstit.si09_codunidadesubunidade,
+        liclicitem.l21_codigo
+	      order by liclicitem.l21_codigo
       ";
 
       return DB::select($sql);
@@ -188,7 +190,8 @@ class ArquivoJulglicRepository
               OR (l20_statusenviosicom = 3 and l20_licsituacao = 10 and l20_inversaofases = 2)
               OR (l20_statusenviosicom = 6 and l20_licsituacao in (0,10) and l20_inversaofases = 2)
             )
-            AND l20_codigo in ($licitacoes)";
+            AND l20_codigo in ($licitacoes)
+            order by liclicitem.l21_codigo";
 
       return DB::select($sql);
     }
@@ -273,7 +276,8 @@ class ArquivoJulglicRepository
               OR (l20_statusenviosicom = 3 and l20_licsituacao = 10 and l20_inversaofases = 2)
               OR (l20_statusenviosicom = 6 and l20_licsituacao in (0,10) and l20_inversaofases = 2)
             )
-            AND l20_codigo in ($licitacoes)";
+            AND l20_codigo in ($licitacoes)
+            order by liclicitem.l21_codigo";
 
       return DB::select($sql);
     }

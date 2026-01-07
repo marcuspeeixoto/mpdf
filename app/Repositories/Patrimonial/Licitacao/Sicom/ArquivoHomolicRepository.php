@@ -177,9 +177,9 @@ class ArquivoHomolicRepository
         liclicita.l20_codigo,
         liclicita.l20_criterioadjudicacao,
         manutencaolicitacao.manutlic_codunidsubanterior,
-        infocomplementaresinstit.si09_codunidadesubunidade
-        order by
-          liclicita.l20_edital
+        infocomplementaresinstit.si09_codunidadesubunidade,
+        liclicitem.l21_codigo
+        order by liclicitem.l21_codigo
       ";
       
       return DB::select($sql);
@@ -344,7 +344,7 @@ class ArquivoHomolicRepository
             )
             AND l20_codigo in ($licitacoes)
         order by
-          liclicita.l20_edital";
+          liclicitem.l21_codigo";
 
       return DB::select($sql);
     }
@@ -503,7 +503,7 @@ class ArquivoHomolicRepository
             )
             AND l20_codigo in ($licitacoes)
         order by
-          liclicita.l20_edital
+          liclicitem.l21_codigo
       ";
 
       return DB::select($sql);
