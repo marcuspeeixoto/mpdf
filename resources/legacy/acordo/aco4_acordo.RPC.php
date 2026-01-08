@@ -331,7 +331,7 @@ try {
 
                 if (!$oAcordoResponsavel || $oAcordoResponsavel->numrows == 0) {
                     $oRetorno->message = urlencode(
-                        "Nenhum fiscal de contrato responsável cadastrado no acordo possui vigência na data {$oParam->dtmovimentacao}."
+                        "Para a assinatura do contrato é necessário informar o FISCAL DO CONTRATO - Menu Procedimentos > Atribuição de Responsáveis."
                     );
                     $oRetorno->erro = true;
                 }
