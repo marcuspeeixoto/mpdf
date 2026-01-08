@@ -54,9 +54,9 @@ $cldadoscomplementareslrf->rotulo->label();
             </td>
         </tr>
         <? } ?>
-        <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
+        <tr <?php if($tipoInstint == 1  || db_getsession('DB_anousu') > 2025) : ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlsaldoatualconcgarantiainterna?>">
-                <b>Saldo atual das concessões com garantia interna:</b>
+                <b>Saldo atual das concessões com garantia internasss:</b>
             </td>
             <td align="right">
                 <?
@@ -64,7 +64,7 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
-        <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
+        <tr <?php if($tipoInstint == 1 || db_getsession('DB_anousu') > 2025 ): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlsaldoatualconcgarantia?>">
                 <b>Saldo atual das concessões com garantia externa:</b>
             </td>
@@ -74,7 +74,7 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
-        <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
+        <tr <?php if($tipoInstint == 1 || db_getsession('DB_anousu') > 2025): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlsaldoatualcontragarantiainterna?>">
                 <b>Saldo atual das contragarantias  interna recebidas:</b>
             </td>
@@ -84,7 +84,7 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
-        <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
+        <tr <?php if($tipoInstint == 1 || db_getsession('DB_anousu') > 2025): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlsaldoatualcontragarantiaexterna?>">
                 <b>Saldo atual das contragarantias externas recebidas:</b>
             </td>
@@ -317,6 +317,16 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
+         <tr <?php if(db_getsession('DB_anousu') < 2026): ?> style="display:none;" <?php endif;?>>
+            <td nowrap title="<?=@$Tc218_variacaodemaisobrigacoesintegrantesdc?>">
+                <b>Variação do saldo das Demais obrigações integrantes da DC:</b>
+            </td>
+            <td align="right">
+                <?
+                db_input('c218_variacaodemaisobrigacoesintegrantesdc',10,$Ic218_variacaodemaisobrigacoesintegrantesdc,true,'text',$db_opcao,"")
+                ?>
+            </td>
+        </tr>
         <tr>
             <td colspan="2">
                 <center>
@@ -400,6 +410,9 @@ $cldadoscomplementareslrf->rotulo->label();
         if (iExercicio < 2025) {
             CurrentWindow.corpo.dadoscomplementares.c218_recalieninvpermanente = document.form1.c218_recalieninvpermanente.value;
         }
+        if (iExercicio > 2025) {
+            CurrentWindow.corpo.dadoscomplementares.c218_variacaodemaisobrigacoesintegrantesdc = document.form1.c218_variacaodemaisobrigacoesintegrantesdc.value;
+        }
         CurrentWindow.corpo.dadoscomplementares.c218_vldotatualizadaincentcontrib = document.form1.c218_vldotatualizadaincentcontrib.value;
         CurrentWindow.corpo.dadoscomplementares.c218_vlempenhadoicentcontrib = document.form1.c218_vlempenhadoicentcontrib.value;
         CurrentWindow.corpo.dadoscomplementares.c218_vldotatualizadaincentinstfinanc = document.form1.c218_vldotatualizadaincentinstfinanc.value;
@@ -476,6 +489,9 @@ $cldadoscomplementareslrf->rotulo->label();
                     if (iExercicio < 2025) {
                         document.form1.c218_recalieninvpermanente.value = oRetorno.c218_recalieninvpermanente;
                     }
+                    if (iExercicio > 2025) {
+                        document.form1.c218_variacaodemaisobrigacoesintegrantesdc.value = oRetorno.c218_variacaodemaisobrigacoesintegrantesdc;
+                    }
                     document.form1.c218_vldotatualizadaincentcontrib.value = oRetorno.c218_vldotatualizadaincentcontrib;
                     document.form1.c218_vlempenhadoicentcontrib.value = oRetorno.c218_vlempenhadoicentcontrib;
                     document.form1.c218_vldotatualizadaincentinstfinanc.value = oRetorno.c218_vldotatualizadaincentinstfinanc;
@@ -511,12 +527,14 @@ $cldadoscomplementareslrf->rotulo->label();
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidaderreo.document.form1.c220_localpublicacao.value = oRetorno.c220_localpublicacao;
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidaderreo.document.form1.c220_tpbimestre.value = oRetorno.c220_tpbimestre;
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidaderreo.document.form1.c220_exerciciotpbimestre.value = oRetorno.c220_exerciciotpbimestre;
+                    CurrentWindow.corpo.iframe_publicacaoeperiodicidaderreo.document.form1.c220_linkpublicacaorreo.value = oRetorno.c220_linkpublicacaorreo;
 
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_publicrgf.value = oRetorno.c221_publicrgf;
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_dtpublicacaorelatoriorgf.value = oRetorno.c221_dtpublicacaorelatoriorgf.split("-").reverse().join("/");
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_localpublicacaorgf.value = oRetorno.c221_localpublicacaorgf;
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_tpperiodo.value = oRetorno.c221_tpperiodo;
                     CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_exerciciotpperiodo.value = oRetorno.c221_exerciciotpperiodo;
+                    CurrentWindow.corpo.iframe_publicacaoeperiodicidadergf.document.form1.c221_linkpublicacaorgf.value = oRetorno.c221_linkpublicacaorgf;
                     /* PREENCHE AS VARIAVEIS GLOBAIS */
                     CurrentWindow.corpo.dadoscomplementares.c218_sequencial = oRetorno.c218_sequencial;
                     CurrentWindow.corpo.dadoscomplementares.c218_mesusu = oRetorno.c218_mesusu;
@@ -530,6 +548,9 @@ $cldadoscomplementareslrf->rotulo->label();
                     CurrentWindow.corpo.dadoscomplementares.c218_medidascorretivas = oRetorno.c218_medidascorretivas;
                     if (iExercicio < 2025) {
                         CurrentWindow.corpo.dadoscomplementares.c218_recalieninvpermanente = oRetorno.c218_recalieninvpermanente;
+                    }
+                    if (iExercicio > 2025) {
+                        CurrentWindow.corpo.dadoscomplementares.c218_variacaodemaisobrigacoesintegrantesdc = oRetorno.c218_variacaodemaisobrigacoesintegrantesdc;
                     }
                     CurrentWindow.corpo.dadoscomplementares.c218_vldotatualizadaincentcontrib = oRetorno.c218_vldotatualizadaincentcontrib;
                     CurrentWindow.corpo.dadoscomplementares.c218_vlempenhadoicentcontrib = oRetorno.c218_vlempenhadoicentcontrib;
@@ -565,12 +586,14 @@ $cldadoscomplementareslrf->rotulo->label();
                     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_localpublicacao = oRetorno.c220_localpublicacao;
                     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_tpbimestre = oRetorno.c220_tpbimestre;
                     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_exerciciotpbimestre = oRetorno.c220_exerciciotpbimestre;
+                    CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_linkpublicacaorreo = oRetorno.c220_linkpublicacaorreo;
 
                     CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_publicrgf = oRetorno.c221_publicrgf;
                     CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_dtpublicacaorelatoriorgf = oRetorno.c221_dtpublicacaorelatoriorgf;
                     CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_localpublicacaorgf = oRetorno.c221_localpublicacaorgf;
                     CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_tpperiodo = oRetorno.c221_tpperiodo;
                     CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_exerciciotpperiodo = oRetorno.c221_exerciciotpperiodo;
+                    CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_linkpublicacaorgf = oRetorno.c221_linkpublicacaorgf;
 
                     <?php if($db_opcao == 3): ?>
 

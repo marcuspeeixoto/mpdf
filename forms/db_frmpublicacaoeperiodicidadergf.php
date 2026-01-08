@@ -1,6 +1,7 @@
 <?
 //MODULO: sicom
 $clpublicacaoeperiodicidadergf->rotulo->label();
+$anousu = db_getsession("DB_anousu");
 ?>
 <form name="form1" method="post" action="">
 
@@ -72,7 +73,16 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
                             ?>
                         </td>
                     </tr>
-
+                    <tr <?php if($db_opcao == 1 || $anousu < 2026): ?>style="display:none;" <?php endif; ?> id="linkrgf">
+                        <td nowrap >
+                        <b>Link da publicação do RGF:</b>
+                        </td>
+                        <td>
+                        <?
+                        db_input('c221_linkpublicacaorgf',80,$Ic221_linkpublicacaorgf,true,'text',$db_opcao,"", "", "", "",200)
+                        ?>
+                        </td>
+                    </tr>
 
                 </table>
                 <center>
@@ -91,6 +101,7 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
             document.getElementById('local').style.display="";
             document.getElementById('bimestre').style.display="";
             document.getElementById('exercicio').style.display="";
+            document.getElementById('linkrgf').style.display="";
         }else{
             document.getElementById('data').style.display="none";
             document.getElementById('c221_dtpublicacaorelatoriorgf').value = "";
@@ -101,6 +112,8 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
             document.getElementById('exercicio').style.display="none";
             document.getElementById('c221_exerciciotpperiodo').value = "";
             document.getElementById('c221_tpperiodo').value = 0;
+            document.getElementById('linkrgf').style.display="none";
+            document.getElementById('c221_linkpublicacaorgf').value = "";
         }
     }
     function js_incluirDados(){
@@ -137,6 +150,10 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
                 }
                 if(document.form1.c221_exerciciotpperiodo.value == ""){
                     alert('O campo "Exercício a que se refere o período da publicação do RGF da LRF" não foi preenchido.');
+                    return false;
+                }
+                if(document.form1.c221_linkpublicacaorgf.value == "" && <?=($anousu > 2025?"true":"false")?>){
+                    alert('O campo "Link da publicação do RGF" não foi preenchido.');
                     return false;
                 }
             }
@@ -223,6 +240,10 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
                     alert('O campo "Exercício a que se refere o período da publicação do RREO da LRF" não foi preenchido.');
                     return false;
                 }
+                if(CurrentWindow.corpo.iframe_publicacaoeperiodicidaderreo.document.form1.c220_linkpublicacaorreo.value == "" && <?=($anousu > 2025?"true":"false")?>){
+                    alert('O campo "Link da publicação do RREO" não foi preenchido.');
+                    return false;
+                }
             }
         }
 
@@ -244,7 +265,11 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
         CurrentWindow.corpo.dadoscomplementares.c218_mesusu = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_mesusu.value;
         <?php if(db_getsession('DB_anousu') < 2023){ ?>
                CurrentWindow.corpo.dadoscomplementares.c218_passivosreconhecidos = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_passivosreconhecidos.value;
-        <?php } ?>     
+        <?php } ?>    
+        <?php if(db_getsession('DB_anousu') > 2025){ ?>
+               CurrentWindow.corpo.dadoscomplementares.c218_variacaodemaisobrigacoesintegrantesdc = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_variacaodemaisobrigacoesintegrantesdc.value;
+        <?php } ?>    
+        
         CurrentWindow.corpo.dadoscomplementares.c218_vlsaldoatualconcgarantiainterna = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_vlsaldoatualconcgarantiainterna.value;
         CurrentWindow.corpo.dadoscomplementares.c218_vlsaldoatualconcgarantia = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_vlsaldoatualconcgarantia.value;
         CurrentWindow.corpo.dadoscomplementares.c218_vlsaldoatualcontragarantiainterna = CurrentWindow.corpo.iframe_dadoscomplementares.document.form1.c218_vlsaldoatualcontragarantiainterna.value;
@@ -290,6 +315,7 @@ $clpublicacaoeperiodicidadergf->rotulo->label();
         CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_localpublicacaorgf = document.form1.c221_localpublicacaorgf.value;
         CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_tpperiodo = document.form1.c221_tpperiodo.value;
         CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_exerciciotpperiodo = document.form1.c221_exerciciotpperiodo.value;
+        CurrentWindow.corpo.publicacaoeperiodicidadergf.c221_linkpublicacaorgf = document.form1.c221_linkpublicacaorgf.value;
 
         oParametros.dadoscomplementares = CurrentWindow.corpo.dadoscomplementares;
         oParametros.operacoesdecredito = CurrentWindow.corpo.operacoesdecredito;

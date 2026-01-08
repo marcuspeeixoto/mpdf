@@ -22,6 +22,7 @@ class cl_publicacaoeperiodicidaderreo {
    var $c220_localpublicacao = null;
    var $c220_tpbimestre = 0;
    var $c220_exerciciotpbimestre = 0;
+   var $c220_linkpublicacaorreo = "";
    // cria propriedade com as variaveis do arquivo
    var $campos = "
                  c220_dadoscomplementareslrf = int4 = Sequencial DCLRF
@@ -30,6 +31,7 @@ class cl_publicacaoeperiodicidaderreo {
                  c220_localpublicacao = text = Local da Publicação da RREO
                  c220_tpbimestre = int4 = Bimestre a que se refere a publicação do RREO
                  c220_exerciciotpbimestre = int4 = Exercício a que se refere o período
+                 c220_linkpublicacaorreo = varchar(200) = Link da publicação do RREO
                  ";
    //funcao construtor da classe
    function cl_publicacaoeperiodicidaderreo() {
@@ -62,7 +64,8 @@ class cl_publicacaoeperiodicidaderreo {
        $this->c220_localpublicacao = ($this->c220_localpublicacao == ""?@$GLOBALS["HTTP_POST_VARS"]["c220_localpublicacao"]:$this->c220_localpublicacao);
        $this->c220_tpbimestre = ($this->c220_tpbimestre == ""?@$GLOBALS["HTTP_POST_VARS"]["c220_tpbimestre"]:$this->c220_tpbimestre);
        $this->c220_exerciciotpbimestre = ($this->c220_exerciciotpbimestre == ""?@$GLOBALS["HTTP_POST_VARS"]["c220_exerciciotpbimestre"]:$this->c220_exerciciotpbimestre);
-     }else{
+       $this->c220_linkpublicacaorreo = ($this->c220_linkpublicacaorreo == ""?@$GLOBALS["HTTP_POST_VARS"]["c220_linkpublicacaorreo"]:$this->c220_linkpublicacaorreo);
+      }else{
      }
    }
    // funcao para inclusao
@@ -99,6 +102,9 @@ class cl_publicacaoeperiodicidaderreo {
      if($this->c220_exerciciotpbimestre == null || $this->c220_exerciciotpbimestre == ""){
       $this->c220_exerciciotpbimestre = 'null';
      }
+     if($this->c220_linkpublicacaorreo == null ){
+        $this->c220_linkpublicacaorreo = '';
+     }
      $sql = "insert into publicacaoeperiodicidaderreo(
                                        c220_dadoscomplementareslrf
                                       ,c220_publiclrf
@@ -106,6 +112,7 @@ class cl_publicacaoeperiodicidaderreo {
                                       ,c220_localpublicacao
                                       ,c220_tpbimestre
                                       ,c220_exerciciotpbimestre
+                                      ,c220_linkpublicacaorreo
                        )
                 values (
                                 $this->c220_dadoscomplementareslrf
@@ -114,6 +121,7 @@ class cl_publicacaoeperiodicidaderreo {
                                ,'$this->c220_localpublicacao'
                                ,$this->c220_tpbimestre
                                ,$this->c220_exerciciotpbimestre
+                               ,'$this->c220_linkpublicacaorreo'
                       )";
 
      $result = @pg_query($sql);
@@ -188,8 +196,7 @@ class cl_publicacaoeperiodicidaderreo {
          $this->erro_status = "0";
          return false;
        }
-     }     else{
-       if(isset($GLOBALS["HTTP_POST_VARS"]["c220_dtpublicacaorelatoriolrf_dia"])){
+     } elseif(isset($GLOBALS["HTTP_POST_VARS"]["c220_dtpublicacaorelatoriolrf_dia"])){
          $sql  .= $virgula." c220_dtpublicacaorelatoriolrf = null ";
          $virgula = ",";
          if(trim($this->c220_dtpublicacaorelatoriolrf) == null ){
@@ -201,8 +208,10 @@ class cl_publicacaoeperiodicidaderreo {
            $this->erro_status = "0";
            return false;
          }
+     } else {
+            $sql  .= $virgula." c220_dtpublicacaorelatoriolrf = null ";
+            $virgula = ",";
        }
-     }
      if(trim($this->c220_localpublicacao)!="" || isset($GLOBALS["HTTP_POST_VARS"]["c220_localpublicacao"])){
        $sql  .= $virgula." c220_localpublicacao = '$this->c220_localpublicacao' ";
        $virgula = ",";
@@ -215,6 +224,9 @@ class cl_publicacaoeperiodicidaderreo {
          $this->erro_status = "0";
          return false;
        }
+     } else {
+         $sql  .= $virgula." c220_localpublicacao = '' ";
+         $virgula = ",";
      }
      if(trim($this->c220_tpbimestre)!="" || isset($GLOBALS["HTTP_POST_VARS"]["c220_tpbimestre"])){
         if(trim($this->c220_tpbimestre)=="" && isset($GLOBALS["HTTP_POST_VARS"]["c220_tpbimestre"])){
@@ -231,6 +243,9 @@ class cl_publicacaoeperiodicidaderreo {
          $this->erro_status = "0";
          return false;
        }
+     } else {
+         $sql  .= $virgula." c220_tpbimestre = 0 ";
+         $virgula = ",";
      }
      if(trim($this->c220_exerciciotpbimestre)!="" || isset($GLOBALS["HTTP_POST_VARS"]["c220_exerciciotpbimestre"])){
         if(trim($this->c220_exerciciotpbimestre)=="" && isset($GLOBALS["HTTP_POST_VARS"]["c220_exerciciotpbimestre"])){
@@ -247,8 +262,21 @@ class cl_publicacaoeperiodicidaderreo {
          $this->erro_status = "0";
          return false;
        }
+     } else {
+         $sql  .= $virgula." c220_exerciciotpbimestre = null ";
+         $virgula = ",";
      }
+     
+     if($this->c220_linkpublicacaorreo || $this->c220_linkpublicacaorreo == null){
+            if(trim($this->c220_linkpublicacaorreo) == "" || $this->c220_linkpublicacaorreo == null){
+                $sql  .= $virgula." c220_linkpublicacaorreo = null";
+            }else{
+                $sql  .= $virgula." c220_linkpublicacaorreo = '$this->c220_linkpublicacaorreo' ";
+            }
+            $virgula = ",";
+        }
      $sql .= " where c220_dadoscomplementareslrf = $c220_dadoscomplementareslrf ";
+
      $result = @pg_exec($sql);
      if($result==false){
        $this->erro_banco = str_replace("\n","",@pg_last_error());
