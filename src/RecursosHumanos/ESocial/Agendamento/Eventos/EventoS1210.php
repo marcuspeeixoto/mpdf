@@ -573,12 +573,28 @@ class EventoS1210 extends EventoBase
 
         if ($rh30_regime == 1 || $rh30_regime == 3) {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         } else {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         }
 
         foreach ($aPontos as $opcao) {
@@ -710,12 +726,27 @@ class EventoS1210 extends EventoBase
 
         if ($rh30_regime == 1 || $rh30_regime == 3) {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         } else {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR
+                    ),
+                    $aPontos
+                );
+            }
         }
 
         foreach ($aPontos as $opcao) {
