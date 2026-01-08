@@ -41,14 +41,13 @@ class AnularLicitacoesController extends DataGridController {
     public function __construct()
     {
         $this->columns = [
-            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Anuulação'),   'width' => '110px',  'align' => 'center'],   'name' => 'l11_sequencial'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Anulação'),   'width' => '110px',  'align' => 'center'],   'name' => 'l11_sequencial'],
             ['label' => ['name' => StringHelper::convertToUtf8('Cod. Licitação'),   'width' => '110px', 'align' => 'left'],     'name' => 'l11_liclicita'],
             ['label' => ['name' => StringHelper::convertToUtf8('Processo'),         'width' => '100px', 'align' => 'center'],   'name' => 'l20_edital'],
             ['label' => ['name' => StringHelper::convertToUtf8('Exercício'),        'width' => '100px', 'align' => 'center'],   'name' => 'l20_anousu'],
             ['label' => ['name' => StringHelper::convertToUtf8('Modalidade'),       'width' => '180px', 'align' => 'left'],     'name' => 'l03_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Numeração'),        'width' => '100px', 'align' => 'center'],   'name' => 'l20_numero'],
             ['label' => ['name' => StringHelper::convertToUtf8('Objeto'),           'width' => '280px', 'align' => 'left'],     'name' => 'l20_objeto'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Situação'),         'width' => '150px',  'align' => 'left'],     'name' => 'l08_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Data'),             'width' => '100px',  'align' => 'left'],     'name' => 'l11_data'],
             ['label' => ['name' => StringHelper::convertToUtf8('Ações'),            'width' => '110px',  'align' => 'center', 'action' => ['edit' => false, 'delete' => true, 'list' => false]], 'ignore' => true]
         ];

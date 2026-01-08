@@ -48,7 +48,6 @@ class RevogarLicitacoesController extends DataGridController {
             ['label' => ['name' => StringHelper::convertToUtf8('Modalidade'),       'width' => '180px', 'align' => 'left'],       'name' => 'l03_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Numeração'),        'width' => '100px',  'align' => 'center'],     'name' => 'l20_numero'],
             ['label' => ['name' => StringHelper::convertToUtf8('Objeto'),           'width' => '280px', 'align' => 'left'],       'name' => 'l20_objeto'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Situação'),         'width' => '150px', 'align' => 'left'],      'name' => 'l08_descr'],
             ['label' => ['name' => StringHelper::convertToUtf8('Data'),             'width' => '100px', 'align' => 'left'],      'name' => 'l11_data'],
             ['label' => ['name' => StringHelper::convertToUtf8('Ações'),            'width' => '110px',  'align' => 'center', 'action' => ['edit' => false, 'delete' => true, 'list' => false]], 'ignore' => true]
         ];
