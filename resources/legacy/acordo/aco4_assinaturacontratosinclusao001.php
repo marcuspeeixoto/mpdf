@@ -334,9 +334,24 @@ $c99_data = db_utils::fieldsMemory($result, 0)->c99_data;
       return;
     }
 
+    try {
+      if ($('ac16_sequencial').value == '') {
+        throw new Error('Acordo não informado!');
+      }
+
+      if ($('ac16_datapublicacao').value == '') {
+        throw new Error('Data da publicação não informada!');
+      }
+    } catch (e) {
+      alert(e.message);
+      return false;
+    }
+
     var oParam = new Object();
     oParam.sequencial = $('ac16_sequencial').value;
     oParam.exec = 'checaValoresItensAcordo';
+    oParam.dtpublicacao = $F('ac16_datapublicacao');
+
     var oAjax = new Ajax.Request('aco4_acordo.RPC.php', {
       method: 'post',
       parameters: 'json=' + Object.toJSON(oParam),

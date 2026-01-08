@@ -307,16 +307,37 @@ try {
 
             $cl_acordo = db_utils::getDao('acordo');
 
+            $oRetorno->erro = false;
+
             $sSqlAcordo = $cl_acordo->sql_query($oParam->sequencial, 'ac16_valor');
             $rsAcordo = $cl_acordo->sql_record($sSqlAcordo);
             $oAcordo = db_utils::fieldsMemory($rsAcordo, 0);
+
+            $dtpublicacao = date('Y-m-d', strtotime($oParam->dtpublicacao));
+
+            $sSqlAcordoResponsavel = "
+                select * 
+                from acordos.acordoresponsavel 
+                where ar101_acordo = {$oAcordo->ac16_sequencial} 
+                    and ar101_tipo = 1
+                    and ar101_datainicial::date <= '{$dtpublicacao}' 
+                    and ar101_datafinal::date >= '{$dtpublicacao}'";
+
+            $oAcordoResponsavel = db_utils::fieldsMemory($sSqlAcordoResponsavel, 0);
+            $iLinhasAcordoResponsavel = $oAcordoResponsavel->numrows;
+
+            if ($iLinhasAcordoResponsavel == 0) {
+                $oRetorno->message = urlencode(
+                    "Nenhum fiscal de contrato responsável cadastrado no acordo possui vigência na data {$oParam->dtpublicacao}."
+                );
+                $oRetorno->erro = true;
+            }
 
             $cl_acordoitemdotacao = db_utils::getDao('acordoitemdotacao');
             $sSqlItensDotados = $cl_acordoitemdotacao->sql_buscaSomaItens('sum(ac22_valor) as valor', null, "ac16_sequencial = $oParam->sequencial and ac26_acordoposicaotipo = 1");
             $rsItensDotados = $cl_acordoitemdotacao->sql_record($sSqlItensDotados);
             $oItensDotados = db_utils::fieldsMemory($rsItensDotados, 0);
 
-            $oRetorno->erro = false;
 
             // if($oAcordo->ac16_valor != $oItensDotados->valor || (!$oAcordo->ac16_valor && !$oItensDotados->valor)){
             //   $oRetorno->message = urlencode('Existem itens sem dotações, realize as alterações e tente novamente!');
