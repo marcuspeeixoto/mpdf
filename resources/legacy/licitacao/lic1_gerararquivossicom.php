@@ -131,7 +131,7 @@ require_once("libs/renderComponents/index.php");
             <div class="col-10 text-left">
                 <h3>Geração dos Arquivos:</h3>
             </div>
-            <div class="col-2 d-flex justify-content-start flex-column text-left">
+            <div style="display: none;" class="col-2 d-flex justify-content-start flex-column text-left">
                 <b>Remessa:</b>
                 <?php
                 db_input(
@@ -191,6 +191,9 @@ require_once("libs/renderComponents/index.php");
 
                             <input type="checkbox" value="CONSID" id="consid" class="checkbox-arquivos" />
                             <label for="consid">CONSID - Considerações</label><br>
+
+                            <input type="checkbox" value="EVIC" id="evic" class="checkbox-arquivos" />
+                            <label for="evic">EVIC - Evento Imprevisível do Certame</label><br>
 
                         </fieldset>
                     </div>

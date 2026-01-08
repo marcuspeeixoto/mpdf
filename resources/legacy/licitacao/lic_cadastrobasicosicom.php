@@ -107,7 +107,7 @@
       <fieldset class="p-4 mt-4 mb-4">
         <legend>Geração dos arquivos:</legend>
         <div class="row">
-          <div class="col-12 col-sm-2 text-left">
+          <div style="display:none;" class="col-12 col-sm-2 text-left">
             <label for=""><b>Remessa:</b></label>
             <?php
               db_input(
@@ -141,8 +141,8 @@
                   <input type="checkbox" name="item" id="item" value="ITEM" class="checkbox-arquivos" checked>
                   <label for="item">ITEM - Cadastro dos itens</label>
                 </div>
-                <div class="col-12 col-sm-12 form-group" style="display: flex; align-items: center; gap: 10px;">
-                  <input type="checkbox" name="pessoa" id="pessoa" value="PESSOA" class="checkbox-arquivos" checked>
+                <div class="col-12 col-sm-12 form-group" style="display: none; align-items: center; gap: 10px;">
+                  <input type="checkbox" name="pessoa" id="pessoa" value="PESSOA" class="checkbox-arquivos">
                   <label for="pessoa">PESSOA - Pessoa Física e Jurídica</label>
                 </div>
               </div>

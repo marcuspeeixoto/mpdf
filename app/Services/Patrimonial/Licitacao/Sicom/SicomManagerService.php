@@ -2,19 +2,20 @@
 
 namespace App\Services\Licitacao\Sicom;
 
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoIdeService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoAberlicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoConsidService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoDispensaService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoJulglicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoParelicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoPartlicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoResplicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoEditalAnexoService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoHablicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoHomolicService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoRegadesaoService;
-use App\Services\Licitacao\Sicom\Ano2025\ArquivoReglicService;
+use App\Services\Licitacao\Sicom\ArquivoEvicService;
+use App\Services\Licitacao\Sicom\ArquivoIdeService;
+use App\Services\Licitacao\Sicom\ArquivoAberlicService;
+use App\Services\Licitacao\Sicom\ArquivoConsidService;
+use App\Services\Licitacao\Sicom\ArquivoDispensaService;
+use App\Services\Licitacao\Sicom\ArquivoJulglicService;
+use App\Services\Licitacao\Sicom\ArquivoParelicService;
+use App\Services\Licitacao\Sicom\ArquivoPartlicService;
+use App\Services\Licitacao\Sicom\ArquivoResplicService;
+use App\Services\Licitacao\Sicom\ArquivoEditalAnexoService;
+use App\Services\Licitacao\Sicom\ArquivoHablicService;
+use App\Services\Licitacao\Sicom\ArquivoHomolicService;
+use App\Services\Licitacao\Sicom\ArquivoRegadesaoService;
+use App\Services\Licitacao\Sicom\ArquivoReglicService;
 use db_utils;
 use Exception;
 
@@ -35,7 +36,7 @@ class SicomManagerService
     // Modificado para aceitar um array de serviços no construtor
     public function __construct()
     {
-        $this->services = ['IDE' => new ArquivoIdeService(),'ABERLIC' => new ArquivoAberlicService(),'PARELIC' => new ArquivoParelicService(),'RESPLIC' => new ArquivoResplicService(),
+        $this->services = ['EVIC' => new ArquivoEvicService(),'IDE' => new ArquivoIdeService(),'ABERLIC' => new ArquivoAberlicService(),'PARELIC' => new ArquivoParelicService(),'RESPLIC' => new ArquivoResplicService(),
                            'PARTLIC' => new ArquivoPartlicService(), 'JULGLIC' => new ArquivoJulglicService(), 'DISPENSA' => new ArquivoDispensaService(), 'CONSID' => new ArquivoConsidService(),
                            'REGLIC' => new ArquivoReglicService(), 'HOMOLIC' => new ArquivoHomolicService(), 'HABLIC' => new ArquivoHablicService(),'REGADESAO' => new ArquivoRegadesaoService()];
     }
