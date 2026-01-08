@@ -128,13 +128,12 @@ class EventoS1210 extends EventoBase
                             $std->infopgto[$idx]->idedmdev = $aDadosPorMatriculas[$iCont]->matricula . $prefix . $sufixoMes;
                         }
 
-                        // Ajuste perref/dtpgto: gerfs13 usa apenas ano e data fixa; demais seguem ano-m?s e data calculada.
+                        // Ajuste perref/dtpgto: gerfs13 usa apenas ano e data fixa; demais seguem ano-mes e data calculada.
                         $perRefDefault = "$ano-$mes";
                         $dtPgtoDefault = "$anoPgto-$mesPgto-$diaPgto";
                         if ($aIdentificador[$iCont2]->idedmdev == 4) {
                             $perRefDefault = "$ano";
-                            // Usa mesma data calculada (ano-mes-dia) apenas para manter o formato YYYY-MM-DD
-                            $dtPgtoDefault = "$anoPgto-$mesPgto-$diaPgto";
+                            $dtPgtoDefault = '2025-12-19';
                         }
                         $std->infopgto[$idx]->perref = $perRefDefault;
                         $std->infopgto[$idx]->dtpgto = $dtPgtoDefault;
