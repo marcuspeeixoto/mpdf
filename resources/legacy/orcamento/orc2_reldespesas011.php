@@ -206,6 +206,14 @@ if ($o50_subelem == 'f') {
 
 ?>
       </tr>
+      <tr>
+        <td><b>Emenda Municipal Impositiva:</b></td>
+        <td>
+          <?php
+          db_select('emendaimpositiva', array('' => "TODOS", 'f' => "NÃO", 't' => 'SIM',), true, 1);
+          ?>
+        </td>
+      </tr>
      <tr>
     <td nowrap align="right"><b>  Período inicial: </b></td>
       <td colspan="2">
