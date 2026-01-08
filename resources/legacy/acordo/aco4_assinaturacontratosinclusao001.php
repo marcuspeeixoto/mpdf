@@ -339,8 +339,8 @@ $c99_data = db_utils::fieldsMemory($result, 0)->c99_data;
         throw new Error('Acordo não informado!');
       }
 
-      if ($('ac16_datapublicacao').value == '') {
-        throw new Error('Data da publicação não informada!');
+      if ($('ac10_datamovimento').value == '') {
+        throw new Error('Data não informada!');
       }
     } catch (e) {
       alert(e.message);
@@ -350,7 +350,7 @@ $c99_data = db_utils::fieldsMemory($result, 0)->c99_data;
     var oParam = new Object();
     oParam.sequencial = $('ac16_sequencial').value;
     oParam.exec = 'checaValoresItensAcordo';
-    oParam.dtpublicacao = $F('ac16_datapublicacao');
+    oParam.dtmovimentacao = $F('ac10_datamovimento');
 
     var oAjax = new Ajax.Request('aco4_acordo.RPC.php', {
       method: 'post',

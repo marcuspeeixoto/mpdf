@@ -313,24 +313,28 @@ try {
             $rsAcordo = $cl_acordo->sql_record($sSqlAcordo);
             $oAcordo = db_utils::fieldsMemory($rsAcordo, 0);
 
-            $dtpublicacao = date('Y-m-d', strtotime($oParam->dtpublicacao));
+            $dtmovimentacao = date('Y-m-d', strtotime($oParam->dtmovimentacao));
 
-            $sSqlAcordoResponsavel = "
-                select * 
-                from acordos.acordoresponsavel 
-                where ar101_acordo = {$oAcordo->ac16_sequencial} 
-                    and ar101_tipo = 1
-                    and ar101_datainicial::date <= '{$dtpublicacao}' 
-                    and ar101_datafinal::date >= '{$dtpublicacao}'";
+            if($dtmovimentacao >= '2026-01-01') {
 
-            $oAcordoResponsavel = db_utils::fieldsMemory($sSqlAcordoResponsavel, 0);
-            $iLinhasAcordoResponsavel = $oAcordoResponsavel->numrows;
+                $iAcordo = (int) $oAcordo->ac16_sequencial;
 
-            if ($iLinhasAcordoResponsavel == 0) {
-                $oRetorno->message = urlencode(
-                    "Nenhum fiscal de contrato responsável cadastrado no acordo possui vigência na data {$oParam->dtpublicacao}."
-                );
-                $oRetorno->erro = true;
+                $sSqlAcordoResponsavel = "
+                    select ar101_codigo 
+                    from acordos.acordoresponsavel 
+                    where ar101_acordo = {$iAcordo} 
+                        and ar101_tipo = 1
+                        and ar101_datainicial::date <= '{$dtmovimentacao}' 
+                        and ar101_datafinal::date >= '{$dtmovimentacao}'";
+    
+                $oAcordoResponsavel = db_utils::fieldsMemory($sSqlAcordoResponsavel, 0);
+
+                if (!$oAcordoResponsavel || $oAcordoResponsavel->numrows == 0) {
+                    $oRetorno->message = urlencode(
+                        "Nenhum fiscal de contrato responsável cadastrado no acordo possui vigência na data {$oParam->dtmovimentacao}."
+                    );
+                    $oRetorno->erro = true;
+                }
             }
 
             $cl_acordoitemdotacao = db_utils::getDao('acordoitemdotacao');
