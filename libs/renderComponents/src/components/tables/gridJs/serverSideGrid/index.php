@@ -1443,6 +1443,15 @@ function toggleSelection<?=$uuid?>(event) {
     function getTotalGridjsRows<?=$idSanitize?>() {
         return totalRegistros<?=$uuid?>;
     }
+    
+    function cleanSearch<?=$idSanitize?>(){
+        const grid = document.getElementById('gridjsContent<?=$uuid?>');
+        const searchInput = grid?.querySelector('#searchInput<?=$uuid?>');
+
+        if (searchInput) {
+        searchInput.value = '';
+        }
+    }
 
     <?php if(!empty($observerFunction)): ?>
         if (target<?= $uuid ?>) {

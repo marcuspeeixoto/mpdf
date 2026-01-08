@@ -707,6 +707,7 @@
         document.getElementById('previsao').value = '';
         resetSelectToDefault_subgrupo();
         resetSelectToDefault_elementoDespesas();
+        cleanSearchListaPlanoContratacaoItens();
 
         processarFiltroItensPlanoContratacao();
     }

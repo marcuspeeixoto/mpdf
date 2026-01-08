@@ -22,7 +22,7 @@ class SearchOrcelementoService{
         }
 
         $oOrcElemento = $this->orcElementoRepository->searchByTerm($data->q, $data->anousu);
-        
+
         if(empty($oOrcElemento)){
             return [
                 'status'  => 400,

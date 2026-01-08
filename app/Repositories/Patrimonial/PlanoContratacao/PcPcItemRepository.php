@@ -426,7 +426,7 @@ class PcPcItemRepository implements PcPcItemRepositoryInterface{
             ->where('mpc02_tproduto', $mpc02_tproduto)
             ->where('mpc02_subgrupo', $mpc02_subgrupo);
 
-        if(!is_null($mpc02_codele)){
+        if(!empty($mpc02_codele)){
             $query->where('mpc02_codele', $mpc02_codele);
         }
 
