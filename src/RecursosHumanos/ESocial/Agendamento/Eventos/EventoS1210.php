@@ -91,9 +91,7 @@ class EventoS1210 extends EventoBase
                         $idx = $seqinfopag;
                         $std->infopgto[$idx] = new \stdClass();
                         $std->infopgto[$idx]->codcateg = $oDados->codcateg;
-                        $std->infopgto[$idx]->dtpgto = "$anoPgto-$mesPgto-$diaPgto";
                         $std->infopgto[$idx]->tppgto = $this->tppgto;
-                        $std->infopgto[$idx]->perref = "$ano-$mes";
 
                         if ($aIdentificador[$iCont2]->idedmdev == 1) {
                             $std->infopgto[$idx]->idedmdev = $aDadosPorMatriculas[$iCont]->matricula . 'gerfsal' . $sufixoMes;
@@ -129,6 +127,17 @@ class EventoS1210 extends EventoBase
                             // layout novo: MATR?CULA + gerf... + compet?ncia (sufixoMes)
                             $std->infopgto[$idx]->idedmdev = $aDadosPorMatriculas[$iCont]->matricula . $prefix . $sufixoMes;
                         }
+
+                        // Ajuste perref/dtpgto: gerfs13 usa apenas ano e data fixa; demais seguem ano-m?s e data calculada.
+                        $perRefDefault = "$ano-$mes";
+                        $dtPgtoDefault = "$anoPgto-$mesPgto-$diaPgto";
+                        if ($aIdentificador[$iCont2]->idedmdev == 4) {
+                            $perRefDefault = "$ano";
+                            // Usa mesma data calculada (ano-mes-dia) apenas para manter o formato YYYY-MM-DD
+                            $dtPgtoDefault = "$anoPgto-$mesPgto-$diaPgto";
+                        }
+                        $std->infopgto[$idx]->perref = $perRefDefault;
+                        $std->infopgto[$idx]->dtpgto = $dtPgtoDefault;
 
                         $std->infopgto[$idx]->vrliq = $this->buscarValorLiquido($aDadosPorMatriculas[$iCont]->matricula, $aDadosPorMatriculas[$iCont]->rh30_regime, $aIdentificador[$iCont2]->idedmdev);
 
@@ -573,12 +582,28 @@ class EventoS1210 extends EventoBase
 
         if ($rh30_regime == 1 || $rh30_regime == 3) {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         } else {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         }
 
         foreach ($aPontos as $opcao) {
@@ -710,12 +735,27 @@ class EventoS1210 extends EventoBase
 
         if ($rh30_regime == 1 || $rh30_regime == 3) {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR, TipoPontoConstants::PONTO_RESCISAO);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR,
+                        TipoPontoConstants::PONTO_RESCISAO
+                    ),
+                    $aPontos
+                );
+            }
         } else {
             $aPontos = array(TipoPontoConstants::PONTO_13SALARIO);
-            if ($this->indapuracao != 2)
-                $aPontos = array(TipoPontoConstants::PONTO_SALARIO, TipoPontoConstants::PONTO_COMPLEMENTAR);
+            if ($this->indapuracao != 2) {
+                $aPontos = array_merge(
+                    array(
+                        TipoPontoConstants::PONTO_SALARIO,
+                        TipoPontoConstants::PONTO_COMPLEMENTAR
+                    ),
+                    $aPontos
+                );
+            }
         }
 
         foreach ($aPontos as $opcao) {
