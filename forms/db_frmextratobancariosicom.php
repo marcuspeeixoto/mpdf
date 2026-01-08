@@ -104,20 +104,34 @@ db_app::load("widgets/windowAux.widget.js");
                         <legend><b>Extratos Bancários Sicom</b></legend>
 
                         <table width="100%">
-                            <tr>
+                           <tr>
                                 <td>
-                                    <center>
-                                        <b>Ano Referência:</b>
-                                        <select name="ano" id="ano" onchange='buscarExtrato()'>
-                                            <option value="0" selected="selected">Selecione</option>
-                                            <?php
-                                                for ($i = 2021; $i <= date("Y"); $i++) {
-                                                    echo "<option value='{$i}'><b>$i</b></option>";
-                                                }    
-                                            ?>
-                                        </select>
-                                        <input type="button" value="Relatório de Conferência" onclick="js_gerarRelatorio();"/>
-                                    </center>
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+
+                                        <div style="text-align: center;">
+                                            <b>Ano Referência:</b>
+                                            <select name="ano" id="ano">
+                                                <option value="0" selected>Selecione</option>
+                                                <?php
+                                                    for ($i = 2021; $i <= date("Y"); $i++) {
+                                                        echo "<option value='{$i}'>$i</option>";
+                                                    }
+                                                ?>
+                                            </select>
+                                        
+                                            <b>Situação:</b>
+                                            <select name="filtro" id="filtro">
+                                                <option value="todos">Todos</option>
+                                                <option value="pendentes">Pendentes</option>
+                                                <option value="enviados">Enviados</option>
+                                            </select>
+                                            &nbsp;
+                                            <input type="button" value="Buscar" onclick="buscarExtrato()" />
+                                            &nbsp;
+                                            <input type="button" value="Relatório de Conferência" onclick="js_gerarRelatorio();" />
+                                        </div>
+
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
@@ -169,7 +183,8 @@ db_app::load("widgets/windowAux.widget.js");
         js_divCarregando("Aguarde, processando Lançamentos.", "msgBox");
         $('retorno').innerHTML = "";
         oParam = new Object();
-        oParam.ano = document.getElementById("ano").value;        
+        oParam.ano = document.getElementById("ano").value;  
+        oParam.situacao = document.getElementById("filtro").value;        
         var sParam = js_objectToJson(oParam);
         url = 'cai4_extratobancariosicom.RPC.php';
         var sJson = '{"exec": "getContas", "params": ['+ sParam + ']}';
@@ -214,6 +229,8 @@ db_app::load("widgets/windowAux.widget.js");
                 sContent += "           </tr>";
                 $('retorno').innerHTML = sContent;
             });
+
+            $('retorno').innerHTML = sContent;
         }
     }
 </script>

@@ -55,7 +55,19 @@ try {
             $extratoBancario = new ExtratoBancarioSicom($oParam->params[0]->ano, db_getsession("DB_instit"));
             
             foreach ($extratoBancario->getContasHabilitadas() as $conta) {
-                $oRetorno->contas[] = $conta;
+                
+                if ($oParam->params[0]->situacao == 'enviados') {
+                    if ($conta->situacao == 'enviado') {
+                        $oRetorno->contas[] = $conta;
+                    }
+                } elseif ($oParam->params[0]->situacao == 'pendentes') {
+                    if ($conta->situacao == 'pendente') {
+                        $oRetorno->contas[] = $conta;
+                    }
+                } else {
+                    $oRetorno->contas[] = $conta;
+                }
+
             }
         break;
     }
