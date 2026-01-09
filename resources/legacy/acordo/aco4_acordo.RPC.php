@@ -317,19 +317,20 @@ try {
 
             if($dtmovimentacao >= '2026-01-01') {
 
-                $iAcordo = (int) $oAcordo->ac16_sequencial;
+                $iAcordo = (int) $oParam->sequencial;
 
                 $sSqlAcordoResponsavel = "
-                    select ar101_codigo 
+                    select acordoresponsavel.ar101_codigo 
                     from acordos.acordoresponsavel 
                     where ar101_acordo = {$iAcordo} 
                         and ar101_tipo = 1
                         and ar101_datainicial::date <= '{$dtmovimentacao}' 
                         and ar101_datafinal::date >= '{$dtmovimentacao}'";
     
-                $oAcordoResponsavel = db_utils::fieldsMemory($sSqlAcordoResponsavel, 0);
+                $oAcordoResponsavel = db_query($sSqlAcordoResponsavel);
+                $numRowsAcordoResponsavel = pg_numrows($oAcordoResponsavel);
 
-                if (!$oAcordoResponsavel || $oAcordoResponsavel->numrows == 0) {
+                if (!$oAcordoResponsavel || $numRowsAcordoResponsavel == 0) {
                     $oRetorno->message = urlencode(
                         "Para a assinatura do contrato é necessário informar o FISCAL DO CONTRATO - Menu Procedimentos > Atribuição de Responsáveis."
                     );
