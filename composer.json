@@ -84,7 +84,6 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "ECidadeLegacy\\Classes\\": "classes/",
             "ECidade\\": "src/"
         }
     },
