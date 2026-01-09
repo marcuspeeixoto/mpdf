@@ -18,6 +18,8 @@ export class FormatterUi {
     }
 
     static formatDate(dataISO) {
+        if (!dataISO) return 'Sem Data';
+
         const [ano, mes, dia] = dataISO.split('-').map(Number);
         return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
     }
