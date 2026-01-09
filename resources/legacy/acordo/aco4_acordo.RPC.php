@@ -25,6 +25,9 @@
  *                                licenca/licenca_pt.txt
  */
 
+use App\Models\AcordoResponsavel;
+use Carbon\Carbon;
+
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 require_once("libs/db_sessoes.php");
@@ -313,26 +316,21 @@ try {
             $rsAcordo = $cl_acordo->sql_record($sSqlAcordo);
             $oAcordo = db_utils::fieldsMemory($rsAcordo, 0);
 
-            $dtmovimentacao = date('Y-m-d', strtotime($oParam->dtmovimentacao));
+            $dtMovimentacao = Carbon::parse($oParam->dtmovimentacao)->format('Y-m-d');
 
-            if($dtmovimentacao >= '2026-01-01') {
+            if ($dtMovimentacao >= '2026-01-01') {
 
                 $iAcordo = (int) $oParam->sequencial;
 
-                $sSqlAcordoResponsavel = "
-                    select acordoresponsavel.ar101_codigo 
-                    from acordos.acordoresponsavel 
-                    where ar101_acordo = {$iAcordo} 
-                        and ar101_tipo = 1
-                        and ar101_datainicial::date <= '{$dtmovimentacao}' 
-                        and ar101_datafinal::date >= '{$dtmovimentacao}'";
-    
-                $oAcordoResponsavel = db_query($sSqlAcordoResponsavel);
-                $numRowsAcordoResponsavel = pg_numrows($oAcordoResponsavel);
+                $acordoResponsavel = AcordoResponsavel::where('ar101_acordo', $iAcordo)
+                    ->where('ar101_tipo', 1)
+                    ->whereDate('ar101_datainicial', '<=', $dtMovimentacao)
+                    ->whereDate('ar101_datafinal', '>=', $dtMovimentacao)
+                    ->exists();
 
-                if (!$oAcordoResponsavel || $numRowsAcordoResponsavel == 0) {
+                if (!$acordoResponsavel) {
                     $oRetorno->message = urlencode(
-                        "Para a assinatura do contrato é necessário informar o FISCAL DO CONTRATO - Menu Procedimentos > Atribuição de Responsáveis."
+                        'Para a assinatura do contrato é necessário informar o FISCAL DO CONTRATO - Menu Procedimentos > Atribuição de Responsáveis.'
                     );
                     $oRetorno->erro = true;
                 }
