@@ -56,6 +56,26 @@ try {
             
             foreach ($extratoBancario->getContasHabilitadas() as $conta) {
                 
+                if (!empty($oParam->params[0]->numero_conta)) {
+                    $numeroInformado = trim($oParam->params[0]->numero_conta);
+                    $contaSemDigito = (string) $conta->conta;
+                    $contaComDigito = $conta->conta . '-' . $conta->digito_conta;
+                    if (preg_match('/^\d+-\d+$/', $numeroInformado)) {
+
+                        if ($contaComDigito !== $numeroInformado) {
+                            continue;
+                        }
+
+                    } else {
+                        $prefixo = str_replace('%', '', $numeroInformado);
+                        if (
+                            strpos($contaSemDigito, $prefixo) !== 0 &&
+                            strpos($contaComDigito, $prefixo) !== 0
+                        ) {
+                            continue;
+                        }
+                    }
+                }
                 if ($oParam->params[0]->situacao == 'enviados') {
                     if ($conta->situacao == 'enviado') {
                         $oRetorno->contas[] = $conta;
