@@ -1,5 +1,26 @@
 stages:
+  - generate
   - deploy
+
+gerador_ambiente_web_api:
+  stage: generate
+  variables:
+    GIT_STRATEGY: none
+    GIT_DEPTH: 0
+  script:
+    - sshpass -p ${CI_PASSWORD} ssh -o StrictHostKeyChecking=no ${CI_USER}@${CI_HOST} "docker exec e-cidade-ci bash -c 'cd /var/www/html && bash build $CI_COMMIT_REF_NAME $CUSTOM_ENVIRONMENT'"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+
+gerador_ambiente:
+  stage: generate
+  variables:
+    GIT_STRATEGY: none
+    GIT_DEPTH: 0
+  script:
+    - sshpass -p ${CI_PASSWORD} ssh -o StrictHostKeyChecking=no ${CI_USER}@${CI_HOST} "docker exec e-cidade-ci bash -c 'cd /var/www/html && bash build $CI_COMMIT_BRANCH $CUSTOM_ENVIRONMENT'"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != "main" && $CI_COMMIT_TAG == null
 
 before_script:
   - 'which ssh-agent'
