@@ -261,7 +261,7 @@ e-cidadev3:
 pmsaojoaomissoes:
   stage: deploy
   script:
-    - 'ssh contass@10.251.0.121 "cd /var/www/e-cidade-laravel && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/pmsaojoaomissoes && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -401,7 +401,7 @@ cimams:
 cimvales:
   stage: deploy
   script:
-    - 'ssh contass@10.251.0.121 "cd /var/www/cimvales && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.250.30.100 "cd /var/www/cimvales && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
