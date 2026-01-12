@@ -552,7 +552,7 @@ prevponte:
 cimva:
   stage: deploy
   script:
-    - 'ssh contass@172.31.212.161 "cd /var/www/cimva && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cimva && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
