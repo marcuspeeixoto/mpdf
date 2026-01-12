@@ -31,9 +31,9 @@
     $_SESSION['DB_login'] = 'chms.contass';
     $_SESSION['DB_id_usuario'] = '3263';
     $_SESSION['DB_administrador'] = '1';
-    $_SESSION['DB_ip'] = '10.250.30.8';
-    $_SESSION['DB_base'] = 'pmpirapora';
-    $_SESSION['DB_NBASE'] = 'pmpirapora';
+    $_SESSION['DB_ip'] = env('DB_HOST');
+    $_SESSION['DB_base'] = env('DB_BASE');
+    $_SESSION['DB_NBASE'] = env('DB_BASE');
     $_SESSION['DB_servidor'] = 'localhost';
     $_SESSION['DB_porta'] = '5432';
     $_SESSION['DB_user'] = 'dbportal';

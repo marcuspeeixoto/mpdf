@@ -67,8 +67,8 @@ $aWhereConta = array();
 
 if ($oPost->sTipoOrdem == "empenho") {
 
-  if (($oPost->lQuebraConta) && ($oPost->lQuebraCredor)) {
-      $aGroup_by[] = " GROUP BY e60_numcgm,
+    if (($oPost->lQuebraConta) && ($oPost->lQuebraCredor)) {
+        $aGroup_by[] = " GROUP BY e60_numcgm,
                                todo.z01_nome,
                                k13_conta,
                                tipo,
@@ -91,8 +91,10 @@ if ($oPost->sTipoOrdem == "empenho") {
                                 todo.o15_codtri,
                                 e60_codemp ";
 
-  }else if ($oPost->lQuebraCredor){
-      $aGroup_by[] = "GROUP BY e60_numcgm,
+        $sTipoQuebra = "Quebra por Credor e Conta";
+
+    }else if ($oPost->lQuebraCredor){
+        $aGroup_by[] = "GROUP BY e60_numcgm,
                                todo.z01_nome,
                                k13_conta,
                                tipo,
@@ -108,14 +110,17 @@ if ($oPost->sTipoOrdem == "empenho") {
                                todo.o15_codtri,
                                todo.k13_descr,
                                todo.k106_sequencial,todo.e60_coddot, todo.e60_resumo, todo.ac16_sequencial, todo.ac16_anousu, todo.ac16_numero";
-        $aOrderBy[] = "ORDER BY k12_data,
+        $aOrderBy[] = "ORDER BY z01_nome, 
+                         k12_data,
                          e60_numcgm,
                          o15_codtri,
                          tipo,
                          k13_conta,
                          e60_codemp ";
+
+        $sTipoQuebra = "Quebra por Credor";
     }else if ($oPost->lQuebraAcordo){
-    $aGroup_by[] = "GROUP BY e60_numcgm,
+        $aGroup_by[] = "GROUP BY e60_numcgm,
                                todo.z01_nome,
                                k13_conta,
                                tipo,
@@ -131,14 +136,21 @@ if ($oPost->sTipoOrdem == "empenho") {
                                todo.o15_codtri,
                                todo.k13_descr,
                                todo.k106_sequencial,todo.e60_coddot, todo.e60_resumo, todo.ac16_sequencial, todo.ac16_anousu, todo.ac16_numero";
-    $aOrderBy[] = "ORDER BY todo.ac16_numero ";
-  }else {
-		$aOrderBy[] = "ORDER BY k12_data,
-		                        tipo,
-		                        e60_codemp ";
-	}
+        $aOrderBy[] = "ORDER BY todo.ac16_anousu,  
+                            todo.ac16_numero::int4,
+                            CASE WHEN todo.ac16_numero IS NULL THEN 1 ELSE 0 END,
+                            todo.e60_anousu,
+                            todo.e60_codemp::int4,
+                            CASE WHEN todo.ac16_anousu IS NULL THEN 1 ELSE 0 END ";
+
+        $sTipoQuebra = "Quebra por Contrato/Acordo";
+    }else {
+        $aOrderBy[] = "ORDER BY e60_anousu,
+                            e60_codemp::int4, 
+                            k12_autent ";
+    }
 } else {
-		$aOrderBy[] = "ORDER BY k12_data,
+    $aOrderBy[] = "ORDER BY k12_data,
 		                        tipo,
 		                        k12_autent";
 }
@@ -149,77 +161,79 @@ if ($oPost->sTipoOrdem == "empenho") {
  */
 if ( !empty($oPost->dtDataInicial) && !empty($oPost->dtDataFinal) ) {
 
-  $aWhere[] = "k12_data between '{$dtDataInicialBanco}' and '{$dtDataFinalBanco}'";
-  $head5    = "Ordem de {$oPost->dtDataInicial} até {$oPost->dtDataFinal}";
+    $aWhere[] = "k12_data between '{$dtDataInicialBanco}' and '{$dtDataFinalBanco}'";
+    $head5    = "Ordem de {$oPost->dtDataInicial} até {$oPost->dtDataFinal}";
 } else if (!empty($oPost->dtDataInicial)) {
 
-  $aWhere[] = "k12_data >= '{$dtDataInicialBanco}'";
-  $head5    = "Ordem a partir de: {$oPost->dtDataInicial}";
+    $aWhere[] = "k12_data >= '{$dtDataInicialBanco}'";
+    $head5    = "Ordem a partir de: {$oPost->dtDataInicial}";
 } else if (!empty($oPost->dtDataFinal)) {
 
-  $aWhere[] = "k12_data <= '{$dtDataFinalBanco}'";
-  $head5    = "Ordem até: {$oPost->dtDataInicial}";
+    $aWhere[] = "k12_data <= '{$dtDataFinalBanco}'";
+    $head5    = "Ordem até: {$oPost->dtDataInicial}";
 } else {
 
-  $sSqlBuscaDataEmp   = "  select max(coremp.k12_data) as maior,                                    ";
-  $sSqlBuscaDataEmp  .= "         min(coremp.k12_data) as menor                                     ";
-  $sSqlBuscaDataEmp  .= "    from coremp                                                            ";
-  $sSqlBuscaDataEmp  .= "         inner join corrente   on corrente.k12_id     = coremp.k12_id      ";
-  $sSqlBuscaDataEmp  .= "                              and corrente.k12_data   = coremp.k12_data    ";
-  $sSqlBuscaDataEmp  .= "                              and corrente.k12_autent = coremp.k12_autent  ";
-  $sSqlBuscaDataEmp  .= "                              and k12_instit = {$iInstituicaoSessao}       ";
-  $sSqlBuscaDataEmp  .= "         inner join saltes     on saltes.k13_conta = corrente.k12_conta    ";
-  $sSqlBuscaDataEmp  .= "   where {$sWhereContaPagadora}                                            ";
-  $rsBuscaData        = db_query($sSqlBuscaDataEmp);
-  $oDadosData         = db_utils::fieldsMemory($rsBuscaData, 0);
-  $dtDataInicialBanco = $oDadosData->maior;
-  $dtDataFinalBanco   = $oDadosData->menor;
-  $head5 = "Ordem de {$oPost->dtDataInicial} até {$oPost->dtDataFinal}";
+    $sSqlBuscaDataEmp   = "  select max(coremp.k12_data) as maior,                                    ";
+    $sSqlBuscaDataEmp  .= "         min(coremp.k12_data) as menor                                     ";
+    $sSqlBuscaDataEmp  .= "    from coremp                                                            ";
+    $sSqlBuscaDataEmp  .= "         inner join corrente   on corrente.k12_id     = coremp.k12_id      ";
+    $sSqlBuscaDataEmp  .= "                              and corrente.k12_data   = coremp.k12_data    ";
+    $sSqlBuscaDataEmp  .= "                              and corrente.k12_autent = coremp.k12_autent  ";
+    $sSqlBuscaDataEmp  .= "                              and k12_instit = {$iInstituicaoSessao}       ";
+    $sSqlBuscaDataEmp  .= "         inner join saltes     on saltes.k13_conta = corrente.k12_conta    ";
+    $sSqlBuscaDataEmp  .= "   where {$sWhereContaPagadora}                                            ";
+    $rsBuscaData        = db_query($sSqlBuscaDataEmp);
+    $oDadosData         = db_utils::fieldsMemory($rsBuscaData, 0);
+    $dtDataInicialBanco = $oDadosData->maior;
+    $dtDataFinalBanco   = $oDadosData->menor;
+    $head5 = "Ordem de {$oPost->dtDataInicial} até {$oPost->dtDataFinal}";
 }
+
+$head6 = $sTipoQuebra ?? '';
 
 $sWhereContaPagadora = "";
 if (!empty($oPost->sContasSelecionadas)) {
-  $sWhereContaPagadora = "k13_conta in ({$oPost->sContasSelecionadas})";
-  $aWhere[]            = $sWhereContaPagadora;
+    $sWhereContaPagadora = "k13_conta in ({$oPost->sContasSelecionadas})";
+    $aWhere[]            = $sWhereContaPagadora;
 }
 
 if (!empty($oPost->sCredoresSelecionados)) {
-  $aWhere[] = "e60_numcgm in ({$oPost->sCredoresSelecionados})";
+    $aWhere[] = "e60_numcgm in ({$oPost->sCredoresSelecionados})";
 }
 
 $sWhereRecursosSelecionados = "";
 if (!empty($oPost->sRecursosSelecionados))  {
-  $oPost->sRecursosSelecionados = strtr($oPost->sRecursosSelecionados, "*", "'");
-  $sWhereRecursosSelecionados = "o15_codtri in ({$oPost->sRecursosSelecionados})";
-  $aWhere[]                   = $sWhereRecursosSelecionados;
- 
+    $oPost->sRecursosSelecionados = strtr($oPost->sRecursosSelecionados, "*", "'");
+    $sWhereRecursosSelecionados = "o15_codtri in ({$oPost->sRecursosSelecionados})";
+    $aWhere[]                   = $sWhereRecursosSelecionados;
+
 }
 
 $sWhereAcordosSelecionados = "";
 if (!empty($oPost->sAcordosSelecionados))  {
-  $sWhereAcordosSelecionados = "todo.ac16_sequencial in ({$oPost->sAcordosSelecionados})";
-  $aWhere[]                   = $sWhereAcordosSelecionados;
+    $sWhereAcordosSelecionados = "todo.ac16_sequencial in ({$oPost->sAcordosSelecionados})";
+    $aWhere[]                   = $sWhereAcordosSelecionados;
 }
 
 $sWhereEmpenho = "";
 if ($oPost->iListaEmpenho == 0) {
-  $sWhereEmpenho = '1 = 1';
+    $sWhereEmpenho = '1 = 1';
 } else {
 
-  if ($oPost->iListaEmpenho == 1) {
-    $sWhereEmpenho = "tipo = 'Emp'";
-  }elseif($oPost->iListaEmpenho == 3){
-    $sWhereEmpenho = "tipo = 'EXT'";
-  }
-  else {
-    $sWhereEmpenho = "tipo = 'RP'";
-  }
+    if ($oPost->iListaEmpenho == 1) {
+        $sWhereEmpenho = "tipo = 'Emp'";
+    }elseif($oPost->iListaEmpenho == 3){
+        $sWhereEmpenho = "tipo = 'EXT'";
+    }
+    else {
+        $sWhereEmpenho = "tipo = 'RP'";
+    }
 }
 
 if (!empty($oPost->iTipoBaixa) && $oPost->iTipoBaixa == 2) {
-  $aWhere[] = "k106_sequencial <> 2";
+    $aWhere[] = "k106_sequencial <> 2";
 } elseif (!empty($oPost->iTipoBaixa) && $oPost->iTipoBaixa == 3) {
-  $aWhere[] = "k106_sequencial = 2";
+    $aWhere[] = "k106_sequencial = 2";
 }
 
 $sImplodeWhere     = implode(" AND ", $aWhere);
@@ -397,7 +411,7 @@ $rsExecutaBuscaEmpenho = db_query($sSqlBuscaEmpenhos);
 // db_criatabela($rsExecutaBuscaEmpenho);die($sSqlBuscaEmpenhos);
 $iLinhasRetornadasBuscaEmpenho = pg_num_rows($rsExecutaBuscaEmpenho);
 if ($iLinhasRetornadasBuscaEmpenho == 0) {
-  db_redireciona("db_erros.php?fechar=true&db_erro=Não existem empenhos para o filtro selecionado.");
+    db_redireciona("db_erros.php?fechar=true&db_erro=Não existem empenhos para o filtro selecionado.");
 }
 
 $total = 0;
@@ -405,31 +419,31 @@ $total = 0;
 $aDadosImprimir = array();
 for ($iRowBusca = 0; $iRowBusca < $iLinhasRetornadasBuscaEmpenho; $iRowBusca++) {
 
-  $oDadoEmpenho = db_utils::fieldsMemory($rsExecutaBuscaEmpenho, $iRowBusca);
+    $oDadoEmpenho = db_utils::fieldsMemory($rsExecutaBuscaEmpenho, $iRowBusca);
 
-  if ( $oDadoEmpenho->tipo == "Emp" ) {
-    $total += $oDadoEmpenho->k12_valor;
-  }
-
-  if ( $oDadoEmpenho->e50_codord > 0 ) {
-
-    $oDaoPagOrdemNota   = db_utils::getDao('pagordemnota');
-    $sSqlBuscaOrdemNota = $oDaoPagOrdemNota->sql_query($oDadoEmpenho->e50_codord,null,'e69_numero');
-    $rsBuscaOrdemNota   = $oDaoPagOrdemNota->sql_record($sSqlBuscaOrdemNota);
-    $iTotalOrdemNota    = $oDaoPagOrdemNota->numrows;
-    $aNotasEncontradas  = array();
-  	if( $oDaoPagOrdemNota->numrows > 0 ) {
-  	  for ($iRowOrdem = 0; $iRowOrdem < $iTotalOrdemNota; $iRowOrdem++ ) {
-    		$iNumeroOrdem        = db_utils::fieldsMemory($rsBuscaOrdemNota, $iRowOrdem)->e69_numero;
-    		$aNotasEncontradas[] = $iNumeroOrdem;
-  	  }
-    } else {
-      $aNotasEncontradas[] = "0";
+    if ( $oDadoEmpenho->tipo == "Emp" ) {
+        $total += $oDadoEmpenho->k12_valor;
     }
-  }
-  $oDadoEmpenho->aNotas = $aNotasEncontradas;
-  $aDadosImprimir[] = $oDadoEmpenho;
-  unset($oDadoEmpenho);
+
+    if ( $oDadoEmpenho->e50_codord > 0 ) {
+
+        $oDaoPagOrdemNota   = db_utils::getDao('pagordemnota');
+        $sSqlBuscaOrdemNota = $oDaoPagOrdemNota->sql_query($oDadoEmpenho->e50_codord,null,'e69_numero');
+        $rsBuscaOrdemNota   = $oDaoPagOrdemNota->sql_record($sSqlBuscaOrdemNota);
+        $iTotalOrdemNota    = $oDaoPagOrdemNota->numrows;
+        $aNotasEncontradas  = array();
+        if( $oDaoPagOrdemNota->numrows > 0 ) {
+            for ($iRowOrdem = 0; $iRowOrdem < $iTotalOrdemNota; $iRowOrdem++ ) {
+                $iNumeroOrdem        = db_utils::fieldsMemory($rsBuscaOrdemNota, $iRowOrdem)->e69_numero;
+                $aNotasEncontradas[] = $iNumeroOrdem;
+            }
+        } else {
+            $aNotasEncontradas[] = "0";
+        }
+    }
+    $oDadoEmpenho->aNotas = $aNotasEncontradas;
+    $aDadosImprimir[] = $oDadoEmpenho;
+    unset($oDadoEmpenho);
 
 }
 
@@ -458,92 +472,121 @@ $iQuantBanco  = 0;
 // Esse filtro não funcionava anteriormente!
 
 $aTeste = array();
-foreach ($aDadosImprimir as $iIndice => $oDadoEmpenho) {
-  $oDadosAgrupados = new stdClass();
-  if ($oPost->lQuebraCredor && $oPost->lQuebraConta && $oPost->lQuebraRecurso ||($oPost->lQuebraConta && $oPost->lQuebraCredor)) {
-         $aDadosAgrupados[$oDadoEmpenho->e60_numcgm.$oDadoEmpenho->k13_descr][] = $oDadoEmpenho;
-  } else if($oPost->lQuebraCredor && $oPost->lQuebraRecurso){
-      $aDadosAgrupados[$oDadoEmpenho->e60_numcgm.$oDadoEmpenho->o15_codtri][] = $oDadoEmpenho;
-  } else if($oPost->lQuebraConta && $oPost->lQuebraRecurso){
-      $aDadosAgrupados[$oDadoEmpenho->k13_conta.$oDadoEmpenho->o15_codtri][] = $oDadoEmpenho;
-  } else if($oPost->lQuebraCredor){
-      $aDadosAgrupados[$oDadoEmpenho->e60_numcgm][] = $oDadoEmpenho;
-  } else if ($oPost->lQuebraConta) {
-      $aDadosAgrupados[$oDadoEmpenho->k13_conta][] = $oDadoEmpenho;
-  } else if ($oPost->lQuebraRecurso) {
-      $aDadosAgrupados[$oDadoEmpenho->o15_codtri][] = $oDadoEmpenho;
-  } else if ($oPost->lQuebraAcordo) {
-    $aDadosAgrupados[$oDadoEmpenho->ac16_numero][] = $oDadoEmpenho;
-  }
-  else $aDadosAgrupados[$oDadoEmpenho->k12_data][] = $oDadoEmpenho;
+$aDadosPorAno = array("todos" => $aDadosImprimir);
+
+$primeiroAno = true;
+foreach ($aDadosPorAno as $aDadosAno) {
+    // Cabeçalho do ano
+    if ($oPdf->getY() > $oPdf->h - 30 || $primeiroAno) {
+        imprimeCabecalho($oPdf, $iAltura, !$primeiroAno);
+        $primeiroAno = false;
+    } else {
+        $oPdf->Ln(5);
+    }
+
+    // Agrupa os dados conforme as opções selecionadas
+    $aDadosAgrupados = array();
+    foreach ($aDadosAno as $oDadoEmpenho) {
+        if ($oPost->lQuebraCredor && $oPost->lQuebraConta && $oPost->lQuebraRecurso) {
+            $aDadosAgrupados[$oDadoEmpenho->e60_numcgm . $oDadoEmpenho->k13_descr][] = $oDadoEmpenho;
+        }
+        else if ($oPost->lQuebraCredor) {
+            $aDadosAgrupados[$oDadoEmpenho->e60_numcgm][] = $oDadoEmpenho;
+        }
+        else if ($oPost->lQuebraConta) {
+            $aDadosAgrupados[$oDadoEmpenho->k13_conta][] = $oDadoEmpenho;
+        }
+        else if ($oPost->lQuebraRecurso) {
+            $aDadosAgrupados[$oDadoEmpenho->o15_codtri][] = $oDadoEmpenho;
+        }
+        else if ($oPost->lQuebraAcordo) {
+            // Agrupa por acordo completo (número + ano), ou por credor do empenho se não houver acordo
+            if ($oDadoEmpenho->ac16_numero !== null && $oDadoEmpenho->ac16_anousu !== null &&
+                $oDadoEmpenho->ac16_numero !== '' && $oDadoEmpenho->ac16_anousu !== '') {
+                $chaveAcordo = $oDadoEmpenho->ac16_numero . '/' . $oDadoEmpenho->ac16_anousu;
+            } else {
+                // Se não houver acordo, agrupa por credor do empenho para manter a consistência
+                $chaveAcordo = $aDadosAgrupados[$oDadoEmpenho->e60_numcgm][] = $oDadoEmpenho;
+            }
+            $aDadosAgrupados[$chaveAcordo][] = $oDadoEmpenho;
+        }
+        else if ($oPost->sTipoOrdem) {
+            $aDadosAgrupados[$oDadoEmpenho->e60_anousu . '_' . $oDadoEmpenho->e60_codemp][] = $oDadoEmpenho;
+        }
+        else {
+            $aDadosAgrupados[$oDadoEmpenho->e60_anousu . '_' . $oDadoEmpenho->e60_codemp][] = $oDadoEmpenho;
+        }
+    }
+
 }
+
 $count_dados = 0;
 foreach ($aDadosAgrupados as $iIndice => $aDadoEmpenhos) {
-  $total_nadata = 0;
+    $total_nadata = 0;
 
-  foreach ($aDadoEmpenhos as $oDadoEmpenho) {
+    foreach ($aDadoEmpenhos as $oDadoEmpenho) {
 
-    if ($oPdf->gety() > $oPdf->h - 30 || $lTroca) {
-      imprimeCabecalho($oPdf, $iAltura);
-      $lTroca = false;
+        if ($oPdf->gety() > $oPdf->h - 30 || $lTroca) {
+            imprimeCabecalho($oPdf, $iAltura);
+            $lTroca = false;
+        }
+
+        $notas = "";
+        $sepnotas = "";
+        $oPdf->setfont('arial', '', 7);
+        $oPdf->cell(19, $iAltura, db_formatar($oDadoEmpenho->k12_data, 'd'), 0, 0, "C", 0);
+        $oPdf->cell(14, $iAltura, $oDadoEmpenho->k13_conta, 0, 0, "C", 0);
+        $oPdf->cell(39, $iAltura, substr($oDadoEmpenho->k13_descr, 0, 25), 0, 0, "L", 0);
+
+
+        $oPdf->cell(12, $iAltura, $oDadoEmpenho->o15_codtri, 0, 0, "C", 0);
+        $oPdf->cell(12, $iAltura, $oDadoEmpenho->e60_coddot, 0, 0, "C", 0);
+        $oPdf->cell(15, $iAltura, trim($oDadoEmpenho->e60_codemp) . '/' . $oDadoEmpenho->e60_anousu, 0, 0, "C", 0);
+        $oPdf->cell(15, $iAltura, $oDadoEmpenho->e50_codord, 0, 0, "C", 0);
+
+        if (count($oDadoEmpenho->aNotas) > 0) {
+            $sNotasEncontradas = implode(" - ", $oDadoEmpenho->aNotas);
+        }
+
+        $iYold = $oPdf->getY();
+        $iXold = $oPdf->getx();
+        $oPdf->multicell(28, 3, $sNotasEncontradas, 0, "L", 0);
+        $iYlinha = $oPdf->gety();
+        $oPdf->setxy($iXold + 22, $iYold);
+        $oPdf->cell(60, $iAltura, strlen($oDadoEmpenho->z01_nome) > 36 ? substr($oDadoEmpenho->z01_nome,0,36).'...' : $oDadoEmpenho->z01_nome , 0, 0, "L", 0);
+        $oPdf->cell(20, $iAltura, db_formatar($oDadoEmpenho->k12_valor, 'f'), 0, 0, "R", 0);
+        $oPdf->cell(20, $iAltura, $oDadoEmpenho->k12_cheque, 0, 0, "R", 0);
+        $oPdf->cell(15, $iAltura, $oDadoEmpenho->tipo, 0, 0, "C", 0);
+        if($oDadoEmpenho->ac16_numero != null)
+            $oPdf->cell(15, $iAltura, $oDadoEmpenho->ac16_numero . '/' . $oDadoEmpenho->ac16_anousu, 0, 1, "C", 0);
+        else
+            $oPdf->cell(15, $iAltura, '', 0, 1, "C", 0);
+        $oPdf->sety($iYlinha + 1);
+
+        if($oPost->iPrestacaoConta==2) {
+
+            $clempelemento  = new cl_empelemento;
+            $result     = $clempelemento->sql_record($clempelemento->sql_query($oDadoEmpenho->e60_numemp, null, "e64_codele, o56_elemento,o56_descr","e64_codele"));
+            if ($clempelemento->numrows > 0) {
+                db_fieldsmemory($result,0);
+            }
+
+            $oPdf->multiCell(260, 3, "Desdobramento: " . substr($o56_elemento,1) . ' ' . $o56_descr, 0, "L", 0);
+            trataHistorico($oPdf, $oDadoEmpenho);
+
+        }
+        // Atualiza o controle de Y com a posição final real após desdobramento/histórico
+        $iYlinha = $oPdf->getY() - 10;
+        $total_nadata += $oDadoEmpenho->k12_valor;
+        $count_dados += 1;
     }
-
-
-    $notas = "";
-    $sepnotas = "";
-    $oPdf->setfont('arial', '', 7);
-    $oPdf->cell(19, $iAltura, db_formatar($oDadoEmpenho->k12_data, 'd'), 0, 0, "C", 0);
-    //$oPdf->cell(14, $iAltura, $oDadoEmpenho->k12_autent, 0, 0, "C", 0);
-    $oPdf->cell(14, $iAltura, $oDadoEmpenho->k13_conta, 0, 0, "C", 0);
-    $oPdf->cell(39, $iAltura, substr($oDadoEmpenho->k13_descr, 0, 25), 0, 0, "L", 0);
-
-
-    $oPdf->cell(12, $iAltura, $oDadoEmpenho->o15_codtri, 0, 0, "C", 0);
-    $oPdf->cell(12, $iAltura, $oDadoEmpenho->e60_coddot, 0, 0, "C", 0);
-    $oPdf->cell(15, $iAltura, trim($oDadoEmpenho->e60_codemp) . '/' . $oDadoEmpenho->e60_anousu, 0, 0, "C", 0);
-    $oPdf->cell(15, $iAltura, $oDadoEmpenho->e50_codord, 0, 0, "C", 0);
-
-    if (count($oDadoEmpenho->aNotas) > 0) {
-      $sNotasEncontradas = implode(" - ", $oDadoEmpenho->aNotas);
-    }
-
-    $iYold = $oPdf->getY();
-    $iXold = $oPdf->getx();
-    $oPdf->multicell(28, 3, $sNotasEncontradas, 0, "L", 0);
-    $iYlinha = $oPdf->gety();
-    $oPdf->setxy($iXold + 22, $iYold);
-    $oPdf->cell(60, $iAltura, strlen($oDadoEmpenho->z01_nome) > 36 ? substr($oDadoEmpenho->z01_nome,0,36).'...' : $oDadoEmpenho->z01_nome , 0, 0, "L", 0);
-    $oPdf->cell(20, $iAltura, db_formatar($oDadoEmpenho->k12_valor, 'f'), 0, 0, "R", 0);
-    $oPdf->cell(20, $iAltura, $oDadoEmpenho->k12_cheque, 0, 0, "R", 0);
-    $oPdf->cell(15, $iAltura, $oDadoEmpenho->tipo, 0, 0, "C", 0);
-    if($oDadoEmpenho->ac16_numero != null)
-      $oPdf->cell(15, $iAltura, $oDadoEmpenho->ac16_numero . '/' . $oDadoEmpenho->ac16_anousu, 0, 1, "C", 0);
-    else
-      $oPdf->cell(15, $iAltura, '', 0, 1, "C", 0);
-    $oPdf->sety($iYlinha + 1);
-
-    if($oPost->iPrestacaoConta==2) {
-
-      $clempelemento  = new cl_empelemento;
-      $result     = $clempelemento->sql_record($clempelemento->sql_query($oDadoEmpenho->e60_numemp, null, "e64_codele, o56_elemento,o56_descr","e64_codele"));
-      if ($clempelemento->numrows > 0) {
-          db_fieldsmemory($result,0);
-      }
-
-      $oPdf->multiCell(260, 3, "Desdobramento: " . substr($o56_elemento,1) . ' ' . $o56_descr, 0, "L", 0);
-      trataHistorico($oPdf, $oDadoEmpenho);
-
-    }
-    $total_nadata += $oDadoEmpenho->k12_valor;
-    $count_dados += 1;
-  }
-  $total_geral += $total_nadata;
-  $oPdf->sety($iYlinha + 10);
-  $oPdf->setfont('arial', 'B', 7);
-  $oPdf->cell(226, 4, "SubTotal :", 1, 0, "R", 1);
-  $oPdf->cell(20, 4, db_formatar($total_nadata, 'f'), 1, 0, "R", 1);
-  $oPdf->cell(35, 4, "", 1, 1, "R", 1);
-  $oPdf->ln(3);
+    $total_geral += $total_nadata;
+    $oPdf->sety($iYlinha + 10);
+    $oPdf->setfont('arial', 'B', 7);
+    $oPdf->cell(226, 4, "SubTotal :", 1, 0, "R", 1);
+    $oPdf->cell(20, 4, db_formatar($total_nadata, 'f'), 1, 0, "R", 1);
+    $oPdf->cell(35, 4, "", 1, 1, "R", 1);
+    $oPdf->ln(3);
 }
 
 $oPdf->cell(226, 4, "Total Geral :", 1, 0, "R", 1);
@@ -553,25 +596,27 @@ $oPdf->ln(3);
 
 $oPdf->Output();
 
-function imprimeCabecalho($oPdf, $iAltura) {
+function imprimeCabecalho($oPdf, $iAltura, $novaPagina = true){
 
-  $oPdf->addpage("L");
-  $oPdf->SetFont('arial','b',8);
-  $oPdf->cell(19, $iAltura, "Data Autent",     1, 0, "C", 1);
-  //$oPdf->cell(14, $iAltura, "Cod.Aut.",        1, 0, "C", 1);
-  $oPdf->cell(14, $iAltura, "Cod.Con.",        1, 0, "C", 1);
-  $oPdf->cell(39, $iAltura, "Descrição Conta", 1, 0, "C", 1);
-  $oPdf->cell(12, $iAltura, "Fonte",           1, 0, "C", 1);
-  $oPdf->cell(12, $iAltura, "Dot.",           1, 0, "C", 1);
-  $oPdf->cell(15, $iAltura, "Emp/Slip",        1, 0, "C", 1);
-  $oPdf->cell(15, $iAltura, "Ordem",           1, 0, "C", 1);
-  $oPdf->cell(23, $iAltura, "Notas Fiscais",   1, 0, "C", 1);
-  $oPdf->cell(60, $iAltura, "Credor",          1, 0, "C", 1);
-  $oPdf->cell(20, $iAltura, "Vlr. Autent",     1, 0, "C", 1);
-  $oPdf->cell(20, $iAltura, "N° Cheque",       1, 0, "C", 1);
-  $oPdf->cell(15, $iAltura, "Tipo",            1, 0, "C", 1);
-  $oPdf->cell(17, $iAltura, "Contrato",       1, 1, "C", 1);
-  $iYlinha = $oPdf->getY();
+    if ($novaPagina) {
+        $oPdf->addpage("L");
+    }
+
+    $oPdf->SetFont('arial','b',8);
+    $oPdf->cell(19, $iAltura, "Data Autent",     1, 0, "C", 1);
+    $oPdf->cell(14, $iAltura, "Cod.Con.",        1, 0, "C", 1);
+    $oPdf->cell(39, $iAltura, "Descrição Conta", 1, 0, "C", 1);
+    $oPdf->cell(12, $iAltura, "Fonte",           1, 0, "C", 1);
+    $oPdf->cell(12, $iAltura, "Dot.",           1, 0, "C", 1);
+    $oPdf->cell(15, $iAltura, "Emp/Slip",        1, 0, "C", 1);
+    $oPdf->cell(15, $iAltura, "Ordem",           1, 0, "C", 1);
+    $oPdf->cell(23, $iAltura, "Notas Fiscais",   1, 0, "C", 1);
+    $oPdf->cell(60, $iAltura, "Credor",          1, 0, "C", 1);
+    $oPdf->cell(20, $iAltura, "Vlr. Autent",     1, 0, "C", 1);
+    $oPdf->cell(20, $iAltura, "N° Cheque",       1, 0, "C", 1);
+    $oPdf->cell(15, $iAltura, "Tipo",            1, 0, "C", 1);
+    $oPdf->cell(17, $iAltura, "Contrato",       1, 1, "C", 1);
+    $iYlinha = $oPdf->getY();
 }
 
 /**
@@ -581,7 +626,7 @@ function imprimeCabecalho($oPdf, $iAltura) {
  */
 function trataHistorico(PDF $oPdf, $oDadoEmpenho): void
 {
-// Guarda a posição inicial
+    // Guarda a posição inicial antes de imprimir
     $posicaoInicialY = $oPdf->GetY();
 
     // Define a largura disponível para o texto
@@ -590,13 +635,14 @@ function trataHistorico(PDF $oPdf, $oDadoEmpenho): void
     // Armazena o texto do histórico
     $textoHistorico = "Histórico: " . $oDadoEmpenho->e60_resumo;
 
-    // Simula a altura necessária para o texto quebrando-o em linhas
-    $linhas = $oPdf->GetStringWidth($textoHistorico) / $larguraDisponivel;
-    $alturaNecessaria = ceil($linhas) * 4; // 4 é a altura da linha
-
-    // Imprime o histórico com a altura correta
+    // Imprime o histórico; multiCell já ajusta o Y automaticamente e trata quebras de página
     $oPdf->multiCell($larguraDisponivel, 4, $textoHistorico, 0, "L", 0);
 
-    // Ajusta a posição Y para os próximos elementos, evitando sobreposição
-    $oPdf->SetY($posicaoInicialY + $alturaNecessaria + 2);
+    // Obtém a altura realmente consumida (considerando quebras de página se houver)
+    $alturaConsumida = $oPdf->GetY() - $posicaoInicialY;
+
+    // Adiciona espaçamento extra apenas se necessário, respeitando a posição já ajustada pelo multiCell
+    if ($alturaConsumida > 0) {
+        $oPdf->SetY($oPdf->GetY() + 2);
+    }
 }
