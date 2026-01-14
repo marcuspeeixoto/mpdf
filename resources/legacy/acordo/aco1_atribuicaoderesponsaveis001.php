@@ -186,7 +186,7 @@
                 <?php $component->render('inputs/selects/choices/simple', [
                     'id'        => 'ar101tipo',
                     'name'      => 'ar101_tipo',
-                    'label'     => 'Selecione a tipo:',
+                    'label'     => StringHelper::convertToUtf8('Tipo de Atribuição:'),
                     'options' => [
                         '1' => StringHelper::convertToUtf8('Fiscal do Contrato'),
                         '2' => StringHelper::convertToUtf8('Outros'),
