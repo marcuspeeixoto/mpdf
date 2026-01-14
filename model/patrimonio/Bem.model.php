@@ -25,6 +25,8 @@
  *                                licenca/licenca_pt.txt
  */
 
+use Illuminate\Support\Facades\DB;
+
 require_once ("model/patrimonio/BemTipoAquisicao.php");
 require_once ("model/patrimonio/BemTipoDepreciacao.php");
 
@@ -1772,4 +1774,147 @@ class Bem {
             throw new Exception($oDaoBemFoto->erro_msg);
         }
     }
+
+    public static function validarBensNaoLiquidados(array $bens)
+    {
+
+        if (empty($bens)) {
+          return null;
+        }
+
+        // Cria placeholders (?, ?, ?) para o IN
+        $placeholders = implode(',', array_fill(0, count($bens), '?'));
+
+        $sql = "
+            select distinct
+                bens.t52_bem
+            from
+                bensempnotaitem
+            inner join empnotaitem
+                on empnotaitem.e72_sequencial = bensempnotaitem.e136_empnotaitem
+            inner join empnota
+                on empnota.e69_codnota = empnotaitem.e72_codnota
+            inner join empempenho
+                on empempenho.e60_numemp = empnota.e69_numemp
+            inner join bens
+                on bens.t52_bem = bensempnotaitem.e136_bens
+            inner join bensplaca
+                on bensplaca.t41_bem = bens.t52_bem
+            left join bensbaix
+                on bensbaix.t55_codbem = bens.t52_bem
+            where
+                bensempnotaitem.e136_bens in ($placeholders)
+                and empnotaitem.e72_vlrliq <= 0
+        ";
+
+        $result = DB::select($sql, $bens);
+
+        if (!empty($result)) {
+
+            $bensComProblema = array_map(
+                fn($row) => $row->t52_bem,
+                $result
+            );
+
+            return 'Os bens de código: [' . implode(', ', $bensComProblema) . '] são oriundos de uma ordem de compra, porém ainda não foram liquidados.';
+        }
+
+        return null;
+    }
+
+    public static function bensSemDepreciacao(array $bens)
+    {
+        if (empty($bens)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($bens), '?'));
+
+        $sql = "
+            select
+                b.t52_bem
+            from
+                bens b
+            where
+                b.t52_bem in ($placeholders)
+                and not exists (
+                    select 1
+                    from bensdepreciacao bd
+                    where bd.t44_bens = b.t52_bem
+                )
+        ";
+
+        $result = DB::select($sql, $bens);
+
+        if (empty($result)) {
+            return [];
+        }
+
+        return array_map(
+            fn($row) => $row->t52_bem,
+            $result
+        );
+    }
+
+    public static function validarPendenciaDepreciacaoLote(array $aBens,DBDate $oDataCorrente)
+    {
+
+        $aBensPendentes = [];
+
+        foreach ($aBens as $bem) {
+
+            $oBem = new Bem($bem);
+
+            if (!$oBem instanceof Bem) {
+                continue;
+            }
+
+            /** Tipo de depreciação */
+            $iTipoDepreciacao = $oBem->getTipoDepreciacao()->getCodigo();
+
+            if ($iTipoDepreciacao == 4) {
+                continue;
+            }
+
+            /** Data de aquisição */
+            $oDataAquisicaoBem = new DBDate($oBem->getDataAquisicao());
+
+            /**
+             * Regra: bem adquirido no mês corrente e ainda sem meses depreciados
+             */
+            if (
+                $oBem->getQuantidadeMesesDepreciados() == 0 &&
+                $oDataCorrente->getMes() == $oDataAquisicaoBem->getMes() &&
+                $oDataCorrente->getAno() == $oDataAquisicaoBem->getAno()
+            ) {
+                continue;
+            }
+
+            /** Última depreciação */
+            $oDadosUltimaDepreciacao = BemDepreciacao::getInstance($oBem);
+
+            if (empty($oDadosUltimaDepreciacao) || !$oDadosUltimaDepreciacao instanceof BemDepreciacao) {
+                continue;
+            }
+
+            /** Data da última depreciação */
+            $oDataUltimaDepreciacao = new DBDate(
+                "01/{$oDadosUltimaDepreciacao->getMes()}/{$oDadosUltimaDepreciacao->getAno()}"
+            );
+
+            /** Diferença em meses */
+            $iDiferenca = DBDate::calculaIntervaloEntreDatas(
+                $oDataCorrente,
+                $oDataUltimaDepreciacao,
+                'm'
+            );
+
+            if ($iDiferenca > 1 && $oDadosUltimaDepreciacao->getValorAtual() != 0) {
+                $aBensPendentes[] = $oBem->getCodigoBem(); // ajuste se o método tiver outro nome
+            }
+        }
+
+        return array_unique($aBensPendentes);
+    }
+
 }
