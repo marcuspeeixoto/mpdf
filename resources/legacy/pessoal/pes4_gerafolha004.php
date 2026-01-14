@@ -4067,6 +4067,10 @@ function gerfsal($opcao_geral=null,$opcao_tipo=1)
   $F017, $F018, $F019, $F020, $F021,
   $F022, $F023, $F006_clt, $F024, $F003, $F025, $F026, $F027, $F028;
 
+  $base_irrf_bruta_sem_deducoes = 0;
+  $usar_deducao_simplificada    = false;
+  $valor_deducao_simplificada   = 0;
+
 
   global $quais_diversos;
   eval($quais_diversos);
@@ -11551,6 +11555,60 @@ function teto_tabprev ($base_inss=null,$codigo=null, $tpcont=null){
 }
 
 /// fim da funcao calc_tabprev ///
+/**
+ * Retorna a deducao simplificada mensal prevista na Lei 9.250/95
+ * (25% do teto da faixa de aliquota zero da tabela mensal).
+ */
+function calc_deducao_simplificada_irrf() {
+
+  static $deducaoSimplificada = null;
+
+  global $inssirf_aux;
+
+  // garante que não há lixo de chamadas anteriores quando nenhuma linha é retornada
+  $inssirf_aux = array();
+
+  if ($deducaoSimplificada !== null) {
+    return $deducaoSimplificada;
+  }
+
+  $deducaoSimplificada = 0;
+
+  $condicaoaux  = " and r33_codtab = ".db_sqlformat("1");
+  $condicaoaux .= " and coalesce(r33_perc,0) = 0";
+
+  if (db_selectmax("inssirf_aux", "select r33_fim from inssirf ".bb_condicaosubpes("r33_").$condicaoaux." order by r33_fim desc limit 1")) {
+    $deducaoSimplificada = round($inssirf_aux[0]["r33_fim"] * 0.25, 2);
+  }
+
+  // Fallback: se não houver faixa com aliquota zero, usa início da menor faixa tributada (se existir)
+  if ($deducaoSimplificada == 0) {
+    $condicaoauxTrib = " and r33_codtab = ".db_sqlformat("1");
+    $condicaoauxTrib .= " and coalesce(r33_perc,0) > 0";
+    if (db_selectmax("inssirf_aux", "select r33_inic from inssirf ".bb_condicaosubpes("r33_").$condicaoauxTrib." order by r33_inic asc limit 1")) {
+      $deducaoSimplificada = round($inssirf_aux[0]["r33_inic"] * 0.25, 2);
+    }
+  }
+
+  // Fallback 2: busca faixa zero mais recente ignorando competencia, se ainda nao achou
+  if ($deducaoSimplificada == 0) {
+    $sqlFaixaZero = "select r33_fim from inssirf where r33_codtab = ".db_sqlformat("1")." and coalesce(r33_perc,0) = 0 order by r33_anousu desc, r33_mesusu desc, r33_fim desc limit 1";
+    if (db_selectmax("inssirf_aux", $sqlFaixaZero)) {
+      $deducaoSimplificada = round($inssirf_aux[0]["r33_fim"] * 0.25, 2);
+    }
+  }
+
+  // Fallback 3: busca primeira faixa tributada mais recente ignorando competencia
+  if ($deducaoSimplificada == 0) {
+    $sqlFaixaTrib = "select r33_inic from inssirf where r33_codtab = ".db_sqlformat("1")." and coalesce(r33_perc,0) > 0 order by r33_anousu desc, r33_mesusu desc, r33_inic asc limit 1";
+    if (db_selectmax("inssirf_aux", $sqlFaixaTrib)) {
+      $deducaoSimplificada = round($inssirf_aux[0]["r33_inic"] * 0.25, 2);
+    }
+  }
+
+  return $deducaoSimplificada;
+}
+
 /// calc_irf ///
 function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_do_registro=null, $operacao=null) {
 
@@ -11568,6 +11626,8 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
   $F012, $F013, $F014, $F015, $F016,
   $F017, $F018, $F019, $F020, $F021,
   $F022, $F023, $F006_clt, $F024, $F003, $F025, $F026, $F027, $F028;
+
+  $usar_deducao_simplificada = false;
 
   if ($db_debug == true) {
     echo "[calc_irf] INICIO DO PROCESSAMENTO DA FUNCAO calc_irf... <br>";
@@ -11660,21 +11720,38 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
   if ($opcao_geral == 1 || $opcao_geral==4) {
     if ($r20_rubr == "R913" ) {
       // R913 % IRRF S/SALARIO
+      // Soma sempre todas as bases e previdências da complementar, independentemente de onde foram gravadas
+
+      // Bases complementares em gerfcom (R981) e R950
       $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      $condicaoaux .= " and r48_rubric = ".db_sqlformat("R981" );
-      // R981 BASE IRF SALARIO (BRUTA)
-      if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        $base_folha_complementar = $gerfcom_[0]["r48_valor"];
-        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-        $condicaoaux .= " and r48_rubric in ( 'R901','R904','R907','R910' )";
-        // R901 % Inss S/ SALÁRIO
-        // R904 % Funpas S/SALARIO
-        // R907 % F Inativos S/SALARIO
-        // R910 % Previdencia 4 S/SALARIO
-        if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-          $base_desconto_prev_complementar  = $gerfcom_[0]["r48_valor"];
-          if($db_debug == true) { echo "[calc_irf] 1 Desconta da Previdencia Complementar a abater na Base IRRF   -> $base_desconto_prev_complementar <br>"; }
-        }
+      $condicaoaux .= " and r48_rubric in ( 'R981','R950' )";
+      if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+        $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+      }
+
+      // Bases complementares no pontocom (R981)
+      $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+      $condicaoaux .= " and r47_rubric in ( 'R981' )";
+      if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+        $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+      }
+
+      // Previdência complementar em gerfcom (R901,R904,R907,R910)
+      $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+      $condicaoaux .= " and r48_rubric in ( 'R901','R904','R907','R910' )";
+      if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+        $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+      }
+
+      // Previdência complementar no pontocom
+      $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+      $condicaoaux .= " and r47_rubric in ( 'R901','R904','R907','R910' )";
+      if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+        $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+      }
+
+      if($db_debug == true) {
+        echo "[calc_irf] 1 Base compl total -> $base_folha_complementar ; Prev compl total -> $base_desconto_prev_complementar <br>";
       }
     }
     if ($r20_rubr == "R914" ) {
@@ -11693,6 +11770,35 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
         if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
           $base_desconto_prev_complementar  = $gerfcom_[0]["r48_valor"];
           if($db_debug == true) { echo "[calc_irf] 2 Desconta da Previdencia Complementar a abater na Base IRRF  -> $base_desconto_prev_complementar <br>"; }
+        }
+      } else {
+        // Soma sempre bases e previdências do 13º complementar em todas as origens
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric in ( 'R982','R951' )";
+        if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r47_rubric in ( 'R982' )";
+        if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+          $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric in ( 'R902','R905','R908','R911')";
+        if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r47_rubric in ( 'R902','R905','R908','R911')";
+        if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+          $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+        }
+
+        if($db_debug == true) {
+          echo "[calc_irf] 2 Base compl 13o total -> $base_folha_complementar ; Prev compl 13o total -> $base_desconto_prev_complementar <br>";
         }
       }
     }
@@ -11713,13 +11819,45 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
           $base_desconto_prev_complementar  = $gerfcom_[0]["r48_valor"];
           if($db_debug == true) { echo "[calc_irf] 3 Desconta da Previdencia Complementar a abater na Base IRRF   -> $base_desconto_prev_complementar <br>"; }
         }
+      } else {
+        // Soma sempre bases e previdências de férias complementares em todas as origens
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric in ( 'R983','R952' )";
+        if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r47_rubric in ( 'R983' )";
+        if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+          $base_folha_complementar += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric in ( 'R903','R906','R909','R912' )";
+        if (db_selectmax("gerfcom_", "select sum(r48_valor) as r48_valor from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+        }
+
+        $condicaoaux  = " and r47_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r47_rubric in ( 'R903','R906','R909','R912' )";
+        if (db_selectmax("gerfcom_", "select sum(r47_valor) as r48_valor from pontocom ".bb_condicaosubpes("r47_" ).$condicaoaux )) {
+          $base_desconto_prev_complementar  += $gerfcom_[0]["r48_valor"];
+        }
+
+        if($db_debug == true) {
+          echo "[calc_irf] 3 Base compl ferias total -> $base_folha_complementar ; Prev compl ferias total -> $base_desconto_prev_complementar <br>";
+        }
       }
     }
 
   }
   if($db_debug == true) { echo "[calc_irf] --> Fim do leventamento do Desconto da Previdencia Complementar e a Base da Previdencia Complementar<br><br>"; }
 
+  // Base bruta antes das deduções legais/simplificadas: salário + bases complementares sem abater previdências nem dependentes
   $r07_valor += $base_folha_complementar - $base_desconto_prev_complementar;
+  $base_irrf_bruta_sem_deducoes = $r07_valor + $base_desconto_prev_complementar;
+  $rendimentos_tributaveis_irrf = $base_irrf_bruta_sem_deducoes; // Rendimento tributável para regra de isenção/redução
 
   if ($db_debug == true) {
     echo "[calc_irf] Valor da Base depois de acrescentar a Base do IRRF Complementar e abater o Desconto da Prev Complementar --> $r07_valor += $base_folha_complementar - $base_desconto_prev_complementar <br>";
@@ -11730,11 +11868,9 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
     if ($r20_rubr=="R915" && ( $opcao_geral == 3 || $opcao_geral == 11 ) && (  ( strtolower($cfpess[0]["r11_fersal"]) == "f"
     && ('t' == $cadferia[0]["r30_paga13"]) )
     || 'f' == $cadferia[0]["r30_paga13"]) ) {
-      // ir calculado ferias
-      // D901 VLR DESC IRF P/DEPENDENTE
-
-      $r07_valor -= ($D901*$F005);
-      if($db_debug == true) { echo "[calc_irf] 1 - Abate o Desconto por Dependentes -> $r07_valor -= ($D901*$F005) <br>"; }
+      // IR calculado férias: abate dependentes e a previdência oficial de férias
+      $r07_valor -= (($vlr_desc_prev_ferias_F ?? 0) + ($D901*$F005));
+      if($db_debug == true) { echo "[calc_irf] 1 - Abate o Desconto por Dependentes e Prev Ferias -> $r07_valor -= (($vlr_desc_prev_ferias_F ?? 0) + ($D901*$F005)) <br>"; }
     } else {
       // D901 VLR DESC IRF P/DEPENDENTE
       if ($area == 'pontofe' ) {
@@ -11765,6 +11901,50 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
   if ($db_debug == true) {
   echo "[calc_irf] --> Fim - Abate o Desconto por Dependentes e o Desconto da Previdencia <br><br>";
     echo "[calc_irf] --> Inicio do VLR DESC IRF P/65 ANOS --> D902 <br>";
+  }
+
+  // Recalcula bases explícitas para a decisão entre dedução legal x simplificada
+  // Para férias, a previdência oficial considerada deve ser a calculada para férias (vlr_desc_prev_ferias_F)
+  $previdencia_oficial_irrf = $desc_prev;
+  if ($r20_rubr == "R915" && isset($vlr_desc_prev_ferias_F)) {
+    $previdencia_oficial_irrf = $vlr_desc_prev_ferias_F;
+  }
+
+  $valor_deducao_simplificada   = calc_deducao_simplificada_irrf();
+  $valor_previdencia_total_irrf = $previdencia_oficial_irrf + $base_desconto_prev_complementar; // previdência oficial + complementar
+  $deducoes_legais_irrf         = $valor_previdencia_total_irrf + ($D901*$F005);  // previdência (oficial+compl) + dependentes
+
+  $base_irrf_legais       = $base_irrf_bruta_sem_deducoes - $deducoes_legais_irrf;
+  if ($base_irrf_legais < 0) {
+    $base_irrf_legais = 0;
+  }
+
+  $base_irrf_simplificada = $base_irrf_bruta_sem_deducoes - $valor_deducao_simplificada;
+
+  if ($base_irrf_simplificada < 0) {
+    $base_irrf_simplificada = 0;
+  }
+
+  if ($db_debug == true) {
+    echo "[calc_irf] Bases comparativas (ano $anousu): bruta $base_irrf_bruta_sem_deducoes | prev_oficial $previdencia_oficial_irrf | prev_compl $base_desconto_prev_complementar | dep " . ($D901*$F005) . " | deducao_simplificada $valor_deducao_simplificada | base_legais $base_irrf_legais | base_simplificada $base_irrf_simplificada<br>";
+  }
+
+  $ano_referencia_irrf = (int)$anousu;
+
+  // Aplica a simplificada somente quando ela reduzir efetivamente a base de cálculo em relação à base com deduções legais
+  if ($ano_referencia_irrf >= 2026 && in_array($r20_rubr, array("R913","R914","R915")) && $base_irrf_simplificada < $base_irrf_legais) {
+    $usar_deducao_simplificada = true;
+    $r07_valor                 = $base_irrf_simplificada;
+
+    if ($db_debug == true) {
+      echo "[calc_irf] Aplicado desconto simplificado (Lei 9.250/95) ano $ano_referencia_irrf: base bruta $base_irrf_bruta_sem_deducoes - deducao $valor_deducao_simplificada = $r07_valor<br>";
+    }
+  } else {
+    if ($db_debug == true) {
+      echo "[calc_irf] Mantida deducao legal (ano $ano_referencia_irrf): base apurada $r07_valor (simplificada seria $base_irrf_simplificada; deducao simplificada $valor_deducao_simplificada; base bruta $base_irrf_bruta_sem_deducoes)<br>";
+    }
+    // Garante que a base final usa as deduções legais calculadas explicitamente
+    $r07_valor = $base_irrf_legais;
   }
 
   if ( $r07_valor > 0 && db_at(strtolower($pessoal[$Ipessoal]["r01_tpvinc"]),"i-p") > 0 && ver_idade($ultdat,db_dtoc($pessoal[$Ipessoal]["r01_nasc"])) >= 65 ) {
@@ -11823,182 +12003,187 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
   $base_folha_complementar_deducoes = 0;
 
 
-  if ($opcao_geral == 1 || $opcao_geral == 4 ) {
+  if (!$usar_deducao_simplificada) {
+
+    if ($opcao_geral == 1 || $opcao_geral == 4 ) {
 
 
-    if ($r20_rubr == "R913" ) {
-      // R913 I.R.R.F.
-      $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      $condicaoaux .= " and r48_rubric = ".db_sqlformat("R988" );
-      // R988 DEDUCOES P/IRRF(SALARIO)
-      if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
+      if ($r20_rubr == "R913" ) {
+        // R913 I.R.R.F.
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric = ".db_sqlformat("R988" );
+        // R988 DEDUCOES P/IRRF(SALARIO)
+        if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
+        }
+      }
+
+      if ($r20_rubr == "R914"  ) {
+        // R914 IRRF S/ 13o SALARIO
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric = ".db_sqlformat("R989" );
+        // R989 DEDUCOES P/IRRF(13.SALARIO)
+        if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
+        }
+      }
+
+      if ($r20_rubr == "R915" ) {
+        // R915 IRRF FERIAS
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        $condicaoaux .= " and r48_rubric = ".db_sqlformat("R988" );
+        // R988 DEDUCOES P/IRRF(SALARIO)
+        if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
+        }
       }
     }
 
-    if ($r20_rubr == "R914"  ) {
-      // R914 IRRF S/ 13o SALARIO
-      $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      $condicaoaux .= " and r48_rubric = ".db_sqlformat("R989" );
-      // R989 DEDUCOES P/IRRF(13.SALARIO)
-      if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
-      }
+
+    $base_irf -= $base_folha_complementar_deducoes;
+    $r07_valor -= $base_folha_complementar_deducoes;
+
+    if ($db_debug == true) {
+      echo "[calc_irf] Abatimento das deducoes ( Pensao Alimenticia ) Complementar --> $base_irf -= $base_folha_complementar_deducoes<br>";
+      echo "[calc_irf] --> Fim do Abatimento das deducoes ( Pensao Alimenticia ) Complementar <br><br>";
     }
-
-    if ($r20_rubr == "R915" ) {
-      // R915 IRRF FERIAS
-      $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      $condicaoaux .= " and r48_rubric = ".db_sqlformat("R988" );
-      // R988 DEDUCOES P/IRRF(SALARIO)
-      if (db_selectmax("gerfcom_", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        $base_folha_complementar_deducoes = $gerfcom_[0]["r48_valor"];
-      }
-    }
-  }
-
-
-  $base_irf -= $base_folha_complementar_deducoes;
-  $r07_valor -= $base_folha_complementar_deducoes;
-
-  if ($db_debug == true) {
-    echo "[calc_irf] Abatimento das deducoes ( Pensao Alimenticia ) Complementar --> $base_irf -= $base_folha_complementar_deducoes<br>";
-    echo "[calc_irf] --> Fim do Abatimento das deducoes ( Pensao Alimenticia ) Complementar <br><br>";
-  }
-  if ( $r20_rubr == "R913" || $r20_rubr == "R915" ) {
-    if ($opcao_geral == 1) {
-      // Abatimento da Pensao Alimenticia
-      $condicaoaux  = " and r14_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfsal ".bb_condicaosubpes("r14_" ).$condicaoaux )) {
-        for ($xy=0; $xy<count($transacao); $xy++) {
-          if ($transacao[$xy]["r14_rubric"] == "R988") {
-            // R988 DEDUCOES P/IRRF(SALARIO)
-            $base_irf -= $transacao[$xy]["r14_valor"]  ;
-            $r07_valor -= $transacao[$xy]["r14_valor"]  ;
-            //echo "<br> Valor da Base IRRF depois de R988 DEDUCOES P/IRRF(SALARIO) --> $r07_valor -= ".$transacao[$xy]["r14_valor"];
-            break;
+    if ( $r20_rubr == "R913" || $r20_rubr == "R915" ) {
+      if ($opcao_geral == 1) {
+        // Abatimento da Pensao Alimenticia
+        $condicaoaux  = " and r14_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfsal ".bb_condicaosubpes("r14_" ).$condicaoaux )) {
+          for ($xy=0; $xy<count($transacao); $xy++) {
+            if ($transacao[$xy]["r14_rubric"] == "R988") {
+              // R988 DEDUCOES P/IRRF(SALARIO)
+              $base_irf -= $transacao[$xy]["r14_valor"]  ;
+              $r07_valor -= $transacao[$xy]["r14_valor"]  ;
+              //echo "<br> Valor da Base IRRF depois de R988 DEDUCOES P/IRRF(SALARIO) --> $r07_valor -= ".$transacao[$xy]["r14_valor"];
+              break;
+            }
           }
         }
-      }
-      // Fim do Abatimento da Pensao Alimenticia
-    } else if ($opcao_geral == 8) {
-      // Abatimento da Pensao Alimenticia
-      $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        for ($xy=0; $xy<count($transacao); $xy++) {
-          if ($transacao[$xy]["r48_rubric"] == "R988") {
-            // R988 DEDUCOES P/IRRF(SALARIO)
-            $base_irf -= $transacao[$xy]["r48_valor"]  ;
-            $r07_valor -= $transacao[$xy]["r48_valor"]  ;
-            //echo "<br> Valor da Base IRF depois de R988 DEDUCOES P/IRRF(SALARIO) --> $r07_valor -= ".$transacao[$xy]["r14_valor"];
-            break;
+        // Fim do Abatimento da Pensao Alimenticia
+      } else if ($opcao_geral == 8) {
+        // Abatimento da Pensao Alimenticia
+        $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          for ($xy=0; $xy<count($transacao); $xy++) {
+            if ($transacao[$xy]["r48_rubric"] == "R988") {
+              // R988 DEDUCOES P/IRRF(SALARIO)
+              $base_irf -= $transacao[$xy]["r48_valor"]  ;
+              $r07_valor -= $transacao[$xy]["r48_valor"]  ;
+              //echo "<br> Valor da Base IRF depois de R988 DEDUCOES P/IRRF(SALARIO) --> $r07_valor -= ".$transacao[$xy]["r14_valor"];
+              break;
+            }
           }
         }
-      }
-      // Fim do Abatimento da Pensao Alimenticia
-    } else if ( ($opcao_geral == 3  || $opcao_geral == 11 )
-      && (  (strtolower($cfpess[0]["r11_fersal"]) == "f"
-      && ('t' == $cadferia[0]["r30_paga13"]) )
-      || 'f' == $cadferia[0]["r30_paga13"]) ) {
-      // ir calculado ferias
-      $Ok1 =  ($F019 >= 30 && $cadferia[0][$r30_proc] == $subpes
-      && db_month($cadferia[0][$r30_peri] ) == $mesusu
-      && db_month($cadferia[0][$r30_perf] ) == $mesusu );
+        // Fim do Abatimento da Pensao Alimenticia
+      } else if ( ($opcao_geral == 3  || $opcao_geral == 11 )
+        && (  (strtolower($cfpess[0]["r11_fersal"]) == "f"
+        && ('t' == $cadferia[0]["r30_paga13"]) )
+        || 'f' == $cadferia[0]["r30_paga13"]) ) {
+        // ir calculado ferias
+        $Ok1 =  ($F019 >= 30 && $cadferia[0][$r30_proc] == $subpes
+        && db_month($cadferia[0][$r30_peri] ) == $mesusu
+        && db_month($cadferia[0][$r30_perf] ) == $mesusu );
 
-      $Ok2 = ( $F019 == $dias_do_mes && $cadferia[0][$r30_proc] == $subpes
-      && db_month($cadferia[0][$r30_peri] ) == $mesusu
-      && db_substr($subpes,6,2) == "02" );
-      // R979 DEDUCOES P/IRRF (FERIAS)
-      $base_irf  -= $vlr_desc_prev_ferias_F;
-      $r07_valor -= $vlr_desc_prev_ferias_F;
-      $condicaoaux  = " and r31_rubric = 'R979' and r31_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"]);
-      if (db_selectmax("transacao", "select * from gerffer ".bb_condicaosubpes("r31_" ).$condicaoaux )) {
-            $base_irf -= $transacao[0]["r31_valor"]  ;
-            $r07_valor -= $transacao[0]["r31_valor"]  ;
-            //echo "<br> Valor da Base IRF depois de R979 DEDUCOES P/IRRF (FERIAS) --> $r07_valor -= ".$transacao[$xy]["r31_valor"];
+        $Ok2 = ( $F019 == $dias_do_mes && $cadferia[0][$r30_proc] == $subpes
+        && db_month($cadferia[0][$r30_peri] ) == $mesusu
+        && db_substr($subpes,6,2) == "02" );
+          // R979 DEDUCOES P/IRRF (FERIAS) - já abatemos previdência de férias na base legal; aqui só pensão/ajustes de R979
+          $condicaoaux  = " and r31_rubric = 'R979' and r31_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"]);
+        if (db_selectmax("transacao", "select * from gerffer ".bb_condicaosubpes("r31_" ).$condicaoaux )) {
+              $base_irf -= $transacao[0]["r31_valor"]  ;
+              $r07_valor -= $transacao[0]["r31_valor"]  ;
+              //echo "<br> Valor da Base IRF depois de R979 DEDUCOES P/IRRF (FERIAS) --> $r07_valor -= ".$transacao[$xy]["r31_valor"];
+        }
+      }
+    } else if($r20_rubr == "R914") {
+      if ($opcao_geral == 1) {
+        // R989 DEDUCOES P/IRRF(13.SALARIO)
+        $condicaoaux  = " and r14_rubric = 'R989' and r14_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfsal ".bb_condicaosubpes("r14_" ).$condicaoaux )) {
+          $base_irf  -= $transacao[0]["r14_valor"]  ;
+          $r07_valor -= $transacao[0]["r14_valor"]  ;
+          //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r14_valor"];
+        }
+      } else if ($opcao_geral == 8) {
+        // R989 DEDUCOES P/IRRF(13.SALARIO)
+        $condicaoaux  = " and r48_rubric = 'R989' and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
+          $base_irf  -= $transacao[0]["r48_valor"]  ;
+          $r07_valor -= $transacao[0]["r48_valor"]  ;
+          //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r48_valor"];
+        }
+      } else if ($opcao_geral == 5 ) {
+        // R989 DEDUCOES P/IRRF(13.SALARIO)
+        // R980 DESCONTO ADIA.PENSAO AL.S/13S.
+        $condicaoaux = " and r35_rubric = 'R989' and r35_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfs13 ".bb_condicaosubpes("r35_" ).$condicaoaux )) {
+          $base_irf  -= $transacao[0]["r35_valor"]  ;
+          $r07_valor -= $transacao[0]["r35_valor"]  ;
+          //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r35_valor"];
+        }
+        $condicaoaux = " and r35_rubric = 'R980' and r35_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
+        if (db_selectmax("transacao", "select * from gerfs13 ".bb_condicaosubpes("r35_" ).$condicaoaux )) {
+          $base_irf  -= $transacao[0]["r35_valor"]  ;
+          $r07_valor -= $transacao[0]["r35_valor"]  ;
+          //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r35_valor"];
+        }
       }
     }
-    if ($r20_rubr =="R913") {
-      if (( $situacao_funcionario == 6 ) ) {
-        // Afastado Doenca + 15 Dias
-        if (($dias_pagamento == 0 && db_empty($rubrica_licenca_saude ))) {
-          $base_irf -= $vlr_sal_saude_ou_acidente;
-          $r07_valor -= $vlr_sal_saude_ou_acidente;
-        }
-        if ($dias_pagamento > 0 && !db_empty($rubrica_licenca_saude ) ) {
-          $base_irf += $vlr_sal_saude_ou_acidente;
-          $r07_valor += $vlr_sal_saude_ou_acidente;
-        } else
-        if ($r07_valor <= 0 && !db_empty($rubrica_licenca_saude ) ) {
-          $base_irf += $vlr_sal_saude_ou_acidente;
-          $r07_valor += $vlr_sal_saude_ou_acidente;
-        }
-      } else if (( $situacao_funcionario == 3 ) ) {
-        // Afastado Acidente de Trabalho + 15 Dias
-        if (($dias_pagamento == 0 && db_empty($rubrica_acidente ))) {
-          $base_irf -= $vlr_sal_saude_ou_acidente;
-          $r07_valor -= $vlr_sal_saude_ou_acidente;
-        }
-        if ($dias_pagamento > 0 && !db_empty($rubrica_acidente )) {
-          $base_irf += $vlr_sal_saude_ou_acidente;
-          $r07_valor += $vlr_sal_saude_ou_acidente;
-        } else
-        if ($r07_valor <= 0 && !db_empty($rubrica_acidente ) ) {
-          $base_irf += $vlr_sal_saude_ou_acidente;
-          $r07_valor += $vlr_sal_saude_ou_acidente;
-        }
-      } else if (( $situacao_funcionario == 5 ) ) {
-        // Afastado Aux. Maternidade
-        if (($dias_pagamento == 0 && db_empty($rubrica_maternidade ))) {
-          $base_irf  -= $valor_salario_maternidade;
-          $r07_valor -= $valor_salario_maternidade;
-        }
-        if ($dias_pagamento > 0 && !db_empty($rubrica_maternidade )) {
-          $base_irf  += $valor_salario_maternidade;
-          $r07_valor += $valor_salario_maternidade;
-        } else
-        if ($r07_valor <= 0 && !db_empty($rubrica_maternidade ) ) {
-          $base_irf += $valor_salario_maternidade;
-          $r07_valor += $valor_salario_maternidade;
-        }
-      }
 
-    }
-  } else if($r20_rubr == "R914") {
-    if ($opcao_geral == 1) {
-      // R989 DEDUCOES P/IRRF(13.SALARIO)
-      $condicaoaux  = " and r14_rubric = 'R989' and r14_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfsal ".bb_condicaosubpes("r14_" ).$condicaoaux )) {
-        $base_irf  -= $transacao[0]["r14_valor"]  ;
-        $r07_valor -= $transacao[0]["r14_valor"]  ;
-        //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r14_valor"];
-      }
-    } else if ($opcao_geral == 8) {
-      // R989 DEDUCOES P/IRRF(13.SALARIO)
-      $condicaoaux  = " and r48_rubric = 'R989' and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfcom ".bb_condicaosubpes("r48_" ).$condicaoaux )) {
-        $base_irf  -= $transacao[0]["r48_valor"]  ;
-        $r07_valor -= $transacao[0]["r48_valor"]  ;
-        //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r48_valor"];
-      }
-    } else if ($opcao_geral == 5 ) {
-      // R989 DEDUCOES P/IRRF(13.SALARIO)
-      // R980 DESCONTO ADIA.PENSAO AL.S/13S.
-      $condicaoaux = " and r35_rubric = 'R989' and r35_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfs13 ".bb_condicaosubpes("r35_" ).$condicaoaux )) {
-        $base_irf  -= $transacao[0]["r35_valor"]  ;
-        $r07_valor -= $transacao[0]["r35_valor"]  ;
-        //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r35_valor"];
-      }
-      $condicaoaux = " and r35_rubric = 'R980' and r35_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );
-      if (db_selectmax("transacao", "select * from gerfs13 ".bb_condicaosubpes("r35_" ).$condicaoaux )) {
-        $base_irf  -= $transacao[0]["r35_valor"]  ;
-        $r07_valor -= $transacao[0]["r35_valor"]  ;
-        //echo "<br> Valor da Base IRF depois de R989 DEDUCOES P/IRRF(13.SALARIO) --> $r07_valor -= ".$transacao[$Itra]["r35_valor"];
-      }
-    }
+  } else if ($db_debug == true) {
+    echo "[calc_irf] Desconsiderando deducoes legais (pensao alimenticia e complementares) por uso do desconto simplificado.<br>";
   }
 
+
+  if ($r20_rubr =="R913") {
+    if (( $situacao_funcionario == 6 ) ) {
+      // Afastado Doenca + 15 Dias
+      if (($dias_pagamento == 0 && db_empty($rubrica_licenca_saude ))) {
+        $base_irf -= $vlr_sal_saude_ou_acidente;
+        $r07_valor -= $vlr_sal_saude_ou_acidente;
+      }
+      if ($dias_pagamento > 0 && !db_empty($rubrica_licenca_saude ) ) {
+        $base_irf += $vlr_sal_saude_ou_acidente;
+        $r07_valor += $vlr_sal_saude_ou_acidente;
+      } else
+      if ($r07_valor <= 0 && !db_empty($rubrica_licenca_saude ) ) {
+        $base_irf += $vlr_sal_saude_ou_acidente;
+        $r07_valor += $vlr_sal_saude_ou_acidente;
+      }
+    } else if (( $situacao_funcionario == 3 ) ) {
+      // Afastado Acidente de Trabalho + 15 Dias
+      if (($dias_pagamento == 0 && db_empty($rubrica_acidente ))) {
+        $base_irf -= $vlr_sal_saude_ou_acidente;
+        $r07_valor -= $vlr_sal_saude_ou_acidente;
+      }
+      if ($dias_pagamento > 0 && !db_empty($rubrica_acidente )) {
+        $base_irf += $vlr_sal_saude_ou_acidente;
+        $r07_valor += $vlr_sal_saude_ou_acidente;
+      } else
+      if ($r07_valor <= 0 && !db_empty($rubrica_acidente ) ) {
+        $base_irf += $vlr_sal_saude_ou_acidente;
+        $r07_valor += $vlr_sal_saude_ou_acidente;
+      }
+    } else if (( $situacao_funcionario == 5 ) ) {
+      // Afastado Aux. Maternidade
+      if (($dias_pagamento == 0 && db_empty($rubrica_maternidade ))) {
+        $base_irf  -= $valor_salario_maternidade;
+        $r07_valor -= $valor_salario_maternidade;
+      }
+      if ($dias_pagamento > 0 && !db_empty($rubrica_maternidade )) {
+        $base_irf  += $valor_salario_maternidade;
+        $r07_valor += $valor_salario_maternidade;
+      } else
+      if ($r07_valor <= 0 && !db_empty($rubrica_maternidade ) ) {
+        $base_irf += $valor_salario_maternidade;
+        $r07_valor += $valor_salario_maternidade;
+      }
+    }
+
+  }
 
   if ($r07_valor > 0.009) {
 
@@ -12006,6 +12191,38 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
 
     $r14_valor = round(le_irf($r07_valor,"1"),2) ;
     if ($db_debug == true) { echo "[calc_irf] 98 - r14_valor = $r14_valor  <br>"; }
+
+    // Faixa de isenção/redução (até 5.000 isento; de 5.000,01 a 7.350 aplica redução linear) – vigente a partir de 2026
+    if ($ano_referencia_irrf >= 2026 && ($r20_rubr == "R913" || $r20_rubr == "R914" || $r20_rubr == "R915")) {
+      $faixa_isencao_irrf_reducao = 5000.00;
+      $faixa_limite_reducao_irrf  = 7350.00;
+      $reducao_constante_irrf     = 978.62;
+      $fator_reducao_irrf         = 0.133145;
+
+      if ($rendimentos_tributaveis_irrf <= $faixa_isencao_irrf_reducao) {
+        $r14_valor = 0;
+
+        if ($db_debug == true) {
+          echo "[calc_irf] Isenção aplicada (ano $ano_referencia_irrf): rendimentos tributáveis $rendimentos_tributaveis_irrf <= $faixa_isencao_irrf_reducao, IRRF zerado.<br>";
+        }
+      } else if ($rendimentos_tributaveis_irrf <= $faixa_limite_reducao_irrf) {
+        $valor_reducao_irrf = $reducao_constante_irrf - ($fator_reducao_irrf * $rendimentos_tributaveis_irrf);
+
+        if ($valor_reducao_irrf < 0) {
+          $valor_reducao_irrf = 0;
+        }
+
+        $r14_valor -= $valor_reducao_irrf;
+
+        if ($r14_valor < 0) {
+          $r14_valor = 0;
+        }
+
+        if ($db_debug == true) {
+          echo "[calc_irf] Redução aplicada (ano $ano_referencia_irrf): $reducao_constante_irrf - ($fator_reducao_irrf * $rendimentos_tributaveis_irrf) = $valor_reducao_irrf; IRRF ajustado para $r14_valor.<br>";
+        }
+      }
+    }
 
     /*if ($opcao_geral == 4 && in_array($r20_rubr, array("R913","R914","R915"))) {
       $condicaoaux  = " and r48_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"] );

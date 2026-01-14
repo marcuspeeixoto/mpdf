@@ -352,22 +352,36 @@ function js_retornoBuscaBem(oAjax){
   }
 
   if (oRetorno.status != 2) {
-    oRetorno.aDadosRetorno.each( function(oDados, iIndice){
 
-	      if(inArrayBem(oDados.iCodigoBem,aBem)){
-		      alert("Bem "+oDados.iCodigoBem+" já está adicionado na tabela abaixo.");
-	      } else {
-          oBem = new Object();
-          oBem.iCodigoBem     = oDados.iCodigoBem;
-          oBem.sDescricao     = oDados.sDescricao.urlDecode();
-          oBem.sClassificacao = oDados.sClassificacao.urlDecode();
-          oBem.sDepartamento  = oDados.sDepartamento.urlDecode();
-          oBem.sPlaca         = oDados.sPlaca;
-          aBem[iIndiceBem]    = oBem;
-          iIndiceBem++;
-	      }
+    var aBensJaAdicionados = [];
+
+    oRetorno.aDadosRetorno.each(function(oDados, iIndice) {
+
+      if (inArrayBem(oDados.iCodigoBem, aBem)) {
+
+        aBensJaAdicionados.push(oDados.iCodigoBem);
+
+      } else {
+
+        var oBem = {};
+        oBem.iCodigoBem     = oDados.iCodigoBem;
+        oBem.sDescricao     = oDados.sDescricao.urlDecode();
+        oBem.sClassificacao = oDados.sClassificacao.urlDecode();
+        oBem.sDepartamento  = oDados.sDepartamento.urlDecode();
+        oBem.sPlaca         = oDados.sPlaca;
+
+        aBem[iIndiceBem] = oBem;
+        iIndiceBem++;
+      }
 
     });
+
+    if (aBensJaAdicionados.length > 0) {
+      alert(
+        "Os seguintes bens já estão adicionados na tabela:\n" +
+        aBensJaAdicionados.join(', ')
+      );
+    }
   }
 
   aBem.each( function(oDados, iIndice){
