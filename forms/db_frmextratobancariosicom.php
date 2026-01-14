@@ -104,20 +104,46 @@ db_app::load("widgets/windowAux.widget.js");
                         <legend><b>Extratos Bancários Sicom</b></legend>
 
                         <table width="100%">
-                            <tr>
+                           <tr>
                                 <td>
-                                    <center>
-                                        <b>Ano Referência:</b>
-                                        <select name="ano" id="ano" onchange='buscarExtrato()'>
-                                            <option value="0" selected="selected">Selecione</option>
-                                            <?php
-                                                for ($i = 2021; $i <= date("Y"); $i++) {
-                                                    echo "<option value='{$i}'><b>$i</b></option>";
-                                                }    
-                                            ?>
-                                        </select>
-                                        <input type="button" value="Relatório de Conferência" onclick="js_gerarRelatorio();"/>
-                                    </center>
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+
+                                        <div style="text-align: center;">
+                                            <b>Ano Referência:</b>
+                                            <select name="ano" id="ano">
+                                                <option value="0">Selecione</option>
+                                                <?php
+                                                    $anoPadrao = db_getsession("DB_anousu") - 1;
+
+                                                    for ($i = 2021; $i <= date("Y"); $i++) {
+                                                        $selected = ($i == $anoPadrao) ? 'selected' : '';
+                                                        echo "<option value='{$i}' {$selected}>{$i}</option>";
+                                                    }
+                                                ?>
+                                            </select>
+                                            <b>Situação:</b>
+                                            <select name="filtro" id="filtro">
+                                                <option value="todos">Todos</option>
+                                                <option value="pendentes">Pendentes</option>
+                                                <option value="enviados">Enviados</option>
+                                            </select>
+                                            &nbsp;
+                                            <b>Nº Conta:</b>
+                                            <input
+                                                type="text"
+                                                name="numero_conta"
+                                                id="numero_conta"
+                                                style="width: 120px;"
+                                                placeholder="Ex: 12345-6"
+                                            />
+
+                                            &nbsp;
+                                            <input type="button" value="Buscar" onclick="buscarExtrato()" />
+                                            &nbsp;
+                                            <input type="button" value="Relatório de Conferência" onclick="js_gerarRelatorio();" />
+                                        </div>
+
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
@@ -164,22 +190,45 @@ db_app::load("widgets/windowAux.widget.js");
         jan = window.open('con4_contasextratobancariosicom.php?ano=' + document.getElementById("ano").value,'','width='+(screen.availWidth-5)+',height='+(screen.availHeight-40)+',scrollbars=1,location=0 ');
         jan.moveTo(0,0);
 	}
+    document.addEventListener('DOMContentLoaded', function () {
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                buscarExtrato();
+            }
+        }
+
+        const campos = [
+            'ano',
+            'filtro',
+            'numero_conta'
+        ];
+
+        campos.forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('keydown', handleEnter);
+            }
+        });
+
+    });
 
     function buscarExtrato() {
         js_divCarregando("Aguarde, processando Lançamentos.", "msgBox");
         $('retorno').innerHTML = "";
-        oParam = new Object();
-        oParam.ano = document.getElementById("ano").value;        
-        var sParam = js_objectToJson(oParam);
-        url = 'cai4_extratobancariosicom.RPC.php';
-        var sJson = '{"exec": "getContas", "params": ['+ sParam + ']}';
-        var oAjax = new Ajax.Request(url,
-            {
-                method    : 'post',
-                parameters: 'json=' + sJson,
-                onComplete: js_retorno
-            }
-        );
+        const oParam = {};
+        oParam.ano = document.getElementById("ano").value;
+        oParam.situacao = document.getElementById("filtro").value;
+        oParam.numero_conta = document.getElementById("numero_conta").value;
+        const sParam = js_objectToJson(oParam);
+        const url = 'cai4_extratobancariosicom.RPC.php';
+        const sJson = '{"exec": "getContas", "params": [' + sParam + ']}';
+        new Ajax.Request(url, {
+            method: 'post',
+            parameters: 'json=' + encodeURIComponent(sJson),
+            onComplete: js_retorno
+        });
     }
 
     function js_retorno(oAjax) {
@@ -214,6 +263,8 @@ db_app::load("widgets/windowAux.widget.js");
                 sContent += "           </tr>";
                 $('retorno').innerHTML = sContent;
             });
+
+            $('retorno').innerHTML = sContent;
         }
     }
 </script>
