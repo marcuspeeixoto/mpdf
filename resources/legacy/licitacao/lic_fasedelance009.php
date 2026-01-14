@@ -11,9 +11,14 @@ $licilicitemRepository = new LicilicitemRepository();
 
 $licicitaCodigo = $_GET['licitacao'];
 $detalhesLicitacao = $licilicitemRepository->getDetailsBidding($licicitaCodigo);
-$relatorioData = $licilicitemRepository->getReportMapDataBidMap($licicitaCodigo);
 
 $licitacao = Liclicita::find($licicitaCodigo);
+
+if ($licitacao->l20_tipojulg == 3) {
+    $relatorioData = $licilicitemRepository->getMapDataFromTheLotBiddingReport($licicitaCodigo);
+} else {
+    $relatorioData = $licilicitemRepository->getReportMapDataBidMap($licicitaCodigo);
+}
 
 if ($licitacao->l20_tipojulg == 3) {
     $liclicitemLotesOuItens = $licilicitemRepository->getReportLiclicitaLotesFrustado($licicitaCodigo);
