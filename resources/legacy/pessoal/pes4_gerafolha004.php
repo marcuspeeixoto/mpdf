@@ -11868,11 +11868,9 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
     if ($r20_rubr=="R915" && ( $opcao_geral == 3 || $opcao_geral == 11 ) && (  ( strtolower($cfpess[0]["r11_fersal"]) == "f"
     && ('t' == $cadferia[0]["r30_paga13"]) )
     || 'f' == $cadferia[0]["r30_paga13"]) ) {
-      // ir calculado ferias
-      // D901 VLR DESC IRF P/DEPENDENTE
-
-      $r07_valor -= ($D901*$F005);
-      if($db_debug == true) { echo "[calc_irf] 1 - Abate o Desconto por Dependentes -> $r07_valor -= ($D901*$F005) <br>"; }
+      // IR calculado férias: abate dependentes e a previdência oficial de férias
+      $r07_valor -= (($vlr_desc_prev_ferias_F ?? 0) + ($D901*$F005));
+      if($db_debug == true) { echo "[calc_irf] 1 - Abate o Desconto por Dependentes e Prev Ferias -> $r07_valor -= (($vlr_desc_prev_ferias_F ?? 0) + ($D901*$F005)) <br>"; }
     } else {
       // D901 VLR DESC IRF P/DEPENDENTE
       if ($area == 'pontofe' ) {
@@ -11906,8 +11904,14 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
   }
 
   // Recalcula bases explícitas para a decisão entre dedução legal x simplificada
+  // Para férias, a previdência oficial considerada deve ser a calculada para férias (vlr_desc_prev_ferias_F)
+  $previdencia_oficial_irrf = $desc_prev;
+  if ($r20_rubr == "R915" && isset($vlr_desc_prev_ferias_F)) {
+    $previdencia_oficial_irrf = $vlr_desc_prev_ferias_F;
+  }
+
   $valor_deducao_simplificada   = calc_deducao_simplificada_irrf();
-  $valor_previdencia_total_irrf = $desc_prev + $base_desconto_prev_complementar; // previdência oficial + complementar
+  $valor_previdencia_total_irrf = $previdencia_oficial_irrf + $base_desconto_prev_complementar; // previdência oficial + complementar
   $deducoes_legais_irrf         = $valor_previdencia_total_irrf + ($D901*$F005);  // previdência (oficial+compl) + dependentes
 
   $base_irrf_legais       = $base_irrf_bruta_sem_deducoes - $deducoes_legais_irrf;
@@ -11921,10 +11925,14 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
     $base_irrf_simplificada = 0;
   }
 
+  if ($db_debug == true) {
+    echo "[calc_irf] Bases comparativas (ano $anousu): bruta $base_irrf_bruta_sem_deducoes | prev_oficial $previdencia_oficial_irrf | prev_compl $base_desconto_prev_complementar | dep " . ($D901*$F005) . " | deducao_simplificada $valor_deducao_simplificada | base_legais $base_irrf_legais | base_simplificada $base_irrf_simplificada<br>";
+  }
+
   $ano_referencia_irrf = (int)$anousu;
 
   // Aplica a simplificada somente quando ela reduzir efetivamente a base de cálculo em relação à base com deduções legais
-  if ($ano_referencia_irrf >= 2026 && in_array($r20_rubr, array("R913","R914")) && $base_irrf_simplificada < $base_irrf_legais) {
+  if ($ano_referencia_irrf >= 2026 && in_array($r20_rubr, array("R913","R914","R915")) && $base_irrf_simplificada < $base_irrf_legais) {
     $usar_deducao_simplificada = true;
     $r07_valor                 = $base_irrf_simplificada;
 
@@ -12082,10 +12090,8 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
         $Ok2 = ( $F019 == $dias_do_mes && $cadferia[0][$r30_proc] == $subpes
         && db_month($cadferia[0][$r30_peri] ) == $mesusu
         && db_substr($subpes,6,2) == "02" );
-        // R979 DEDUCOES P/IRRF (FERIAS)
-        $base_irf  -= $vlr_desc_prev_ferias_F;
-        $r07_valor -= $vlr_desc_prev_ferias_F;
-        $condicaoaux  = " and r31_rubric = 'R979' and r31_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"]);
+          // R979 DEDUCOES P/IRRF (FERIAS) - já abatemos previdência de férias na base legal; aqui só pensão/ajustes de R979
+          $condicaoaux  = " and r31_rubric = 'R979' and r31_regist = ".db_sqlformat($pessoal[$Ipessoal]["r01_regist"]);
         if (db_selectmax("transacao", "select * from gerffer ".bb_condicaosubpes("r31_" ).$condicaoaux )) {
               $base_irf -= $transacao[0]["r31_valor"]  ;
               $r07_valor -= $transacao[0]["r31_valor"]  ;
@@ -12187,7 +12193,7 @@ function calc_irf($r20_rubr_=null, $area=null, $sigla=null, $sigla2=null, $nro_d
     if ($db_debug == true) { echo "[calc_irf] 98 - r14_valor = $r14_valor  <br>"; }
 
     // Faixa de isenção/redução (até 5.000 isento; de 5.000,01 a 7.350 aplica redução linear) – vigente a partir de 2026
-    if ($ano_referencia_irrf >= 2026 && ($r20_rubr == "R913" || $r20_rubr == "R914")) {
+    if ($ano_referencia_irrf >= 2026 && ($r20_rubr == "R913" || $r20_rubr == "R914" || $r20_rubr == "R915")) {
       $faixa_isencao_irrf_reducao = 5000.00;
       $faixa_limite_reducao_irrf  = 7350.00;
       $reducao_constante_irrf     = 978.62;
