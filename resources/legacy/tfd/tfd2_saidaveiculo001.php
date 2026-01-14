@@ -91,7 +91,7 @@ function impCabecalho($oPdf) {
   $oPdf->setfillcolor(235);
   $oPdf->setfont('arial', 'b', 8);
 
-  $oPdf->cell( 25, 4, "CARTÃO SUS",               1, 0, "L", 1 );
+  $oPdf->cell( 25, 4, "CARTÃO SUS1",               1, 0, "L", 1 );
   $oPdf->cell( 55, 4, "Paciente",          1, 0, "L", 1 );
   $oPdf->cell( 66, 4, "Local de Saída",    1, 0, "L", 1 );
   $oPdf->cell( 20, 4, "Destino", 1, 0, "L", 1 );
@@ -125,7 +125,7 @@ function impPaciente($oPdf, $oPaciente) {
     $aContatos[] = $oAcompanhante->getCelular();
     $aContatos   = array_filter( $aContatos );
 
-    $oPdf->cell( 25, 4, $oAcompanhante->getCartaoSus()[0] ? $oAcompanhante->getCartaoSus()[0] : $oAcompanhante->getCpf() , 1, 0, "C", 1 );
+    $oPdf->cell( 25, 4, empty($oAcompanhante->getCartaoSus()) > 0 ? $oAcompanhante->getCartaoSus()[0] : $oAcompanhante->getCpf() , 1, 0, "C", 1 );
     $oPdf->cell( 55, 4, "+AC - " . $oAcompanhante->getNome(), 1, 0, "L", 1 );
     $oPdf->cell( 66, 4, '', 1, 0, "L", 1 );
     $oPdf->cell( 20, 4, '', 1, 0, "L", 1 );
