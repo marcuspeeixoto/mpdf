@@ -585,14 +585,14 @@ class VeiculoDestinoController extends Controller
 
             $attributes = [
                 'cgs_acompanhante' => 'Acompanhante',
-                'id_prestador' => 'Prestador',
+
                 'tf16_c_horaagendamento' => 'Hora',
                 'id_destino' => 'Destino',
                 'cgs_paciente' => 'CGS Paciente',
             ];
             // Validação dos campos obrigatórios
             $validator = \Validator::make($request->all(), [
-                'id_prestador'     => 'required|integer',
+
                 'tf16_c_horaagendamento'     => 'required',
                 'id_destino'     => 'required',
                 'cgs_paciente'     => 'required',
