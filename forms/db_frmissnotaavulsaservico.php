@@ -6,7 +6,7 @@ $clissnotaavulsaservico->rotulo->label();
 $clrotulo = new rotulocampo;
 $clrotulo->label("q51_sequencial");
 
-$contribuicaoMaximaInss = 897.31;
+$contribuicaoMaximaInss = 932.31;
 
 #recupera a inscrição municipal utilizada no registro da nota
 $id_nota = $get->q51_sequencial;

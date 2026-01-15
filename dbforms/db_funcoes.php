@@ -1238,7 +1238,7 @@ function db_select($nome, $db_matriz, $dbcadastro, $db_opcao = 3, $js_script = "
 
         $nomevar = $nomevar == "" ? $nome : $nomevar;
         foreach ($db_matriz as $chave => $valor) {
-            $sSelected = (@$GLOBALS[$nomevar] == $chave || $valueSelected == $chave) ? 'selected' : '';
+            $sSelected = (@$GLOBALS[$nomevar] == $chave || (!empty($valueSelected) && $valueSelected == $chave)) ? 'selected' : '';
             echo "<option value='{$chave}' {$sSelected}>{$valor}</option>";
         }
 
@@ -1250,7 +1250,7 @@ function db_select($nome, $db_matriz, $dbcadastro, $db_opcao = 3, $js_script = "
 
         reset($db_matriz);
         for ($matsel = 0; $matsel < sizeof($db_matriz); $matsel ++) {
-            if (key($db_matriz) == $$nome || key($db_matriz) == $valueSelected) {
+            if (key($db_matriz) == $$nome || (!empty($valueSelected) && key($db_matriz) == $valueSelected)) {
                 $$nome_select_descr = $db_matriz[key($db_matriz)];
                 $$nome = key($db_matriz);
             }
