@@ -411,7 +411,7 @@ class VeiculoDestinoController extends Controller
                 }
             });
 
-            $this->service->validarSaidaVeiculo($request->tf18_i_veiculo, $request->tf18_d_datasaida);
+//            $this->service->validarSaidaVeiculo($request->tf18_i_veiculo, $request->tf18_d_datasaida);
 
             // Se falhar, lança exceção para cair no catch (ValidationException)
             if ($validator->fails()) {

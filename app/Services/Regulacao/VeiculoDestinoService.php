@@ -80,12 +80,12 @@ class VeiculoDestinoService
                 Log::info('Passo 1: verificando destino existente');
 
                 // 2. Verifica se já existe destino igual (mesma data + destino)
-                $destino = VeiculoDestino::where('tf18_i_destino', $dados['tf18_i_destino'])
-                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
-                    ->first();
+//                $destino = VeiculoDestino::where('tf18_i_destino', $dados['tf18_i_destino'])
+//                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
+//                    ->first();
 
                 // 3. Se não existe, cria um novo
-                if (!$destino) {
+                //if (!$destino) {
                     Log::info('Criando novo destino');
                     $destino = VeiculoDestino::create([
                         'tf18_i_veiculo'     => $dados['tf18_i_veiculo'] ?? null,
@@ -96,7 +96,7 @@ class VeiculoDestinoService
                         'tf18_d_dataretorno' => $dados['tf18_d_dataretorno'] ?? null,
                         'tf18_c_horaretorno' => $dados['tf18_c_horaretorno'] ?? null,
                     ]);
-                }
+                //}
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
