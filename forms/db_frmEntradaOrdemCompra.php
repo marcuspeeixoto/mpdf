@@ -107,8 +107,8 @@
       <Legend><b>Dados</b></legend>
       <table width="100%" border='0' cellspacing="0" cellpadding="0">
         <tr>
-          <td width="40%" valign="top">
-              <table border='0'>
+          <td valign="top" style="width: 300px; max-width: 300px; min-width: 300px;">
+              <table border='0' style='width: 100%'>
                 <tr>
                   <td nowrap align="left" title="<?= @$Tm51_codordem ?>">
                     <?php db_ancora("<b>Ordem de Compra:</b>", "js_consultaOrdemDeCompra();", 1); ?>
@@ -190,7 +190,22 @@
                     <b>Obs:</b>
                   </td>
                   <td colspan='3' align='left'>
-                    <?php db_textarea("m53_obs", "", "85", '', true, 'text', 1); ?>
+                    <?php db_textarea(
+                      "m53_obs", 
+                      "", 
+                      "", 
+                      '', 
+                      true, 
+                      'text', 
+                      1,
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "width: 100%"
+                    ); ?>
                   </td>
                   <td>
                     <?php
@@ -206,7 +221,7 @@
                 </tr>
               </table>
           </td>
-          <td width="40%" valign="top">
+          <td valign="top" style="width: 300px;max-width: 300px; min-width: 300px;">
             <table border='0' width='100%'>
               <tr>
                 <td>
@@ -295,7 +310,6 @@
               </tr>
             </table>
           </td>
-          <td width="20%"></td>
         </tr>
       </table>
 
