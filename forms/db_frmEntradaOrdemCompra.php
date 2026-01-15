@@ -228,7 +228,7 @@
                   <b>NF Matriz/Filial: </b>
                 </td>
                 <td>
-                  <select name="nf_matriz_filial" id="nf_matriz_filial" style='width:315px'>
+                  <select name="nf_matriz_filial" id="nf_matriz_filial" style='width:472px'>
                     <option value='s'>Sim</option>
                     <option value='n' selected>Não</option>
                   </select>
@@ -242,7 +242,7 @@
                   <div class='cgm_emitente'>
                     <?php
                       db_input('z01_numcgm', 10, "", true, 'text', "", " onchange='js_pesquisaz01_numcgm(false);'", "", "", "");
-                      db_input('descricao_emitente', 36, "", true, 'text', 3, '');
+                      db_input('descricao_emitente', 36, "", true, 'text', 3, '', '', '', "width:387px");
                     ?>
                   </div>
                 </td>
@@ -263,7 +263,7 @@
                       3 => 'Não',
                       4 => 'Sim, padrão Estadual ou SINIEF 07/05 - Avulsa'
                     );
-                    db_select('e69_notafiscaleletronica', $aNfEletronica, true, 1, "onchange='js_tipoChave(this.value);' style='width:315px'"); //
+                    db_select('e69_notafiscaleletronica', $aNfEletronica, true, 1, "onchange='js_tipoChave(this.value);' style='width:472px'"); //
                   ?>
                 </td>
               </tr>
@@ -276,7 +276,7 @@
                     /**
                      * Acrescentado por causa do sicom
                      */
-                    db_input('e69_chaveacesso', 52, 0, true, 'text', 1, "onchange='js_verificaChaveAcesso(this.value);'", "", "", "", 44);
+                    db_input('e69_chaveacesso', 52, 0, true, 'text', 1, "onchange='js_verificaChaveAcesso(this.value);'", "", "", "width: 472px", 44);
                   ?>
                 </td>
               </tr>
