@@ -47,11 +47,11 @@ class PlanoDeContratacaoController extends DataGridController {
 
         $this->columns = [
             ['label' => ['name' => 'Cod. Sequencial',                                   'width' => '50px',  'align' => 'center'],   'name' => 'mpc01_codigo'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Ano'),                  'width' => '50px', 'align' => 'left'],     'name' => 'mpc01_ano'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Ano'),                  'width' => '60px', 'align' => 'left'],     'name' => 'mpc01_ano'],
             ['label' => ['name' => StringHelper::convertToUtf8('Unidade Compradora'),   'width' => '150px', 'align' => 'left'],     'name' => 'nomeinst'],
-            ['label' => ['name' => StringHelper::convertToUtf8('ID PNPC'),              'width' => '50px', 'align' => 'left'],     'name' => 'mpc01_sequencial'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Status'),               'width' => '100px', 'align' => 'left'],     'name' => 'mpc01_is_send_pncp'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Data Publicação'),      'width' => '100px', 'align' => 'left'],     'name' => 'mpc01_data'],
+            ['label' => ['name' => StringHelper::convertToUtf8('ID PNPC'),              'width' => '120px', 'align' => 'left'],     'name' => '(CASE WHEN mpc01_sequencial IS NOT NULL THEN CONCAT(cgc, \'-0-\', LPAD(mpc01_sequencial, 5, \'0\'), \'/\',mpc01_ano) ELSE \'\' END) as mpc01_sequencial'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Status'),               'width' => '85px', 'align' => 'left'],     'name' => 'mpc01_is_send_pncp'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Data Publicação'),      'width' => '80px', 'align' => 'left'],     'name' => 'mpc01_data'],
             ['label' => ['name' => StringHelper::convertToUtf8('Ações'),                'width' => '90px',  'align' => 'center', 'action' => ['edit' => true, 'delete' => true, 'list' => false]], 'ignore' => true]
         ];
     }
