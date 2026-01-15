@@ -41,8 +41,8 @@ class AnularLicitacoesController extends DataGridController {
     public function __construct()
     {
         $this->columns = [
-            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Anulação'),   'width' => '110px',  'align' => 'center'],   'name' => 'l11_sequencial'],
-            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Licitação'),   'width' => '110px', 'align' => 'left'],     'name' => 'l11_liclicita'],
+            ['label' => ['name' => 'l11_sequencial', 'hidden' => true,   'width' => '110px',  'align' => 'center'],   'name' => 'l11_sequencial'],
+            ['label' => ['name' => StringHelper::convertToUtf8('Cod. Licitação'),   'width' => '110px', 'align' => 'center'],     'name' => 'l11_liclicita'],
             ['label' => ['name' => StringHelper::convertToUtf8('Processo'),         'width' => '100px', 'align' => 'center'],   'name' => 'l20_edital'],
             ['label' => ['name' => StringHelper::convertToUtf8('Exercício'),        'width' => '100px', 'align' => 'center'],   'name' => 'l20_anousu'],
             ['label' => ['name' => StringHelper::convertToUtf8('Modalidade'),       'width' => '180px', 'align' => 'left'],     'name' => 'l03_descr'],
