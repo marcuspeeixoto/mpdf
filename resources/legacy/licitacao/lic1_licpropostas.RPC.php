@@ -1,4 +1,6 @@
 <?php
+
+use App\Models\Patrimonial\Licitacao\Licproposta;
 use App\Models\Patrimonial\Licitacao\Licpropostavinc;
 use App\Repositories\Patrimonial\Licitacao\LicilicitemRepository;
 use App\Repositories\Patrimonial\Licitacao\LiclicitaRepository;
@@ -92,8 +94,13 @@ try {
                 $itensProposta[] = $itemNovo;
             }
 
+            $possuiProposta = Licproposta::where([
+                'l224_codigo' => $rsProposta->l223_codigo, 
+                'l224_forne' => $rsProposta->l223_fornecedor
+            ])->exists();
 
             $oRetorno->itens = $itensProposta;
+            $oRetorno->possuiProposta = $possuiProposta;
             $oRetorno->proposta = $rsProposta->l223_codigo;
             $oRetorno->criterio = $rsCriterio[0]->l20_criterioadjudicacao;
             $oRetorno->tipojulg = $rsCriterio[0]->l20_tipojulg;
@@ -116,7 +123,13 @@ try {
 
             $service = new LicpropostaService();
             $serviceVinc = new LicpropostavincService();
+            $l224_codigo = null;
             $rspropostavinc = $serviceVinc->getLicpropostavinc($oParam->l20_codigo,$oParam->l224_forne);
+
+            $possuiProposta = Licproposta::where([
+                'l224_codigo' => $rsProposta->l223_codigo, 
+                'l224_forne' => $rsProposta->l223_fornecedor
+            ])->exists();
 
             DB::beginTransaction();
 
@@ -126,6 +139,10 @@ try {
                     if (empty($oPropostaVinc)) {
                         throw new Exception('Não foi possível inserir o vínculo na tabela Licpropostavinc');
                     }
+
+                    $l224_codigo = $oPropostaVinc->l223_codigo;
+                } else {
+                    $l224_codigo = $rspropostavinc->l223_codigo;
                 }
 
                 foreach($oParam->aItens as $item){
@@ -140,8 +157,8 @@ try {
                         if($l224_marca){
                             $item->marca = utf8_encode($item->marca);
                         }
-                        if(!$rspropostavinc->l223_codigo){
-                            $item->l224_codigo = $oPropostaVinc->l223_codigo;
+                        if(!empty($l224_codigo) && !$possuiProposta){
+                            $item->l224_codigo = $l224_codigo;
                             $oProposta = $service->salvarItensLicproposta($item);
 
                         if (empty($oProposta->l224_sequencial)) {
