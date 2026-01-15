@@ -85,9 +85,9 @@
                 nameField="prestadores_nome"
                 idField="prestadores_id"
                 name="tf16_i_prestcentralagend"
-                label="Prestadores"
+                label="Prestador"
                 size="8"
-                required
+
                 placeholder="Digite aqui para buscar..."
                 endpoint="{{ url('/web/regulacao/prestadoras/buscar') }}"
             />

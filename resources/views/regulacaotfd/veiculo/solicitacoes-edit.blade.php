@@ -94,18 +94,35 @@
                     {{-- Prestador e Hora Consulta --}}
                     <div class="form-group row p-1">
                         <input type="hidden" name="tf16_i_codigo" value="{{ optional(optional($passageiro->pedido)->agendamentoPrestadora)->tf16_i_codigo }}">
-                        <x-autocomplete
-                            id="prestadores"
-                            valueId="{{ old('id_prestador', optional(optional(optional(optional($passageiro->pedido)->agendamentoPrestadora)->prestadoraCentralAgend)->prestadora)->tf25_i_codigo) }}"
-                            valueName="{{ old('id_prestador', optional(optional(optional(optional(optional($passageiro->pedido)->agendamentoPrestadora)->prestadoraCentralAgend)->prestadora)->cgm)->z01_nome) }}"
-                            nameField="id_prestador_fild"
-                            idField="id_prestador"
-                            name="id_prestador"
-                            label="Prestadores"
-                            size="10"
-                            placeholder="Digite aqui para buscar..."
-                            endpoint="{{ url('/web/regulacao/prestadoras/buscar') }}"
-                        />
+
+                        @if($passageiro->pedido->agendamentoPrestadora->tf16_i_prestcentralagend)
+                            <x-autocomplete
+                                id="prestadores"
+                                valueId="{{ old('id_prestador', optional(optional(optional(optional($passageiro->pedido)->agendamentoPrestadora)->prestadoraCentralAgend)->prestadora)->tf25_i_codigo) }}"
+                                valueName="{{ old('id_prestador', optional(optional(optional(optional(optional($passageiro->pedido)->agendamentoPrestadora)->prestadoraCentralAgend)->prestadora)->cgm)->z01_nome) }}"
+                                nameField="prestadores_nome"
+                                idField="prestadores_id"
+                                name="prestadores_id"
+                                label="Prestadores"
+                                size="10"
+                                placeholder="Digite aqui para buscar..."
+                                endpoint="{{ url('/web/regulacao/prestadoras/buscar') }}"
+                            />
+                        @else
+                            <div class="col-md-6">
+                                <x-input-field
+                                    type="text"
+                                    label="Prestador:"
+                                    id="prestadores_nome"
+                                    endpoint=""
+                                    nameField="prestadores_nome"
+                                    valueInput="{{  $passageiro->pedido->agendamentoPrestadora->tf16_c_nomeprestadora }}"
+                                    size="12"
+                                    class=""
+
+                                />
+                            </div>
+                        @endif
                         <x-input-field
                             type="time"
                             label="Hora Consulta:"
