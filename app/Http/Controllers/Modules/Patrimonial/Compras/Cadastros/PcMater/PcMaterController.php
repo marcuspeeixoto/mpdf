@@ -111,7 +111,7 @@ class PcMaterController extends DataGridController{
         try {
             $q = $request->query('q');
             if(empty($q)) {
-                throw new \Exception(StringHelper::convertToUtf8('Filtro nï¿½o informado.'));
+                throw new \Exception(StringHelper::convertToUtf8('Filtro não informado.'));
             }
 
             $oPcMater = $this->searchPcMaterService->execute((object)[
@@ -123,7 +123,7 @@ class PcMaterController extends DataGridController{
                 throw new \Exception($oPcMater['message']);
             }
             
-            return response()->json(['success' => true, 'data' => $oPcMater['data']['pcMater']], 200);
+            return response()->json(['success' => true, 'data' => $oPcMater['data']['pcMater'] ?? []], 200);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => StringHelper::convertToUtf8($e->getMessage()), 'data' => []], 500);
         }

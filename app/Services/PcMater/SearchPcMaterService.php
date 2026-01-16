@@ -22,7 +22,7 @@ class SearchPcMaterService{
         }
 
         $pcMater = $this->pcMaterRepository->searchByTerm($data->q, $data->anousu);
-        
+
         if(empty($pcMater)){
             return [
                 'status'  => 400,
