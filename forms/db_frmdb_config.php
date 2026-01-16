@@ -1,30 +1,4 @@
 <?
-/*
- *     E-cidade Software Publico para Gestao Municipal
- *  Copyright (C) 2014  DBselller Servicos de Informatica
- *                            www.dbseller.com.br
- *                         e-cidade@dbseller.com.br
- *
- *  Este programa e software livre; voce pode redistribui-lo e/ou
- *  modifica-lo sob os termos da Licenca Publica Geral GNU, conforme
- *  publicada pela Free Software Foundation; tanto a versao 2 da
- *  Licenca como (a seu criterio) qualquer versao mais nova.
- *
- *  Este programa e distribuido na expectativa de ser util, mas SEM
- *  QUALQUER GARANTIA; sem mesmo a garantia implicita de
- *  COMERCIALIZACAO ou de ADEQUACAO A QUALQUER PROPOSITO EM
- *  PARTICULAR. Consulte a Licenca Publica Geral GNU para obter mais
- *  detalhes.
- *
- *  Voce deve ter recebido uma copia da Licenca Publica Geral GNU
- *  junto com este programa; se nao, escreva para a Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
- *  02111-1307, USA.
- *
- *  Copia da licenca no diretorio licenca/licenca_en.txt
- *                                licenca/licenca_pt.txt
- */
-
 //MODULO: Configuracoes
 $cldb_config->rotulo->label();
 $clrotulo = new rotulocampo;
@@ -442,257 +416,297 @@ if ($db_opcao == 1) {
 
   <!--  Aqui vai ser a segunda aba -->
   <tr>
-  <td>
-  <fieldset><legend>
-     <a  id='esconderfinanceiro' style="-moz-user-select: none;cursor: pointer" onClick="js_escondeFinanceiro('');">
-       <b>Dados da Instituição Financeiro</b>
-       <img src='imagens/seta.gif' id='togglefinanceiro' border='0'>
-     </a>
-  </legend>
-  <table border="0" id="tabFinanceiro" style="display: none;">
-	  <tr>
-	    <td nowrap title="<?=@$Tdtcont?>">
-	       <?=@$Ldtcont?>
-	    </td>
-	    <td>
-	      <?
-	      db_inputdata('dtcont',@$dtcont_dia,@$dtcont_mes,@$dtcont_ano,true,'text',$db_opcao,"")
-	      ?>
-	    </td>
-	  </tr>
-
-    <tr>
-	    <td nowrap title="<?=@$Tcodtrib?>">
-	       <?
-          db_ancora(@$Lcodtrib,"js_pesquisa_orgaounidade(true);",$db_opcao);
-         ?>
-	    </td>
-	    <td>
-	      <?
-	      db_input('codtrib',4,$Icodtrib,true,'text',3,"onChange=js_pesquisa_orgaounidade(true);");
-	      db_input('orgaounid',70,0,true,'text',3,"");
-	      ?>
-	    </td>
-    </tr>
-
-    <tr>
-	    <td nowrap title="<?=@$Ttribinst?>">
-	       <?=@$Ltribinst?>
-	    </td>
-	    <td>
-	      <?
-	      db_input('tribinst',10,$Itribinst,true,'text',$db_opcao,"")
-	      ?>
-	    </td>
-	  </tr>
-
-    <tr>
-	    <td nowrap title="<?=@$Tdb21_tipoinstit?>">
-	       <?=@$Ldb21_tipoinstit?>
-	    </td>
-	    <td>
-	      <?
-	        $rsTipoInstit = $cltipoinstit->sql_record($cltipoinstit->sql_query_file());
-          if($cltipoinstit->numrows > 0){
-            $iNumRows = $cltipoinstit->numrows;
-            for ($iInd = 0; $iInd < $iNumRows; $iInd++){
-              $oRow = db_utils::fieldsMemory($rsTipoInstit,$iInd);
-              $x[$oRow->db21_codtipo] = $oRow->db21_nome;
-            }
-          }
-	      //$x = array('01'=>'Prefeitura Municipal','02'=>'Câmara Municipal','03'=>'Secretaria da Educação','04'=>'Secretaria da Saúde','05'=>'RPPS (Exceto Autarquia)','06'=>'Autarquia (Exceto RPPS)','07'=>'Autarquia (RPPS)','08'=>'Fundação','09'=>'Empresa Estatal Dependente','10'=>'Empresa Estatal não Dependente','11'=>'Consórcio','12'=>'Outras');
-	      db_select('db21_tipoinstit',$x,true,$db_opcao,"");
-	      ?>
-	    </td>
-	  </tr>
-
-	 </table>
-	 </fieldset>
-	 </td>
-	 </tr>
-
-        <!-- tributario -->
-			 <tr>
-			 <td>
-			 <fieldset><legend>
-			  <a  id='escondertributario' style="-moz-user-select: none;cursor: pointer" onClick="js_escondeTributario('');">
-        <b>Dados da Instituição Tributário</b>
-        <img src='imagens/seta.gif' id='toggletributario' border='0'>
+    <td>
+      <fieldset>
+        <legend>
+        <a  id='esconderfinanceiro' style="-moz-user-select: none;cursor: pointer" onClick="js_escondeFinanceiro('');">
+          <b>Dados da Instituição Financeiro</b>
+          <img src='imagens/seta.gif' id='togglefinanceiro' border='0'>
         </a>
         </legend>
-			 <table border = "0" id="tabTributario" style="display: none;">
+        <table border="0" id="tabFinanceiro" style="display: none;">
+          <tr>
+            <td nowrap title="<?=@$Tdtcont?>">
+              <?=@$Ldtcont?>
+            </td>
+            <td>
+              <?
+              db_inputdata('dtcont',@$dtcont_dia,@$dtcont_mes,@$dtcont_ano,true,'text',$db_opcao,"")
+              ?>
+            </td>
+          </tr>
 
-			  <tr style="display: none;">
-			   <td nowrap title="<?//=@$Ttx_banc?>">
-			       <?//=@$Ltx_banc?>
-			   </td>
-			   <td>
-			     <?
-			     db_input('tx_banc',15,$Itx_banc,true,'hidden',$db_opcao,"");
-			     ?>
-			   </td>
-			  </tr>
-			  <tr style="display: none;">
-			    <td nowrap title="<?=@$Tnumbanco?>">
-			       <?=@$Lnumbanco?>
-			    </td>
-			    <td>
-			      <?
-			      $numbanco = null;
-			      db_input('numbanco',10,$Inumbanco,true,'hidden',$db_opcao,"");
-			      ?>
-			    </td>
-			  </tr>
+          <tr>
+            <td nowrap title="<?=@$Tcodtrib?>">
+              <?
+                db_ancora(@$Lcodtrib,"js_pesquisa_orgaounidade(true);",$db_opcao);
+              ?>
+            </td>
+            <td>
+              <?
+              db_input('codtrib',4,$Icodtrib,true,'text',3,"onChange=js_pesquisa_orgaounidade(true);");
+              db_input('orgaounid',70,0,true,'text',3,"");
+              ?>
+            </td>
+          </tr>
 
-			  <tr>
-			    <td nowrap title="<?=@$Ttpropri?>">
-			       <?=@$Ltpropri?>
-			    </td>
-			    <td>
-			      <?
-			      $x = array("f"=>"NAO","t"=>"SIM");
-			      db_select('tpropri',$x,true,$db_opcao,"");
-			      ?>
-			    </td>
-			  </tr>
+          <tr>
+            <td nowrap title="<?=@$Ttribinst?>">
+              <?=@$Ltribinst?>
+            </td>
+            <td>
+              <?
+              db_input('tribinst',10,$Itribinst,true,'text',$db_opcao,"")
+              ?>
+            </td>
+          </tr>
 
-		    <tr>
-			    <td nowrap title="<?=@$Ttsocios?>">
-			       <?=@$Ltsocios?>
-			    </td>
-			    <td>
-			      <?
-			      $x = array("f"=>"NAO","t"=>"SIM");
-			      db_select('tsocios',$x,true,$db_opcao,"");
-			      ?>
-			    </td>
-			  </tr>
+          <tr>
+            <td nowrap title="<?=@$Tdb21_tipoinstit?>">
+              <?=@$Ldb21_tipoinstit?>
+            </td>
+            <td>
+              <?
+                $rsTipoInstit = $cltipoinstit->sql_record($cltipoinstit->sql_query_file());
+                if($cltipoinstit->numrows > 0){
+                  $iNumRows = $cltipoinstit->numrows;
+                  for ($iInd = 0; $iInd < $iNumRows; $iInd++){
+                    $oRow = db_utils::fieldsMemory($rsTipoInstit,$iInd);
+                    $x[$oRow->db21_codtipo] = $oRow->db21_nome;
+                  }
+                }
+              //$x = array('01'=>'Prefeitura Municipal','02'=>'Câmara Municipal','03'=>'Secretaria da Educação','04'=>'Secretaria da Saúde','05'=>'RPPS (Exceto Autarquia)','06'=>'Autarquia (Exceto RPPS)','07'=>'Autarquia (RPPS)','08'=>'Fundação','09'=>'Empresa Estatal Dependente','10'=>'Empresa Estatal não Dependente','11'=>'Consórcio','12'=>'Outras');
+              db_select('db21_tipoinstit',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
+        </table>
+      </fieldset>
+    </td>
+	</tr>
+   
+  <!-- Dados da Instituição: Tributário -->
+  <tr>
+		<td>
+			<fieldset>
+        <legend>
+          <a id='escondertributario' style="-moz-user-select: none;cursor: pointer" onClick="js_escondeTributario('');">
+            <b>Dados da Instituição Tributário</b>
+            <img src='imagens/seta.gif' id='toggletributario' border='0'>
+          </a>
+        </legend>
+        <table border = "0" id="tabTributario" style="display: none;">
+          <tr style="display: none;">
+            <td nowrap title="<?//=@$Ttx_banc?>">
+              <?//=@$Ltx_banc?>
+            </td>
+            <td>
+              <? db_input('tx_banc',15,$Itx_banc,true,'hidden',$db_opcao,"");?>
+            </td>
+          </tr>
 
-			  <tr>
-			    <td nowrap title="<?=@$Tnomedebconta?>">
-			       <?=@$Lnomedebconta?>
-			    </td>
-			    <td>
-			      <?
-			      db_input('nomedebconta',20,$Inomedebconta,true,'text',$db_opcao,"")
-			      ?>
-			    </td>
-			  </tr>
+          <tr style="display: none;">
+            <td nowrap title="<?=@$Tnumbanco?>">
+              <?=@$Lnumbanco?>
+            </td>
+            <td>
+              <?
+              $numbanco = null;
+              db_input('numbanco',10,$Inumbanco,true,'hidden',$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-			  <tr>
-			    <td nowrap title="<?=@$Tdb21_regracgmiss?>">
-			       <?=@$Ldb21_regracgmiss?>
-			    </td>
-			    <td>
-			      <?
-			      $x = array('0'=>'Não vincular socios','1'=>'Vincular socios');
-			      db_select('db21_regracgmiss',$x,true,$db_opcao,"");
-			      ?>
-			    </td>
-			  </tr>
+          <tr>
+            <td nowrap title="<?=@$Ttpropri?>">
+              <?=@$Ltpropri?>
+            </td>
+            <td>
+              <?
+              $x = array("f"=>"NAO","t"=>"SIM");
+              db_select('tpropri',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-		    <tr>
-			    <td nowrap title="<?=@$Tdb21_regracgmiptu?>">
-			       <?=@$Ldb21_regracgmiptu?>
-			    </td>
-			    <td>
-			      <?
-			      $x = array('0'=>'Considerar Proprietario e Promitente','1'=>'Considerar Somente Proprietario','2'=>'Considerar Somente Promitente');
-			      db_select('db21_regracgmiptu',$x,true,$db_opcao,"");
-			      ?>
-			    </td>
-			  </tr>
+          <tr>
+            <td nowrap title="<?=@$Ttsocios?>">
+              <?=@$Ltsocios?>
+            </td>
+            <td>
+              <?
+              $x = array("f"=>"NAO","t"=>"SIM");
+              db_select('tsocios',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-		    <tr>
-			    <td nowrap title="<?=@$Tdb21_usasisagua?>">
-			       <?=@$Ldb21_usasisagua?>
-			    </td>
+          <tr>
+            <td nowrap title="<?=@$Tnomedebconta?>">
+              <?=@$Lnomedebconta?>
+            </td>
+            <td>
+              <?
+              db_input('nomedebconta',20,$Inomedebconta,true,'text',$db_opcao,"")
+              ?>
+			      </td>      
+			    </tr>
 
-			    <!--  db21_reghra -->
-			    <td>
-			      <?
-			      $x = array("f"=>"NAO","t"=>"SIM");
-			      db_select('db21_usasisagua',$x,true,$db_opcao,"");
-			      ?>
-			    </td>
-			</tr>
+          <tr>
+            <td nowrap title="<?=@$Tdb21_regracgmiss?>">
+              <?=@$Ldb21_regracgmiss?>
+            </td>
+            <td>
+              <?
+              $x = array('0'=>'Não vincular socios','1'=>'Vincular socios');
+              db_select('db21_regracgmiss',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-            <tr>
-                <td >
-                   <strong>Usa Distrito e Unidade: </strong>
-                </td>
+          <tr>
+            <td nowrap title="<?=@$Tdb21_regracgmiptu?>">
+              <?=@$Ldb21_regracgmiptu?>
+            </td>
+            <td>
+              <?
+              $x = array('0'=>'Considerar Proprietario e Promitente','1'=>'Considerar Somente Proprietario','2'=>'Considerar Somente Promitente');
+              db_select('db21_regracgmiptu',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-                <td>
-                  <?
-                  $x = array("f"=>"NAO","t"=>"SIM");
-                  db_select('db21_usadistritounidade',$x,true,$db_opcao,"");
-                  ?>
-                </td>
-            </tr>
+          <tr>
+            <td nowrap title="<?=@$Tdb21_usasisagua?>">
+              <?=@$Ldb21_usasisagua?>
+            </td>
+            <!--  db21_reghra -->
+            <td>
+              <?
+              $x = array("f"=>"NAO","t"=>"SIM");
+              db_select('db21_usasisagua',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-            <tr>
-                <td >
-                   <strong>Usa Débito ITBI: </strong>
-                </td>
+          <tr>
+            <td>
+              <strong>Usa Distrito e Unidade: </strong>
+            </td>
+            <td>
+              <?
+              $x = array("f"=>"NAO","t"=>"SIM");
+              db_select('db21_usadistritounidade',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-                <td>
-                  <?
-                  $x = array("f"=>"NAO","t"=>"SIM");
-                  db_select('db21_usadebitoitbi',$x,true,$db_opcao,"");
-                  ?>
-                </td>
-            </tr>
+          <tr>
+            <td>
+              <strong>Usa Débito ITBI: </strong>
+            </td>
+            <td>
+              <?
+              $x = array("f"=>"NAO","t"=>"SIM");
+              db_select('db21_usadebitoitbi',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-		  <tr>
-		    <td nowrap title="<?=@$Tident?>">
-		       <?=@$Lident?>
-		    </td>
-		    <td>
-					<?
-					db_input('ident',4,$Iident,true,'text',$db_opcao,"")
-					?>
-		    </td>
-		  </tr>
+          <tr>
+            <td nowrap title="<?=@$Tident?>">
+              <?=@$Lident?>
+            </td>
+            <td>
+              <?
+              db_input('ident',4,$Iident,true,'text',$db_opcao,"")
+              ?>
+            </td>
+          </tr>
 
-		  <tr>
-		    <td nowrap title="<?=@$Tdiario?>">
-		       <?=@$Ldiario?>
-		    </td>
-		    <td>
-					<?
-					db_input('diario',4,$Idiario,true,'text',$db_opcao,"")
-					?>
-		    </td>
-		  </tr>
+          <tr>
+            <td nowrap title="<?=@$Tdiario?>">
+              <?=@$Ldiario?>
+            </td>
+            <td>
+              <?
+              db_input('diario',4,$Idiario,true,'text',$db_opcao,"")
+              ?>
+            </td>
+          </tr>
 
-		  <tr>
-		    <td nowrap title="<?=@$Tsegmento?>">
-		       <?=@$Lsegmento?>
-		    </td>
-		    <td>
-					<?
-					$x = array('1'=>'Prefeituras','2'=>'Saneamento','3'=>'Energia Elétrica e Gás','4'=>'Telecomunicações','5'=>'Órgãos Governamentais','6'=>'Carnes e Assemelhados ou demais Empresas / Órgãos que serão identificadas através do CNPJ','7'=>'Multas de trânsito','9'=>'Uso exclusivo do banco');
-					db_select('segmento',$x,true,$db_opcao,"");
-					?>
-		    </td>
-		  </tr>
+          <tr>
+            <td nowrap title="<?=@$Tsegmento?>">
+              <?=@$Lsegmento?>
+            </td>
+            <td>
+              <?
+              $x = array('1'=>'Prefeituras','2'=>'Saneamento','3'=>'Energia Elétrica e Gás','4'=>'Telecomunicações','5'=>'Órgãos Governamentais','6'=>'Carnes e Assemelhados ou demais Empresas / Órgãos que serão identificadas através do CNPJ','7'=>'Multas de trânsito','9'=>'Uso exclusivo do banco');
+              db_select('segmento',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
 
-			  <tr>
-			    <td nowrap title="<?=@$Tformvencfebraban?>">
-			       <?=@$Lformvencfebraban?>
-			    </td>
-			    <td>
-						<?
-						$x = array('1'=>'aaaammdd','2'=>'ddmmaa');
-						db_select('formvencfebraban',$x,true,$db_opcao,"");
-						?>
-        </td>
-      </tr>
-    </table>
-    </fieldset>
+          <tr>
+            <td nowrap title="<?=@$Tformvencfebraban?>">
+              <?=@$Lformvencfebraban?>
+            </td>
+            <td>
+              <?
+                $x = array('1'=>'aaaammdd','2'=>'ddmmaa');
+                db_select('formvencfebraban',$x,true,$db_opcao,"");
+              ?>
+            </td>
+          </tr>
+
+          <tr>              
+            <td nowrap title="Informe os códigos dos usuários habilitados separados por vírgula (,) Ex: 10,20,30 <?=@$Ttrib_transfdebitosentrecgm?>">              
+              <?=@$Ltrib_transfdebitosentrecgm?>
+            </td>
+            <td>
+              <?
+              db_input('trib_transfdebitosentrecgm',78,$Itrib_transfdebitosentrecgm,true,'text',$db_opcao,"")
+              ?>
+			      </td>
+			    </tr>
+
+          <tr>
+            <td nowrap title="Informe os códigos dos usuários habilitados separados por vírgula (,) Ex: 10,20,30 <?=@$Ttrib_excluirpgtoparcial?>">
+              <?=@$Ltrib_excluirpgtoparcial?>
+            </td>
+            <td>
+              <?
+              db_input('trib_excluirpgtoparcial',78,$Itrib_excluirpgtoparcial,true,'text',$db_opcao,"")
+              ?>
+			      </td>
+			    </tr>
+
+          <tr>
+            <td nowrap title="Informe os códigos dos usuários habilitados separados por vírgula (,) Ex: 10,20,30 <?=@$Ttrib_cancelabaixabanco?>">
+              <?=@$Ltrib_cancelabaixabanco?>
+            </td>
+            <td>
+              <?
+              db_input('trib_cancelabaixabanco',78,$Itrib_cancelabaixabanco,true,'text',$db_opcao,"")
+              ?>
+			      </td>
+			    </tr>
+
+          <tr>
+            <td nowrap title="Informe os códigos dos usuários habilitados separados por vírgula (,) Ex: 10,20,30 <?=@$Ttrib_retornaparcelamentos?>">
+              <?=@$Ltrib_retornaparcelamentos?>
+            </td>
+            <td>
+              <?
+              db_input('trib_retornaparcelamentos',78,$Itrib_retornaparcelamentos,true,'text',$db_opcao,"")
+              ?>
+        </table>
+      </fieldset>
     </td>
   </tr>
+  <!-- Fim da Dados da Instituição: Tributário -->
 
+  <!-- Dados para TCE/MG e STN -->
   <tr>
   <td>
   <fieldset><legend>

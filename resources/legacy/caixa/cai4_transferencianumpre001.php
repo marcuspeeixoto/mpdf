@@ -1,30 +1,4 @@
-<?
-/*
- *     E-cidade Software Publico para Gestao Municipal
- *  Copyright (C) 2013  DBselller Servicos de Informatica
- *                            www.dbseller.com.br
- *                         e-cidade@dbseller.com.br
- *
- *  Este programa e software livre; voce pode redistribui-lo e/ou
- *  modifica-lo sob os termos da Licenca Publica Geral GNU, conforme
- *  publicada pela Free Software Foundation; tanto a versao 2 da
- *  Licenca como (a seu criterio) qualquer versao mais nova.
- *
- *  Este programa e distribuido na expectativa de ser util, mas SEM
- *  QUALQUER GARANTIA; sem mesmo a garantia implicita de
- *  COMERCIALIZACAO ou de ADEQUACAO A QUALQUER PROPOSITO EM
- *  PARTICULAR. Consulte a Licenca Publica Geral GNU para obter mais
- *  detalhes.
- *
- *  Voce deve ter recebido uma copia da Licenca Publica Geral GNU
- *  junto com este programa; se nao, escreva para a Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
- *  02111-1307, USA.
- *
- *  Copia da licenca no diretorio licenca/licenca_en.txt
- *                                licenca/licenca_pt.txt
- */
-
+<?php
 require("libs/db_stdlib.php");
 require("libs/db_conecta.php");
 include("libs/db_sessoes.php");
@@ -59,8 +33,43 @@ include("libs/db_utils.php");
 <body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onLoad="a=1; parent.lOrdem = true;" bgcolor="#cccccc">
 <center>
 <br><br>
-<?
-  if (db_getsession("DB_id_usuario") == 1) {
+<?php
+  //Instanciação do DAO através do utilitário padrão
+  $oDaoConfig = db_utils::getDao('db_config');
+
+  //Recuperação do Tipo de Instituição
+  $sSqlTipoInstit = $oDaoConfig->sql_query_tipoinstit(db_getsession("DB_instit"), "db21_tipoinstit");
+  $rsTipoInstit   = $oDaoConfig->sql_record($sSqlTipoInstit);
+
+  //Inicializar a variável de controle para evitar erros de "undefined"
+  $aUsuariosPermitidos = array();
+
+  if ($oDaoConfig->numrows > 0) {
+
+    $oTipoInstit = db_utils::fieldsMemory($rsTipoInstit, 0);
+      
+    //Recuperação das configurações de usuários autorizados
+    $sWhere      = "db21_tipoinstit = {$oTipoInstit->db21_tipoinstit}";
+    $sSqlConfig  = $oDaoConfig->sql_query_file(null, "trib_transfdebitosentrecgm", null, $sWhere);
+    $rsConfig    = $oDaoConfig->sql_record($sSqlConfig);
+
+    if ($oDaoConfig->numrows > 0) {
+      $oDadosConfig = db_utils::fieldsMemory($rsConfig, 0);
+          
+      // Conversão a string do banco em um array limpo (sem espaços ou valores vazios)
+      $aUsuariosPermitidos = array_filter(explode(",", str_replace(" ", "", $oDadosConfig->trib_transfdebitosentrecgm)));
+    }
+  }
+
+  //Definição das Regras de Negócio (Legibilidade)
+  $iIdUsuarioLogado = db_getsession("DB_id_usuario");
+  $sLoginUsuario    = db_getsession("DB_login");
+  $isUserDBeller    = ($iIdUsuarioLogado == 1);
+  $isSuporteContass = (stripos($sLoginUsuario, ".contass") !== false);
+  $isUserHabilitado = in_array($iIdUsuarioLogado, $aUsuariosPermitidos);
+
+  //Validação de permissão de acesso ao procedimento
+  if ($isUserDBeller || $isSuporteContass || $isUserHabilitado) {
 ?>
 <form name="form1" method="post" action="">
 <fieldset style="width: 900px;">
