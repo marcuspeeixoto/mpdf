@@ -63,7 +63,7 @@ class RegulacaoVeiculoRepository
                 DB::raw('(ve01_quantcapacidad - COUNT(tfd_passageiroveiculo.tf19_i_codigo)) as vagas_livres')
 
             )
-//            ->where('tf18_d_datasaida', '>=', now())
+            ->where('tf18_d_datasaida', '>=', now())
             ->groupBy(
                 'veiculos.ve01_codigo',
                 'veiculos.ve01_placa',
@@ -125,7 +125,7 @@ class RegulacaoVeiculoRepository
         $query->when(isset($filters['destinoid_field']), function ($q) use ($filters) {
             $q->where('tfd_destino.tf03_i_codigo', $filters['destinoid_field']);
         });
-
+        $query->where('tf18_d_datasaida', '>=', now());
         return $query->groupBy(
             'tf18_i_codigo',
             'veiculos.ve01_codigo',
