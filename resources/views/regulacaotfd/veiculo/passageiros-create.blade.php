@@ -1,6 +1,11 @@
 <form id="criaPassageiro" action="{{ route('regulacao.veiculos.passageiros.store') }}" method="POST" data-ajax-form>
     @csrf
     <div class=" mb-2  p-2 ">
+
+        <input type="hidden" class="form-control form-control-sm"
+               name="tf18_i_codigo"
+               id="tf18_i_codigo"
+               value="{{ $veiculoDestino->tf18_i_codigo }}" />
         <div class="form-group  row p-1">
             <x-input-field
                 type="date"
