@@ -362,6 +362,15 @@
             dados[autorizacao[1]] = autorizacao[3];
         });
 
+        if (Object.keys(dados).length === 0) {
+            Swal.fire({
+            icon: 'warning',
+            title: 'Atenção!',
+            html: 'Nenhuma autorização selecionada!',
+            });
+            return;
+        }
+
         Swal.fire({
             title: 'Aguarde...',
             text: 'Estamos processando sua solicitação.',
@@ -391,17 +400,15 @@
             Swal.fire({
                 icon: 'success',
                 title: 'Sucesso!',
-                text: oRetorno.responseMessage,
+                html: oRetorno.responseMessage,
             });
-            limparCampos();
-            return false;
+        } else {   
+            Swal.fire({
+                icon: 'warning',
+                title: 'Atenção!',
+                html: oRetorno.responseMessage,
+            });
         }
-
-        Swal.fire({
-            icon: 'warning',
-            title: 'Atenção!',
-            text: oRetorno.responseMessage,
-        });
     }
 
     function limparCampos(){
