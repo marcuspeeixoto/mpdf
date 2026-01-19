@@ -545,9 +545,9 @@ class VeiculoDestinoService
                 Log::info('Passo 1: verificando destino existente');
 
                 // 2. Verifica se já existe destino igual (mesma data + destino)
-                $destino = VeiculoDestino::where('tf18_i_destino', $dados['tf18_i_destino'])
+                $destino = VeiculoDestino::where('tf18_i_codigo', $dados['tf18_i_codigo'])
 //                    ->whereNull('tf18_i_veiculo')
-                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
+//                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
                     ->first();
 
                 // 3. Se não existe, cria um novo

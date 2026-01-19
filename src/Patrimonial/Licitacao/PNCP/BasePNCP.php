@@ -1,6 +1,8 @@
 <?php
-
 namespace ECidade\Patrimonial\Licitacao\PNCP;
+
+require("libs/db_stdlib.php");
+require("libs/db_conecta.php");
 
 use ECidade\WebService\SimpleHttpClient;
 use stdClass;

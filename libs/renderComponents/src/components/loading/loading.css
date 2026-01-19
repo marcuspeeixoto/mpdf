@@ -1,0 +1,83 @@
+/* CSS */
+/* Coloque no <head> ou no seu arquivo .css */
+.full-screen-loader {
+  position: fixed;
+  inset: 0; /* top:0; right:0; bottom:0; left:0; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999; /* bem acima do conteúdo */
+  pointer-events: none; /* por padrão não bloqueia até ser visível */
+  transition: opacity 180ms ease;
+}
+
+/* backdrop semi-transparente (se quiser blur, veja commented) */
+.full-screen-loader .loader-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45); /* ajuste opacidade */
+  backdrop-filter: blur(4px); /* opcional: desfoque do fundo */
+}
+
+/* caixa central do loading (conteúdo do loader) */
+.full-screen-loader .loader-inner {
+  position: relative;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06); /* leve fundo para destaque */
+  color: #fff;
+  min-width: 180px;
+  max-width: 90%;
+  text-align: center;
+  pointer-events: auto; /* permite clicar em elementos do loader (se existirem) */
+}
+
+/* spinner */
+.full-screen-loader .spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 5px solid rgba(255,255,255,0.14);
+  border-top-color: #ffffff;
+  animation: spin 0.9s linear infinite;
+  box-sizing: border-box;
+}
+
+/* texto de loading */
+.full-screen-loader .loader-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  opacity: 0.95;
+}
+
+/* animação do spinner (digit-by-digit safe arithmetic not needed here) */
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* estados visível / oculto */
+.full-screen-loader .loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.full-screen-loader .loader-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto; /* bloqueia interação com conteúdo abaixo */
+}
+
+/* Responsividade */
+@media (max-width: 420px) {
+  .full-screen-loader .spinner { width: 44px; height: 44px; border-width: 4px; }
+  .full-screen-loader .loader-inner { padding: 16px 18px; }
+  .full-screen-loader .loader-text { font-size: 14px; }
+}

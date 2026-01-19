@@ -395,7 +395,7 @@ db_postmemory($HTTP_POST_VARS);
         <input type="text" class="form-control" style="text-align: center" name="vlrunitario_${item.pc01_codmater+item.l21_ordem}"
             value="${item.vlr_unitario ? item.vlr_unitario.replace(',', '.') : ''}"
             oninput="validarCampoNumerico(this);"
-            onchange="this.value = js_formatar(this.value,'f',4);js_somaTotal('${item.pc01_codmater+item.l21_ordem}');"
+            onchange="js_somaTotal('${item.pc01_codmater+item.l21_ordem}');"
             ${((item.l20_criterioadjudicacao == 1 || item.l20_criterioadjudicacao == 2) && (item.pc01_taxa == '1' || item.pc01_tabela =='1')) ? 'readonly tabindex="-1" style="text-align: center; background-color: #DEB887;"' : ''}>
     </td>
     <td class="linhagrid coluna_vlrtotal">
@@ -479,6 +479,12 @@ function validarCampoNumerico(campo) {
         if (valorAnterior.indexOf('.') === -1) {
             alert("Este campo deve ser preenchido somente com números decimais.");
         }
+    }
+
+    if (campo.value.includes('.')) {
+        let partes = campo.value.split('.');
+        partes[1] = partes[1].substring(0, 4);
+        campo.value = partes.join('.');
     }
 }
 

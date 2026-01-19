@@ -219,10 +219,10 @@ LEFT JOIN db_config on o58_instit = codigo left join infocomplementaresinstit on
       $oDadosAMP12->produto       = substr($this->removeCaracteres($oMetasPPA->o22_descrprod), 0, 50);
       $oDadosAMP12->unidadeMedida = substr($this->removeCaracteres($oMetasPPA->o55_descrunidade), 0, 15);
 
-      $oDadosAMP12->metas1Ano = "25,00";
-      $oDadosAMP12->metas2Ano = "25,00";
-      $oDadosAMP12->metas3Ano = "25,00";
-      $oDadosAMP12->metas4Ano = "25,00";
+      $oDadosAMP12->metas1Ano = "0,00";
+      $oDadosAMP12->metas2Ano = "0,00";
+      $oDadosAMP12->metas3Ano = "0,00";
+      $oDadosAMP12->metas4Ano = "0,00";
 
       if (pg_num_rows($rsProjetoPPA) > 0) {
         for ($iConta = 0; $iConta < pg_num_rows($rsMetasFisica); $iConta++) {
@@ -367,7 +367,7 @@ LEFT JOIN db_config on o58_instit = codigo left join infocomplementaresinstit on
           }
         }
     }
-    if ($oDadosAMP12->recursos1Ano == 0 || $oDadosAMP12->recursos2Ano == 0 || $oDadosAMP12->recursos3Ano == 0 || $oDadosAMP12->recursos4Ano == 0) {
+    if ($oDadosAMP12->metas1Ano == 0 || $oDadosAMP12->metas2Ano == 0 || $oDadosAMP12->metas3Ano == 0 || $oDadosAMP12->metas4Ano == 0) {
 
         $sSqlOrcProjProgFisica = "select * from orcprojativprogramfisica where o28_orcprojativ = $oDadosAMP12->idAcao and o28_anousu = " . db_getsession("DB_anousu") . " ORDER BY o28_anoref";
         $rsOrcProjProgFisica = db_query($sSqlOrcProjProgFisica);
@@ -378,8 +378,8 @@ LEFT JOIN db_config on o58_instit = codigo left join infocomplementaresinstit on
 
             $oOrcProjProgFisica = db_utils::fieldsMemory($rsOrcProjProgFisica, $iContProgFisica);
             $sPosicaoAno = $oOrcProjProgFisica->o28_anoref - ($oPPAVersao->getAnoinicio() - 1);
-            $sRecursos = "recursos" . $sPosicaoAno . "Ano";
-            $oDadosAMP12->$sRecursos = number_format($oOrcProjProgFisica->o28_valor, 2, ",", "");
+            $sMeta = "metas" . $sPosicaoAno . "Ano";
+            $oDadosAMP12->$sMeta = number_format($oMetas->o28_valor, 2, ",", "");
           }
         }
       }

@@ -520,30 +520,30 @@ switch($oParam->exec) {
 
         $clempempenho = new cl_empempenho;
         $controlaDivida = $clempempenho->getControlaDividaParam(db_getsession("DB_anousu"));
-        
+
         if ($controlaDivida == true) {
-          
+
           list($empenho, $ano) = explode('/', $oMovimento->empenho);
           $clempelemento = new cl_empelemento;
           $instituicao  = db_getsession("DB_instit");
           $where = "empempenho.e60_codemp = '{$empenho}' and empempenho.e60_anousu = {$ano} and e60_instit = {$instituicao}";
-          $result = $clempelemento->sql_record($clempelemento->sql_query(null, null, "substr(o56_elemento,2,2) as elemento", "e64_codele",$where));                   
+          $result = $clempelemento->sql_record($clempelemento->sql_query(null, null, "substr(o56_elemento,2,2) as elemento", "e64_codele",$where));
           if($clempelemento->numrows > 0){
             $oResult = db_utils::fieldsMemory($result,0);
           }
-         
+
           if ($oResult->elemento == 32 || $oResult->elemento == 46) {
             $sDataMovimento = App\Support\String\DateFormatter::convertDateFormatBRToISO($oParam->dtPagamento);
             $sSqlConsultaFimPeriodoContabil = "SELECT * FROM condataconf WHERE c99_anousu = ".db_getsession('DB_anousu')." and c99_instit = ".db_getsession('DB_instit');
             $rsConsultaFimPeriodoContabil   = db_query($sSqlConsultaFimPeriodoContabil);
             if (pg_num_rows($rsConsultaFimPeriodoContabil) > 0) {
                 $oFimPeriodoContabil = db_utils::fieldsMemory($rsConsultaFimPeriodoContabil, 0);
-                
-                if ($oFimPeriodoContabil->c99_data != '' && db_strtotime($sDataMovimento) <= db_strtotime($oFimPeriodoContabil->c99_data)) {                
+
+                if ($oFimPeriodoContabil->c99_data != '' && db_strtotime($sDataMovimento) <= db_strtotime($oFimPeriodoContabil->c99_data)) {
                     $erro = true;
                 }
             }
-           
+
             if (!$erro) {
               $dtPagamento    = App\Support\String\DateFormatter::convertDateFormatBRToISO($oParam->dtPagamento);
               $clempempenho = new cl_empempenho;
@@ -553,10 +553,10 @@ switch($oParam->exec) {
 
               if ($clempempenho->numrows > 0) {
                 $oEmpenho = db_utils::fieldsMemory($res, 0);
-              } 
+              }
 
               $justificativa = "Pagamento da OP ($oMovimento->iCodNota) do Empenho ($empenho)";
-                    
+
               $clMovimentacao = new cl_movimentacaodedivida();
               $clMovimentacao->op02_operacaodecredito = $oEmpenho->e60_dividaconsolidada;
               $clMovimentacao->op02_movimentacao      = 2;
@@ -567,24 +567,24 @@ switch($oParam->exec) {
               $clMovimentacao->op02_movautomatica     = 't';
               $clMovimentacao->op02_codigoplanilha    = $oMovimento->iCodMov;
               $clMovimentacao->incluir();
-  
+
               if ($clMovimentacao->erro_status == "0"){
                 $oRetorno->status = 2;
                 $oRetorno->message = "Erro ao incluir movimentação automática na Dívida Consolidada.";
                 throw new Exception($oRetorno->message);
-              } 
+              }
             } else {
-  
+
                 $oRetorno->status = 2;
                 $oRetorno->message = "Não foi possível alterar a movimentação automática na Dívida Consolidada.<br> A data é inferior à data de encerramento do período contábil.";
                 throw new Exception($oRetorno->message);
             }
         }
-        } 
-        
+        }
+
 			}
       	}
-      
+
       $oRetorno->iCodigoOrdemAuxiliar = $iCodigoOrdemAuxiliar;
       db_fim_transacao(false);
 
@@ -783,48 +783,60 @@ switch($oParam->exec) {
         $oRetorno->status               = '1';
         $oRetorno->iCodigoOrdemAuxiliar = null;
         $oRetorno->aAutenticacoes      = array();
-        try {
+
 
             db_inicio_transacao();
             $iCodigoOrdemAuxiliar = null;
             $sql  = "select distinct id   , icodforma ,  nvalor  , icontapagadora , icontasaltes , inota , dtautoriza, empord.*,  ";
             $sql .= " round(COALESCE((select sum(e23_valorretencao) as nvalorretencao from retencaoreceitas inner join retencaopagordem on e23_retencaopagordem=e20_sequencial where e20_pagordem=inota),0),2) as nvalorretencao ";
             $sql .= " from empenho.pagordemmigracao inner join empord on inota=e82_codord ";
-            $sql .= " where inota not in (12871, 12908) ";
+//            $sql .= " where inota not in (239072) ";
             $sql .= " order by inota ";
             $aMovimentos = db_utils::getCollectionByRecord(db_query($sql), false , false , false);
             //echo "<pre>";print_r($aMovimentos);exit;
+
             foreach ($aMovimentos as $oMovimento) {
+                try {
+                    $oMovConfig                   = new stdClass();
+                    $oMovConfig->iCodForma         = 3;
+                    $oMovConfig->iCodMov           = $oMovimento->e82_codmov;
+                    $oMovConfig->nValor            = $oMovimento->nvalor - $oMovimento->nvalorretencao;
+                    $oMovConfig->iContaPagadora    = $oMovimento->icontapagadora;
+                    $oMovConfig->iContaSaltes      = $oMovimento->icontasaltes;
+                    $oMovConfig->iCodNota          = $oMovimento->inota;
+                    $oMovConfig->nValorRetencao    = $oMovimento->nvalorretencao;
+                    $oMovConfig->sConCarPeculiar   = '000';
 
-                $oMovConfig                   = new stdClass();
-                $oMovConfig->iCodForma         = 3;
-                $oMovConfig->iCodMov           = $oMovimento->e82_codmov;
-                $oMovConfig->nValor            = $oMovimento->nvalor - $oMovimento->nvalorretencao;
-                $oMovConfig->iContaPagadora    = $oMovimento->icontapagadora;
-                $oMovConfig->iContaSaltes      = $oMovimento->icontasaltes;
-                $oMovConfig->iCodNota          = $oMovimento->inota;
-                $oMovConfig->nValorRetencao    = $oMovimento->nvalorretencao;
-                $oMovConfig->sConCarPeculiar   = '000';
+                    $oAgenda->configurarPagamentos($oMovimento->dtautoriza, $oMovConfig, $iCodigoOrdemAuxiliar, false, true);
 
-                $oAgenda->configurarPagamentos($oMovimento->dtautoriza, $oMovConfig, $iCodigoOrdemAuxiliar, false, true);
-
-                $oOrdemPagamento = new ordemPagamento($oMovimento->inota, $oMovimento->dtautoriza);
+                    $oOrdemPagamento = new ordemPagamento($oMovimento->inota, $oMovimento->dtautoriza);
 
 
-                $oOrdemPagamento->setCheque(null);
+                    $oOrdemPagamento->setCheque(null);
 
-                $oOrdemPagamento->setConta($oMovConfig->iContaSaltes);
-                $oOrdemPagamento->setValorPago($oMovConfig->nValor);
-                $oOrdemPagamento->setMovimentoAgenda($oMovConfig->iCodMov);
-                $oOrdemPagamento->setHistorico('');
-                $oOrdemPagamento->pagarOrdem();
+                    $oOrdemPagamento->setConta($oMovConfig->iContaSaltes);
+                    $oOrdemPagamento->setValorPago($oMovConfig->nValor);
+                    $oOrdemPagamento->setMovimentoAgenda($oMovConfig->iCodMov);
+                    $oOrdemPagamento->setHistorico('');
+                    $oOrdemPagamento->pagarOrdem();
 
-                $oRetorno->iItipoAutent     = $oOrdemPagamento->oAutentica->k11_tipautent;
-                $c70_codlan                 = $oOrdemPagamento->iCodLanc;
-                $oAutentica                 = new stdClass();
-                $oAutentica->iNota          = $oMovConfig->iCodNota;
-                $oAutentica->sAutentica     = $oOrdemPagamento->getRetornoautenticacao();
-                $oRetorno->aAutenticacoes[] = $oAutentica;
+                    $oRetorno->iItipoAutent     = $oOrdemPagamento->oAutentica->k11_tipautent;
+                    $c70_codlan                 = $oOrdemPagamento->iCodLanc;
+                    $oAutentica                 = new stdClass();
+                    $oAutentica->iNota          = $oMovConfig->iCodNota;
+                    $oAutentica->sAutentica     = $oOrdemPagamento->getRetornoautenticacao();
+                    $oRetorno->aAutenticacoes[] = $oAutentica;
+                } catch (Exception $eErro) {
+
+                    file_put_contents(
+                        'tmp/movimentos_falha.log',
+                        $oMovConfig->iCodNota." ".$eErro->getMessage() . PHP_EOL,
+                        FILE_APPEND
+                    );
+
+                    continue;
+
+                }
 
             }
 
@@ -832,16 +844,10 @@ switch($oParam->exec) {
             $oRetorno->iCodigoOrdemAuxiliar = $iCodigoOrdemAuxiliar;
             db_fim_transacao(false);
 
-        } catch (Exception $eErro) {
 
-            db_fim_transacao(true);
-            $oRetorno->status  = 2;
-            $oRetorno->message = urlencode($eErro->getMessage());
-
-        }
         echo $oJson->encode($oRetorno);
         break;
-        
+
     case "alterarContaFornecedor":
 
       $clPagordem = new cl_pagordem;

@@ -22,12 +22,15 @@ class InsertLicLicitaSituacaoService{
             ];
         }
 
+        $licSituacao = !empty($data->l11_licsituacao) ? $data->l11_licsituacao : 0;
+        $licObservacao = !empty($data->l11_obs) ? $data->l11_obs : 'Licitacao em andamento.';
+
         $oData = new LicLicitaSituacao([
-            'l11_sequencial'  => $this->licLicitaSituacaoRepository->getNextVal(),
+            // 'l11_sequencial'  => $this->licLicitaSituacaoRepository->getNextVal(),
             'l11_id_usuario'  => $data->id_usuario,
-            'l11_licsituacao' => 0,
+            'l11_licsituacao' => $licSituacao,
             'l11_liclicita'   => $data->l20_codigo,
-            'l11_obs'         => 'Licitacao em andamento.',
+            'l11_obs'         => $licObservacao,
             'l11_data'        => date('Y-m-d', strtotime($data->datausu)),
             'l11_hora'        => date('H:i')
         ]);
