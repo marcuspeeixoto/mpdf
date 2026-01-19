@@ -33,6 +33,7 @@ class LicpropostaService
         $alicproposta['l224_sequencial'] = $dados->l224_sequencial;
         $alicproposta['l224_codigo']   = $dados->l224_codigo;
         $alicproposta['l224_propitem'] = $dados->l224_propitem;
+        $alicproposta['l224_forne']     = $dados->l224_forne;
         $alicproposta['l224_quant']    = $dados->l224_quant;
         $alicproposta['l224_vlrun']    = $dados->l224_vlrun;
         $alicproposta['l224_valor']    = $dados->l224_valor;

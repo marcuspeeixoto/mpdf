@@ -322,6 +322,7 @@ db_postmemory($HTTP_POST_VARS);
 
     let criterio = oRetorno.criterio;
     let proposta = oRetorno.proposta;
+    let possuiProposta = oRetorno.possuiProposta;
     document.getElementById('l224_codigo').value = oRetorno.proposta;
     let tipojulg = oRetorno.tipojulg;
     let taxa = oRetorno.pc01_taxa;
@@ -329,9 +330,9 @@ db_postmemory($HTTP_POST_VARS);
     let precoreferencia = oRetorno.preco; // Array de preços
 
     document.getElementById('id-lote').style.display = tipojulg == 3 ? '' : 'none';
-    document.getElementById('incluirB').style.display = proposta ? 'none' : '';
-    document.getElementById('excluirB').style.display = proposta ? '' : 'none';
-    document.getElementById('alterarB').style.display = proposta ? '' : 'none';
+    document.getElementById('incluirB').style.display = possuiProposta ? 'none' : '';
+    document.getElementById('excluirB').style.display = possuiProposta ? '' : 'none';
+    document.getElementById('alterarB').style.display = possuiProposta ? '' : 'none';
 
     let aItens = oRetorno.itens;
     let tableBody = document.querySelector('#tabelaItens tbody');
@@ -914,6 +915,7 @@ function vincularEventos() {
         item.l224_valor = row.querySelector(`input[name="vlrtotal_${oItem}"]`).value;
         item.l224_porcent = row.querySelector(`input[name="percentual_${oItem}"]`).value;
         item.l224_marca = row.querySelector(`input[name="marca_${oItem}"]`).value;
+        item.l224_forne = document.getElementById('l224_forne').value;
 
         // Verifica se o campo l224_valor está vazio
         if (item.l224_valor === "") {
