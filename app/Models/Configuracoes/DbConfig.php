@@ -65,6 +65,10 @@ class DbConfig extends LegacyModel {
         'orderdepart',
         'db21_usadebitoitbi',
         'db21_honorarioadvocaticio',
-        'db21_apirfb'
+        'db21_apirfb',
+        'trib_transfdebitosentrecgm',
+        'trib_excluirpgtoparcial',
+        'trib_cancelabaixabanco',
+        'trib_retornaparcelamentos'
     ];
 }
