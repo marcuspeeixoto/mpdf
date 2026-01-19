@@ -314,6 +314,7 @@ th.gridjs-th:last-child {
     position: relative;
     width: 100%;
     z-index: 1;
+    padding-bottom: 0;
 }
 
 .gridjs-wrapper:nth-last-of-type(2) {

@@ -105,4 +105,11 @@ class PcPlanoContratacaoRepository implements PcPlanoContracaoRepositoryInterfac
         $pcPlanoContratacao->delete();
     }
 
+    public function findByAnoUnidadeCompradora($mpc01_ano, $mpc01_uncompradora){
+        return $this->model
+            ->where('mpc01_ano', $mpc01_ano)
+            ->where('mpc01_uncompradora', $mpc01_uncompradora)
+            ->first();
+    }
+
 }

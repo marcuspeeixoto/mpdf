@@ -26,8 +26,38 @@ class LicAnexoPncpDocumentoRepository
         return $this->model->where('l216_sequencial', $l216_sequencial)->first();
     }
 
+    public function find(int $l216_sequencial){
+        return $this->model->where('l216_sequencial', $l216_sequencial)->first();
+    }
+    
+
     public function delete(LicAnexoPncpDocumento $aData){
         $aData->delete();
+    }
+    
+    function save(LicAnexoPncpDocumento $data){
+        $data->save();
+        return $data;
+    }
+    
+    function getByLicitacaoAndTermo($l20_codigo, ?string $term = null){
+        $query = $this->model->query();
+        $query->select(
+            'licanexopncpdocumento.l216_sequencial',
+            'licanexopncpdocumento.l216_nomedocumento',
+            'tipoanexo.l213_sequencial',
+            'tipoanexo.l213_descricao'
+        );
+        $query->join('licanexopncp', 'licanexopncp.l215_sequencial', '=', 'licanexopncpdocumento.l216_licanexospncp');
+        $query->join('tipoanexo', 'tipoanexo.l213_sequencial', '=', 'licanexopncpdocumento.l216_tipoanexo');
+        $query->join('liclicita', 'liclicita.l20_codigo', '=', 'licanexopncp.l215_liclicita');
+        $query->where('liclicita.l20_codigo', $l20_codigo);
+
+        if(!empty($term)){
+            $query->where('tipoanexo.l213_descricao', 'LIKE', "%{$term}%");
+        }
+
+        return $query->get();
     }
 
 }
