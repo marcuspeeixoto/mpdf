@@ -25,6 +25,8 @@
  *                                licenca/licenca_pt.txt
  */
 
+use Illuminate\Support\Facades\DB;
+
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 require_once("libs/db_sessoes.php");
@@ -35,6 +37,18 @@ db_postmemory($HTTP_POST_VARS);
 
 $anoorigem  = db_getsession("DB_anousu");
 $anodestino = $anoorigem + 1;
+
+$itensNaoMarcaveis = DB::table('db_viradaitem')
+  ->select('db_viradaitem.c31_db_viradacaditem')
+  ->join('db_virada', 'db_viradaitem.c31_db_virada', '=', 'db_virada.c30_sequencial')
+  ->where('db_virada.c30_anodestino', $anodestino)
+  ->whereRaw("db_viradaitem.c31_db_viradacaditem not in (13, 14, 23)")
+  ->distinct()
+  ->pluck('c31_db_viradacaditem')
+  ->map(function ($v) {
+    return (string) $v;
+  })
+  ->toArray();
 
 $sqlitem  = " select distinct         ";
 $sqlitem .= "        c33_sequencial,  ";
@@ -136,32 +150,35 @@ function js_processa(){
   }
 }
 
-function js_emite(){
-  obj = document.form1;
-  js_OpenJanelaIframe('',
-		                  'db_iframe_relatorio',
-		                  'con4_viradadeano002.php?&lista='+document.form1.itensprocessa.value
-		                                                   +'&anoorigem='+document.form1.anoorigem.value
-		                                                   +'&anodestino='+document.form1.anodestino.value,
-		                  'Processamento da Virada '+document.form1.anoorigem.value+' para '+document.form1.anodestino.value,
-		                  true);
+    function js_emite() {
+      obj = document.form1;
+      js_processa();
+      js_OpenJanelaIframe('',
+        'db_iframe_relatorio',
+        'con4_viradadeano002.php?lista=' + document.form1.itensprocessa.value +
+        '&anoorigem=' + document.form1.anoorigem.value +
+        '&anodestino=' + document.form1.anodestino.value,
+        'Processamento da Virada ' + document.form1.anoorigem.value + ' para ' + document.form1.anodestino.value,
+        true);
 
-}
+    }
 
-function js_marcaritenspadrao()
-{
-    caracteristicas.document.getElementById("CHECK_5").checked = true;
-    caracteristicas.document.getElementById("CHECK_6").checked = true;
-    caracteristicas.document.getElementById("CHECK_10").checked = true;
-    caracteristicas.document.getElementById("CHECK_20").checked = true;
-    caracteristicas.document.getElementById("CHECK_21").checked = true;
-    caracteristicas.document.getElementById("CHECK_22").checked = true;
-    caracteristicas.document.getElementById("CHECK_24").checked = true;
-    caracteristicas.document.getElementById("CHECK_25").checked = true;
-    caracteristicas.document.getElementById("CHECK_29").checked = true;
-    caracteristicas.document.getElementById("CHECK_30").checked = true;
-    caracteristicas.document.getElementById("CHECK_31").checked = true;
-    caracteristicas.document.getElementById("CHECK_33").checked = true;
+    function js_marcaritenspadrao() {
+      const checkboxesUncheck = [
+        "5", "6", "10", "20", "21", "22", "24", "25", "29", "30", "31", "33",
+        <?php echo implode(',', array_map(function ($v) {
+          return "'" . $v . "'";
+        }, $itensNaoMarcaveis)); ?>
+      ];
+
+    for (let i = 1; i <= 50; i++) {
+        if (!checkboxesUncheck.includes(i.toString())) {
+            const checkbox = caracteristicas.document.getElementById(`CHECK_${i}`);
+            if (checkbox) {
+                checkbox.checked = true;
+            }
+        }
+    }
 }
 
 </script>

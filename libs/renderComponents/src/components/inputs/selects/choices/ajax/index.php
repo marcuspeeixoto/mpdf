@@ -152,7 +152,7 @@ use App\Support\String\StringHelper;
 
                 selectElement.choicesInstance = choices;
 
-                initializeChoiceAjax_<?=$idSanitize?>()
+                initializeChoiceAjax<?=$uuid?>()
 
                 selectElement.addEventListener('change', function(event) {
                     onSelectChange_<?=$idSanitize?>(event.target.value);
@@ -235,7 +235,7 @@ use App\Support\String\StringHelper;
         return selectElement.value || null;
     }
 
-    function initializeChoiceAjax_<?=$idSanitize?>(){
+    function initializeChoiceAjax<?=$uuid?>(){
         const selectElement = document.getElementById("<?=$idSanitize?>");
         const ajaxUrl = '<?= $routeAjax ?>';
 

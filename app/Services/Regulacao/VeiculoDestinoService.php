@@ -4,6 +4,7 @@ namespace App\Services\Regulacao;
 use App\Models\Regulacao\TFDAcompanhante;
 use App\Models\Regulacao\TfdAgendasaida;
 use App\Models\Regulacao\TfdPedidoTfd;
+use App\Models\Regulacao\TfdPrestadoraCentralAgend;
 use App\Models\Regulacao\VeiculoDestino;
 use App\Models\Regulacao\PassageiroVeiculo;
 use App\Models\Regulacao\TFDAgendamentoPrestadora;
@@ -79,12 +80,12 @@ class VeiculoDestinoService
                 Log::info('Passo 1: verificando destino existente');
 
                 // 2. Verifica se já existe destino igual (mesma data + destino)
-                $destino = VeiculoDestino::where('tf18_i_destino', $dados['tf18_i_destino'])
-                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
-                    ->first();
+//                $destino = VeiculoDestino::where('tf18_i_destino', $dados['tf18_i_destino'])
+//                    ->whereDate('tf18_d_datasaida', $dados['tf18_d_datasaida'])
+//                    ->first();
 
                 // 3. Se não existe, cria um novo
-                if (!$destino) {
+                //if (!$destino) {
                     Log::info('Criando novo destino');
                     $destino = VeiculoDestino::create([
                         'tf18_i_veiculo'     => $dados['tf18_i_veiculo'] ?? null,
@@ -95,7 +96,7 @@ class VeiculoDestinoService
                         'tf18_d_dataretorno' => $dados['tf18_d_dataretorno'] ?? null,
                         'tf18_c_horaretorno' => $dados['tf18_c_horaretorno'] ?? null,
                     ]);
-                }
+                //}
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
@@ -191,28 +192,28 @@ class VeiculoDestinoService
                         'TFDAcompanhante' => 10
                     ]);
 
+                    $prestador = null;
+                    if($dados['prestadores_id']){
+                        $prestador = DB::table('tfd.tfd_prestadoracentralagend')->where('tf10_i_prestadora','=', $dados['prestadores_id'])->first();
+                        if(!$prestador){
+                            throw new \Exception('Prestador não incluído em uma Central Agendamento.');
+                        }
+                    }
+                    $prestador_nome = " ";
+                    if(!isset($dados['prestadores_id'])){
+                        $prestador_nome = $dados['prestadores_nome'];
+                    }
+
                     TFDAgendamentoPrestadora::create([
-                        'tf16_i_prestcentralagend' => $dados['prestadores_id'],
+                        'tf16_i_prestcentralagend' => $prestador ? $prestador->tf10_i_codigo : null,
                         'tf16_i_pedidotfd' => $pedido->tf01_i_codigo,
                         'tf16_d_dataagendamento' => $dados['tf18_d_datasaida'],
                         'tf16_c_horaagendamento' => $dados['tf16_c_horaagendamento'],
+                        'tf16_c_nomeprestadora' => $prestador_nome,
                     ]);
                     Log::info('TFDAgendamentoPrestadora OK', [
                         'TFDAgendamentoPrestadora' => 11
                     ]);
-
-//                    TfdAgendasaida::create([
-//                        'tf17_i_pedidotfd'   => $pedido->tf01_i_codigo,
-//                        'tf17_d_datasaida'   => $dados['tf18_d_datasaida'],
-//                        'tf17_c_horasaida'   => $dados['tf18_c_horasaida'],
-//                        'tf17_c_localsaida'  => $dados['tf17_c_localsaida'],
-//                        'tf17_i_login'       => session('DB_id_usuario'),
-//                        'tf17_d_datasistema' => Carbon::today()->format('Y-m-d'),
-//                        'tf17_c_horasistema' => Carbon::now()->format('H:i'),
-//                    ]);
-//                    Log::info('TfdAgendasaida OK', [
-//                        'TfdAgendasaida' => 12
-//                    ]);
 
                 }
                 Log::info('Finalizando criarDestinoComPassageiros OK', [
@@ -375,18 +376,31 @@ class VeiculoDestinoService
 
             // Atualiza ou cria agendamento
             $agendamento = TFDAgendamentoPrestadora::where('tf16_i_pedidotfd', $passageiro->tf19_i_pedidotfd)->first();
+            $prestador_nome = '';
+            $prestador = null;
+            if(isset($dados['prestadores_id'])){
+                $prestador = DB::table('tfd.tfd_prestadoracentralagend')->where('tf10_i_prestadora','=', $dados['prestadores_id'])->first();
+                if(!$prestador){
+                    throw new \Exception('Prestador não incluído em uma Central Agendamento.');
+                }
+            }
 
+            if(!isset($dados['prestadores_id'])){
+                $prestador_nome = $dados['prestadores_nome'];
+            }
             if ($agendamento) {
                 $agendamento->update([
-                    'tf16_i_prestcentralagend' => $dados['id_prestador'] ?? null,
-                    'tf16_c_horaagendamento'   => $dados['tf16_c_horaagendamento'] ?? null
+                    'tf16_i_prestcentralagend' => $prestador ? $prestador->tf10_i_codigo : null,
+                    'tf16_c_horaagendamento'   => $dados['tf16_c_horaagendamento'] ?? null,
+                    'tf16_c_nomeprestadora' => $prestador_nome,
                 ]);
             } else {
                 TFDAgendamentoPrestadora::create([
-                    'tf16_i_prestcentralagend' => $dados['id_prestador'] ?? null,
+                    'tf16_i_prestcentralagend' => $prestador ? $prestador->tf10_i_codigo : null,
                     'tf16_i_pedidotfd'         => $passageiro->tf19_i_pedidotfd,
                     'tf16_d_dataagendamento'   => $passageiro->destino->tf18_d_datasaida ?? null,
                     'tf16_c_horaagendamento'   => $dados['tf16_c_horaagendamento'] ?? null,
+                    'tf16_c_nomeprestadora' => $prestador_nome,
                 ]);
             }
 
@@ -516,6 +530,7 @@ class VeiculoDestinoService
     public function criarSolicitacoesPassageiros(array $dados): VeiculoDestino
     {
         try {
+
             Log::info('Iniciando criarDestinoComPassageiros', $dados);
             // 1. Validar se paciente e acompanhante são iguais
             if (!empty($dados['cgs_id']) && !empty($dados['cgs_id_acompanhante'])
@@ -567,7 +582,6 @@ class VeiculoDestinoService
                         'cgs_id' => ['Esse passageiro ou acompanhante já está vinculado a este destino e data.'],
                     ]);
                 }
-
 
                 // 5. Antes de criar passageiro, valida duplicidade no mesmo destino para mesma data
                 $duplicadoDestino = DB::table('tfd_passageiroveiculo')
@@ -643,11 +657,25 @@ class VeiculoDestinoService
                     Log::info('PassageiroVeiculo OK', [
                         'TFDAcompanhante' => 10
                     ]);
+
+                    $prestador = null;
+                    if($dados['prestadores_id']){
+                        $prestador = DB::table('tfd.tfd_prestadoracentralagend')->where('tf10_i_prestadora','=', $dados['prestadores_id'])->first();
+                        if(!$prestador){
+                            throw new \Exception('Prestador não incluído em uma Central Agendamento.');
+                        }
+                    }
+                    $prestador_nome = "";
+                    if(!isset($dados['prestadores_id'])){
+                        $prestador_nome = $dados['prestadores_nome'];
+                    }
+
                     TFDAgendamentoPrestadora::create([
-                        'tf16_i_prestcentralagend' => $dados['prestadores_id'],
+                        'tf16_i_prestcentralagend' => $prestador ? $prestador->tf10_i_codigo : null,
                         'tf16_i_pedidotfd' => $pedido->tf01_i_codigo,
                         'tf16_d_dataagendamento' => $dados['tf18_d_datasaida'],
                         'tf16_c_horaagendamento' => $dados['tf16_c_horaagendamento'],
+                        'tf16_c_nomeprestadora' => $prestador_nome,
                     ]);
                     Log::info('TFDAgendamentoPrestadora OK', [
                         'TFDAgendamentoPrestadora' => 11

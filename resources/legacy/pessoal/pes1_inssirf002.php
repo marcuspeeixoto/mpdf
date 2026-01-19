@@ -97,21 +97,21 @@ if(isset($incluir)){
 				'deduzi' => (float)$r33_deduzi,
 				'nome'   => $r33_nome,
 				'tipo'   => $r33_tipo,
-				'rubmat' => $r33_rubmat !== '' ? $r33_rubmat: null,
-				'ppatro' => $r33_ppatro !== '' ? (float)$r33_ppatro: null,
-				'rubsau' => $r33_rubsau !== '' ? $r33_rubsau: null,
-				'basfer' => $r33_basfer !== '' ? $r33_basfer: null,
-				'basfet' => $r33_basfet !== '' ? $r33_basfet: null,
-				'rubaci' => $r33_rubaci !== '' ? $r33_rubaci: null,
-				'tinati' => $r33_tinati !== '' ? (float)$r33_tinati: null,
+				'rubmat' => !empty($r33_rubmat) ? $r33_rubmat: null,
+				'ppatro' => !empty($r33_ppatro) ? (float)$r33_ppatro: null,
+				'rubsau' => !empty($r33_rubsau) ? $r33_rubsau: null,
+				'basfer' => !empty($r33_basfer) ? $r33_basfer: null,
+				'basfet' => !empty($r33_basfet) ? $r33_basfet: null,
+				'rubaci' => !empty($r33_rubaci) ? $r33_rubaci: null,
+				'tinati' => !empty($r33_tinati) ? (float)$r33_tinati: null,
 				'instit' => $iInstit,
-				'codele' => $r33_codele !== '' ? (int)$r33_codele: null,
+				'codele' => !empty($r33_codele) ? (int)$r33_codele: null,
 				'novocalculo' => $r33_novocalculo,
-				'rubmat13' => $r33_rubmat13 !== '' ? $r33_rubmat13: null,
+				'rubmat13' => !empty($r33_rubmat13) ? $r33_rubmat13: null,
 				'tiporegime' => $r33_tiporegime,
-				'gilratajust' => $r33_gilratajust !== '' ? (float)$r33_gilratajust: null,
-				'aliqsuplprev' => $r33_aliqsuplprev !== '' ? (float)$r33_aliqsuplprev: null,
-				'codelesupl' => $r33_codelesupl !== '' ? (int)$r33_codelesupl: null,
+				'gilratajust' => !empty($r33_gilratajust) ? (float)$r33_gilratajust: null,
+				'aliqsuplprev' => !empty($r33_aliqsuplprev) ? (float)$r33_aliqsuplprev: null,
+				'codelesupl' => !empty($r33_codelesupl) ? (int)$r33_codelesupl: null,
 			];
 
 			$aInssirfRetorno = $inssirfService->inserirEmTransaction($aDados);
@@ -308,6 +308,7 @@ else if(isset($alterar)){
 					$clrhrubricas->rh27_descr  = $descricao;
 					$clrhrubricas->rh27_rubric = "R9".db_formatar($i,"s","0",2,"e",0);
 					$clrhrubricas->rh27_instit = db_getsession('DB_instit');
+					$clrhrubricas->rh27_codincidprev = 'null';
 					$clrhrubricas->alterar("R9".db_formatar($i,"s","0",2,"e",0), db_getsession('DB_instit'));
 					if($clrhrubricas->erro_status=="0"){
 						throw new \Exception($clrhrubricas->erro_msg);

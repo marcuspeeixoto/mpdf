@@ -51,7 +51,7 @@
     height: 28px;
 }
 
-.datepicker-input{
+.datepicker-input {
     background-color: #f9fafb;
     border: 1px solid #d1d5db;
     color: #111827;
@@ -64,8 +64,13 @@
 
 .datepicker-input.readonly,
 .datepicker-input.disabled {
-    background-color: #d1d5db;
+    background-color: #dddddd;
     cursor: not-allowed;
+}
+
+.datepicker-input:disabled {
+    cursor: not-allowed;
+    background-color: #dddddd;
 }
 
 /* Focus Styles */

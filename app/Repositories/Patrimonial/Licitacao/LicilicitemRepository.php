@@ -717,7 +717,6 @@ class LicilicitemRepository
             'cgm.z01_cgccpf',
             'cgm.z01_nome',
             'licproposta.l224_codigo',
-            'licproposta.l224_vlrun'
         ]);
 
         if (!empty($valorDeReferencia)) {
@@ -760,8 +759,8 @@ class LicilicitemRepository
                 'pcorcamforne.pc21_orcamforne',
                 'cgm.z01_cgccpf',
                 'cgm.z01_nome',
-                'licproposta.l224_sequencial',
-                'licproposta.l224_vlrun'
+                DB::raw('MIN(licproposta.l224_sequencial) AS l224_sequencial'),
+                DB::raw('SUM(licproposta.l224_valor) AS l224_vlrun')
             )
             ->join('licitacao.liclicitemlote', 'liclicitemlote.l04_liclicitem', '=', 'liclicitem.l21_codigo')
             ->join('licitacao.liclicita', 'liclicita.l20_codigo', '=', 'liclicitem.l21_codliclicita')
@@ -782,8 +781,8 @@ class LicilicitemRepository
                     ->on('licitacao.licproposta.l224_propitem', '=', 'licitacao.liclicitem.l21_codpcprocitem');
             })
             ->join('protocolo.cgm', 'cgm.z01_numcgm', '=', 'pcorcamforne.pc21_numcgm')
-            ->where('liclicita.l20_codigo', '=', $codigoLicitacao)
-            ->where('liclicitemlote.l04_numerolote', '=', $numeroLoteCodigo)
+            ->where('liclicita.l20_codigo', $codigoLicitacao)
+            ->where('liclicitemlote.l04_numerolote', $numeroLoteCodigo)
             ->where(function($query) {
                 $query->whereNotIn('julgfornelic.l38_julgfornelicstatus', [2, 3])
                     ->orWhereNull('julgfornelic.l38_julgfornelicstatus');
@@ -795,41 +794,42 @@ class LicilicitemRepository
                 'liclicitemlote.l04_numerolote',
                 'pcorcamforne.pc21_orcamforne',
                 'cgm.z01_cgccpf',
-                'cgm.z01_nome',
-                'licproposta.l224_sequencial',
-                'licproposta.l224_vlrun'    
+                'cgm.z01_nome'
             ]);
 
             
         if (!empty($valorDeReferencia)) {
-            $query->whereBetween('licitacao.licproposta.l224_vlrun', [
-                DB::raw('(CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL) / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL)) * (1 - (CAST(' . $valorDeReferencia . ' AS DECIMAL) / CAST(100 AS DECIMAL)))'),
-                DB::raw('(CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL) / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL)) * (1 + (CAST(' . $valorDeReferencia . ' AS DECIMAL) / CAST(100 AS DECIMAL)))')
-            ]);
+            $query->havingRaw("
+                SUM(licproposta.l224_valor) BETWEEN
+                (
+                    (CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL)
+                    / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL))
+                    * (1 - (CAST(? AS DECIMAL) / 100))
+                )
+                AND
+                (
+                    (CAST(sicom.itemprecoreferencia.si02_vltotalprecoreferencia AS DECIMAL)
+                    / CAST(sicom.itemprecoreferencia.si02_qtditem AS DECIMAL))
+                    * (1 + (CAST(? AS DECIMAL) / 100))
+                )
+            ", [$valorDeReferencia, $valorDeReferencia]);
         }
 
         $query->orderByRaw("
                 CASE 
-                    WHEN licproposta.l224_sequencial IS NULL AND licproposta.l224_vlrun IS NULL THEN 0 
-                    ELSE 1 
+                    WHEN MIN(licproposta.l224_sequencial) IS NULL THEN 0
+                    ELSE 1
                 END
             ")
             ->orderByRaw("
-                CASE 
-                    WHEN licproposta.l224_sequencial IS NULL AND licproposta.l224_vlrun IS NULL THEN cgm.z01_nome
+                CASE
+                    WHEN MIN(licproposta.l224_sequencial) IS NULL THEN cgm.z01_nome
                     ELSE NULL
                 END ASC
             ")
-            ->orderByDesc(DB::raw("
-                CASE 
-                    WHEN licproposta.l224_sequencial IS NOT NULL AND licproposta.l224_vlrun IS NOT NULL 
-                    THEN licproposta.l224_vlrun 
-                    ELSE NULL 
-                END
-            "));
-            
+            ->orderByRaw('SUM(licproposta.l224_valor) DESC');
 
-        return $query->get();
+            return $query->get();
     }
 
     public function getProposalSupplier($codigoLicitacao, $codigoLicitacaoItem, $codigoOrcamforne)
@@ -1449,6 +1449,88 @@ class LicilicitemRepository
         
         // Ordenação
         ->orderBy('liclicitem.l21_ordem')
+        ->get();
+    }
+
+    public function getMapDataFromTheLotBiddingReport($licicitaCodigo)
+    {
+        return Liclicitem::select([
+            'julgitem.l30_codigo as seqitem',
+            DB::raw("
+                CASE 
+                    WHEN liclicita.l20_tipojulg = 1 THEN 
+                        CONCAT(liclicitem.l21_ordem, ' - ', pcmater.pc01_descrmater, '. ', pcmater.pc01_complmater)
+                    WHEN liclicita.l20_tipojulg = 3 THEN 
+                        CONCAT(liclicitemlote.l04_numerolote, ' - ', liclicitemlote.l04_descricao)
+                END as itemoulote
+            "),
+            DB::raw("
+                CASE 
+                    WHEN pcorcamfornelic.pc31_liclicitatipoempresa = 1 THEN 
+                        CONCAT('CNPJ/CPF: ', TRIM(cgm.z01_cgccpf), ' - ', TRIM(cgm.z01_nome), ' - NORMAL')
+                    WHEN pcorcamfornelic.pc31_liclicitatipoempresa = 2 THEN 
+                        CONCAT('CNPJ/CPF: ', TRIM(cgm.z01_cgccpf), ' - ', TRIM(cgm.z01_nome), ' - ME')
+                    WHEN pcorcamfornelic.pc31_liclicitatipoempresa = 3 THEN 
+                        CONCAT('CNPJ/CPF: ', TRIM(cgm.z01_cgccpf), ' - ', TRIM(cgm.z01_nome), ' - EPP')
+                END as fornecedor
+            "),
+            'liclicitemlote.l04_descricao',
+            'julgitem.l30_codigo',
+            'julgitemstatus.l31_label',
+            'julgforne.l34_codigo',
+            'julgforne.l34_julgfornestatus',
+            'julgfornestatus.l35_label',
+            'julgfornelic.l38_codigo',
+            'julgfornelic.l38_julgfornelicstatus',
+            'julgfornelicstatus.l37_label',
+            'julglances.l32_codigo',
+            'julglances.l32_lance',
+            'cgm.z01_numcgm'
+        ])
+        // Join para licitação
+        ->join('liclicita', 'liclicita.l20_codigo', '=', 'liclicitem.l21_codliclicita')
+        
+        // Joins essenciais para buscar dados do item
+        ->join('pcprocitem', 'pcprocitem.pc81_codprocitem', '=', 'liclicitem.l21_codpcprocitem')
+        ->join('solicitem', 'solicitem.pc11_codigo', '=', 'pcprocitem.pc81_solicitem')
+        ->join('solicitempcmater', 'solicitempcmater.pc16_solicitem', '=', 'solicitem.pc11_codigo')
+        ->join('pcmater', 'pcmater.pc01_codmater', '=', 'solicitempcmater.pc16_codmater')
+        
+        // Joins para dados do orçamento e fornecedor
+        ->join('pcorcamitemlic', 'pcorcamitemlic.pc26_liclicitem', '=', 'liclicitem.l21_codigo')
+        ->join('pcorcamitem', 'pcorcamitem.pc22_orcamitem', '=', 'pcorcamitemlic.pc26_orcamitem')
+        ->join('pcorcam', 'pcorcam.pc20_codorc', '=', 'pcorcamitem.pc22_codorc')
+        ->join('pcorcamforne', 'pcorcamforne.pc21_codorc', '=', 'pcorcam.pc20_codorc')
+        ->join('pcorcamfornelic', 'pcorcamfornelic.pc31_orcamforne', '=', 'pcorcamforne.pc21_orcamforne')
+        ->join('cgm', 'cgm.z01_numcgm', '=', 'pcorcamforne.pc21_numcgm')
+        
+        // Joins para dados do lote e julgamento
+        ->leftJoin('licitacao.liclicitemlote', 'liclicitemlote.l04_liclicitem', '=', 'liclicitem.l21_codigo')
+        ->join('julgitem', 'julgitem.l30_numerolote', '=', 'liclicitemlote.l04_numerolote')
+        ->join('julgitemstatus', 'julgitemstatus.l31_codigo', '=', 'julgitem.l30_julgitemstatus')
+        ->join('julgforne', 'julgforne.l34_orcamforne', '=', 'pcorcamforne.pc21_orcamforne')
+        ->join('julgfornestatus', 'julgfornestatus.l35_codigo', '=', 'julgforne.l34_julgfornestatus')
+        ->join('julglances', function($join) {
+            $join->on('julglances.l32_julgitem', '=', 'julgitem.l30_codigo')
+                ->on('julglances.l32_julgforne', '=', 'julgforne.l34_codigo');
+        })
+        
+        // Joins opcionais
+        ->leftJoin('julgfornelic', 'julgfornelic.l38_orcamforne', '=', 'pcorcamforne.pc21_orcamforne')
+        ->leftJoin('julgfornelicstatus', 'julgfornelicstatus.l37_codigo', '=', 'julgfornelic.l38_julgfornelicstatus')
+        
+        // Condições WHERE
+        ->where('liclicitem.l21_codliclicita', $licicitaCodigo)
+        ->where(function($query) {
+            $query->where('julgfornelic.l38_julgfornelicstatus', 1)
+                ->orWhereNull('julgfornelic.l38_julgfornelicstatus');
+        })
+        ->whereNotIn('julgforne.l34_julgfornestatus', [3, 4])
+        ->whereIn('julgitem.l30_julgitemstatus', [2])
+        ->distinct()
+
+        // Ordenação
+        ->orderBy('julgitem.l30_codigo')
         ->get();
     }
 

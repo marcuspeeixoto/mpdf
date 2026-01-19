@@ -1,30 +1,4 @@
 <?php
-/**
- *     E-cidade Software Publico para Gestao Municipal
- *  Copyright (C) 2015  DBseller Servicos de Informatica
- *                            www.dbseller.com.br
- *                         e-cidade@dbseller.com.br
- *
- *  Este programa e software livre; voce pode redistribui-lo e/ou
- *  modifica-lo sob os termos da Licenca Publica Geral GNU, conforme
- *  publicada pela Free Software Foundation; tanto a versao 2 da
- *  Licenca como (a seu criterio) qualquer versao mais nova.
- *
- *  Este programa e distribuido na expectativa de ser util, mas SEM
- *  QUALQUER GARANTIA; sem mesmo a garantia implicita de
- *  COMERCIALIZACAO ou de ADEQUACAO A QUALQUER PROPOSITO EM
- *  PARTICULAR. Consulte a Licenca Publica Geral GNU para obter mais
- *  detalhes.
- *
- *  Voce deve ter recebido uma copia da Licenca Publica Geral GNU
- *  junto com este programa; se nao, escreva para a Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
- *  02111-1307, USA.
- *
- *  Copia da licenca no diretorio licenca/licenca_en.txt
- *                                licenca/licenca_pt.txt
- */
-
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 require_once("libs/db_sessoes.php");
@@ -44,18 +18,42 @@ require_once("libs/db_utils.php");
 <body class="body-default" onload="js_tipoprocessamento()">
  <div class="container">
 <?php
+  //Instanciação do DAO através do utilitário padrão
+  $oDaoConfig = db_utils::getDao('db_config');
 
-$cldb_config = new cl_db_config;
-$rsConfig = $cldb_config->sql_record($cldb_config->sql_query_file(db_getsession('DB_instit'),"db21_codcli"));
-$oConfig  = db_utils::fieldsMemory($rsConfig,0);
+  //Recuperação do Tipo de Instituição
+  $sSqlTipoInstit = $oDaoConfig->sql_query_tipoinstit(db_getsession("DB_instit"), "db21_tipoinstit");
+  $rsTipoInstit   = $oDaoConfig->sql_record($sSqlTipoInstit);
 
-$cldb_usuarios = new cl_db_usuarios;
-$rsUsuarios = $cldb_usuarios->sql_record($cldb_usuarios->sql_query_file(db_getsession('DB_id_usuario'),"administrador"));
-$oUsuarios  = db_utils::fieldsMemory($rsUsuarios,0);
+  //Inicializar a variável de controle para evitar erros de "undefined"
+  $aUsuariosPermitidos = array();
 
-if (db_getsession("DB_id_usuario") == 1 || ( $oConfig->db21_codcli == Instituicao::COD_CLI_PMPIRAPORA && db_getsession("DB_id_usuario") == 2050 )
-  || ( $oConfig->db21_codcli == Instituicao::COD_CLI_PMCAPITAOENEAS && db_getsession("DB_id_usuario") == 40 ) ) {
+  if ($oDaoConfig->numrows > 0) {
 
+    $oTipoInstit = db_utils::fieldsMemory($rsTipoInstit, 0);
+      
+    //Recuperação das configurações de usuários autorizados
+    $sWhere      = "db21_tipoinstit = {$oTipoInstit->db21_tipoinstit}";
+    $sSqlConfig  = $oDaoConfig->sql_query_file(null, "trib_cancelabaixabanco", null, $sWhere);
+    $rsConfig    = $oDaoConfig->sql_record($sSqlConfig);
+
+    if ($oDaoConfig->numrows > 0) {
+      $oDadosConfig = db_utils::fieldsMemory($rsConfig, 0);
+          
+      // Conversão a string do banco em um array limpo (sem espaços ou valores vazios)
+      $aUsuariosPermitidos = array_filter(explode(",", str_replace(" ", "", $oDadosConfig->trib_cancelabaixabanco)));
+    }
+  }
+
+  //Definição das Regras de Negócio (Legibilidade)
+  $iIdUsuarioLogado = db_getsession("DB_id_usuario");
+  $sLoginUsuario    = db_getsession("DB_login");
+  $isUserDBeller    = ($iIdUsuarioLogado == 1);
+  $isSuporteContass = (stripos($sLoginUsuario, ".contass") !== false);
+  $isUserHabilitado = in_array($iIdUsuarioLogado, $aUsuariosPermitidos);
+
+  //Validação de permissão de acesso ao procedimento
+  if ($isUserDBeller || $isSuporteContass || $isUserHabilitado) {
 ?>
   <form name="form1" method="POST">
   <fieldset>

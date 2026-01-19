@@ -35,6 +35,7 @@ class cl_dadoscomplementareslrf {
    var $c218_vloutrosajustes = 0;
    var $c218_metarrecada = 0;
    var $c218_dscmedidasadotadas = null;
+   var $c218_variacaodemaisobrigacoesintegrantesdc = 0;
 
    var $c218_vldotinicialincentivocontrib = 0;
    var $c218_vldotincentconcedinstfinanc = 0;
@@ -66,6 +67,7 @@ class cl_dadoscomplementareslrf {
                  c218_vloutrosajustes = double = Valores não considerados
                  c218_metarrecada = int4 = A meta bimestral de arrecadação foi cumprida
                  c218_dscmedidasadotadas = text = Medidas adotadas e a adotar
+                 c218_variacaodemaisobrigacoesintegrantesdc = double = Variação do saldo das Demais obrigações integrantes da DC
                  
                  c218_vldotinicialincentivocontrib = double = valor dotação inicial de incentivo  a contribuinte
                  c218_vldotinicialincentivocontrib = double = valor dotação de incentivo concedido por instituição financeira
@@ -114,7 +116,7 @@ class cl_dadoscomplementareslrf {
        $this->c218_vloutrosajustes = ($this->c218_vloutrosajustes == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_vloutrosajustes"]:$this->c218_vloutrosajustes);
        $this->c218_metarrecada = ($this->c218_metarrecada == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_metarrecada"]:$this->c218_metarrecada);
        $this->c218_dscmedidasadotadas = ($this->c218_dscmedidasadotadas == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_dscmedidasadotadas"]:$this->c218_dscmedidasadotadas);
-
+      $this->c218_variacaodemaisobrigacoesintegrantesdc = ($this->c218_variacaodemaisobrigacoesintegrantesdc == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_variacaodemaisobrigacoesintegrantesdc"]:$this->c218_variacaodemaisobrigacoesintegrantesdc);
        $this->c218_vldotinicialincentivocontrib = ($this->c218_vldotinicialincentivocontrib == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_vldotinicialincentivocontrib"]:$this->c218_vldotinicialincentivocontrib);
        $this->c218_vldotincentconcedinstfinanc = ($this->c218_vldotincentconcedinstfinanc == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_vldotincentconcedinstfinanc"]:$this->c218_vldotincentconcedinstfinanc);
        $this->c218_vlajustesrelativosrpps = ($this->c218_vlajustesrelativosrpps == ""?@$GLOBALS["HTTP_POST_VARS"]["c218_vlajustesrelativosrpps"]:$this->c218_vlajustesrelativosrpps);
@@ -139,6 +141,9 @@ class cl_dadoscomplementareslrf {
      }
      if($this->c218_passivosreconhecidos == null ){
        $this->c218_passivosreconhecidos = 0;
+     }
+     if($this->c218_variacaodemaisobrigacoesintegrantesdc == null ){
+       $this->c218_variacaodemaisobrigacoesintegrantesdc = 0;
      }
      if($this->c218_vlsaldoatualconcgarantiainterna == null ){
        $this->c218_vlsaldoatualconcgarantiainterna = 0;
@@ -277,6 +282,7 @@ class cl_dadoscomplementareslrf {
                                       ,c218_vlajustesrelativosrpps
                                       ,c218_anousu
                                       ,c218_mesusu
+                                      ,c218_variacaodemaisobrigacoesintegrantesdc
                        )
                 values (
                                 $this->c218_sequencial
@@ -306,8 +312,8 @@ class cl_dadoscomplementareslrf {
                                ,$this->c218_vlajustesrelativosrpps
                                ,'$this->c218_anousu'
                                ,'$this->c218_mesusu'
+                               ,$this->c218_variacaodemaisobrigacoesintegrantesdc
                       )";
-//     echo $sql;exit;
      $result = db_query($sql);
      if($result==false){
        $this->erro_banco = str_replace("\n","",@pg_last_error());
@@ -666,6 +672,10 @@ class cl_dadoscomplementareslrf {
          return false;
        }
      }
+      if(trim($this->c218_variacaodemaisobrigacoesintegrantesdc)!="" || isset($GLOBALS["HTTP_POST_VARS"]["c218_variacaodemaisobrigacoesintegrantesdc"])){
+        $sql  .= $virgula." c218_variacaodemaisobrigacoesintegrantesdc = $this->c218_variacaodemaisobrigacoesintegrantesdc ";
+        $virgula = ",";
+      }
      $sql .= " where c218_sequencial = $c218_sequencial ";
      $result = @pg_exec($sql);
      if($result==false){

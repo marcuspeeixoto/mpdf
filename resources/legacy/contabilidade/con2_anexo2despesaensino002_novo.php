@@ -67,6 +67,32 @@ if (count($aInstits) > 1) {
         $oInstit = new Instituicao($iInstit);
     }
 }
+
+function getEmpenhosApagar($aFontes, $dtini, $dtfim, $instits, $tipo, $where = null)
+{
+    $clempempenho = new cl_empempenho();
+    $sSqlOrder    = "";
+    $sCampos      = "o15_codtri, sum(e60_vlremp) as vlremp, sum(vlranu) as vlranu,  sum(vlrpag) as vlrpago, sum(vlrliq) as vlrliq ";
+    $sSqlWhere    = " o15_codigo in (" . implode(",", $aFontes) . ") ";
+    if ($where) {
+        $sSqlWhere .= " AND " . $where;
+    }
+    $sSqlWhere .= " group by 1 ";
+
+    $aEmpEmpenho  = $clempempenho->getEmpenhosMovimentosPeriodo(db_getsession("DB_anousu"), $dtini, $dtfim, $instits, $sCampos, $sSqlWhere, $sSqlOrder);
+    $valorEmpLQDAPagar = 0;
+    $valorEmpNaoLQDAPagar = 0;
+    foreach ($aEmpEmpenho as $oEmp) {
+        $valorEmpLQDAPagar += ($oEmp->vlrliq - $oEmp->vlrpago);
+        $valorEmpNaoLQDAPagar += ($oEmp->vlremp - $oEmp->vlranu - $oEmp->vlrliq);
+    }
+
+    if ($tipo == 'lqd') {
+        return  $valorEmpLQDAPagar;
+    }
+    return  $valorEmpNaoLQDAPagar;
+}
+
 function getDespesasCusteadosComSuperavit($aFontes, $dtini, $dtfim, $instits)
 {
     $clempempenho = new cl_empempenho();
@@ -1085,11 +1111,45 @@ try {
                                 $linha22_1 = $nTotalReceitaRecurso * 0.10;
                                 $linha22_1 = $linha22_1 > 0 ? $linha22_1 : 0;
 
-                                $nTotalPago = $aTotalPago + $pagoFuncao15400007_15400000 + $pagoFuncao15410007_15410000 + $pagoFuncao15420007_15420000 + $pagoFuncao15430000;
+                                $nLiqAPagar15400007_15400000 = 0;
+                                $nLiqAPagar15410007_15410000 = 0;
+                                $nLiqAPagar15420007_15420000 = 0;
+                                $nLiqAPagar15430000 = 0;
+                                $dtfimExercicio = db_getsession("DB_anousu") . "-12-31";
+                                if ($dtfim == $dtfimExercicio) {
+                                    $nLiqAPagar15400007_15400000 = getEmpenhosApagar(array("'15400007','15400000'"), $dtini, $dtfim, $instits, 'lqd');
+                                    $nLiqAPagar15410007_15410000 = getEmpenhosApagar(array("'15410007','15410000'"), $dtini, $dtfim, $instits, 'lqd');
+                                    $nLiqAPagar15420007_15420000 = getEmpenhosApagar(array("'15420007','15420000'"), $dtini, $dtfim, $instits, 'lqd');
+                                    $nLiqAPagar15430000          = getEmpenhosApagar(array("'15430000'"), $dtini, $dtfim, $instits, 'lqd');
+                                    $nLiqAPagarTotal             = $nLiqAPagar15400007_15400000 + $nLiqAPagar15410007_15410000 + $nLiqAPagar15420007_15420000 + $nLiqAPagar15430000;
+                                }
+
+                                $nNaoLiqAPagar15400007_15400000 = 0;
+                                $nNaoLiqAPagar15410007_15410000 = 0;
+                                $nNaoLiqAPagar15420007_15420000 = 0;
+                                $nNaoLiqAPagar15430000 = 0;
+                                $dtfimExercicio = db_getsession("DB_anousu") . "-12-31";
+                                if ($dtfim == $dtfimExercicio) {
+                                    $nNaoLiqAPagar15400007_15400000 = getEmpenhosApagar(array("'15400007','15400000'"), $dtini, $dtfim, $instits, '');
+                                    $nNaoLiqAPagar15410007_15410000 = getEmpenhosApagar(array("'15410007','15410000'"), $dtini, $dtfim, $instits, '');
+                                    $nNaoLiqAPagar15420007_15420000 = getEmpenhosApagar(array("'15420007','15420000'"), $dtini, $dtfim, $instits, '');
+                                    $nNaoLiqAPagar15430000 = getEmpenhosApagar(array("'15430000'"), $dtini, $dtfim, $instits, '');
+                                    $nNaoLiqAPagarTotal             = $nNaoLiqAPagar15400007_15400000 + $nNaoLiqAPagar15410007_15410000 + $nNaoLiqAPagar15420007_15420000 + $nNaoLiqAPagar15430000;
+                                }
+
+                                $nRPNPAnteriorSemDispFonte15400007_15400000 = getRestosSemDisponilibidadeFundeb(array("'15400007','15400000'"), $dtini, $dtfim, $instits);
+                                $nRPNPAnteriorSemDispFonte15410007_15410000 = getRestosSemDisponilibidade(array("'15400000'"), $dtini, $dtfim, $instits);
+                                $nRPNPAnteriorSemDispFonte15420007_15420000 = getRestosSemDisponilibidadeFundeb(array("'15420007','15420000'"), $dtini, $dtfim, $instits);
+                                $nRPNPAnteriorSemDispFonte15430000 = getRestosSemDisponilibidadeFundeb(array("'15430000'"), $dtini, $dtfim, $instits);
+                                $totalLinha12 = $nRPNPAnteriorSemDispFonte15400007_15400000 + $nRPNPAnteriorSemDispFonte15430000 + $nRPNPAnteriorSemDispFonte15420007_15420000 + $nRPNPAnteriorSemDispFonte15410007_15410000;
+
+                                $aTotalPago                  = $nLiqAPagarTotal + $nNaoLiqAPagarTotal;
+                                
+                                $nTotalPago = $aTotalPago + $pagoFuncao15400007_15400000 + $pagoFuncao15410007_15410000 + $pagoFuncao15420007_15420000 + $pagoFuncao15430000;                                
                                 $totallinha13 = $nTotalPago - $totalLInha11 + $totalLinha12;
                                 $linha22_2 = $nTotalReceitaRecurso - $totallinha13;
                                 $dadosLinha11 = ($linha22_2 - $linha22_1) > 0 ? ($linha22_2 - $linha22_1) : 0;
-                                $nTotalAplicadoSaida = $nTotalAplicadoSaida + $dadosLinha11;
+                                $nTotalAplicadoSaida = $nTotalAplicadoSaida + $dadosLinha11;      
                                 echo db_formatar($dadosLinha11, "f");
                                 ?>
                             </td>
