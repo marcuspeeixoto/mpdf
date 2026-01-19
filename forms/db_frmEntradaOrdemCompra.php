@@ -462,7 +462,7 @@
                 </td>
               </tr>
             </table>
-
+            <hr style='margin-top: 15px; margin-bottom: 15px;'>
             <button type='button' style='border: 1px solid #999999' title='Salvar informações do item' id='salvar' onClick='js_saveMaterial(false)'><u>S</u>alvar</button>
             
             <?php if (db_permissaomenu(db_getsession("DB_anousu"), 480, 3981) == "true") { ?>
@@ -472,7 +472,6 @@
             <button type='button' style='border: 1px solid #999999' title='Escolher Item de Entrada' id='escolher' onclick='js_escolherMater();'>Escolher</button>
             <button type='button' style='border: 1px solid #999999' title='Fracionar Entrada do item' id='doFracionar' onclick='js_saveMaterial(true)'><u>F</u>racionar</button>
             <button type='button' style='border: 1px solid #999999' title='Cancela o fracionamento Escolhido' id='excluirFracionar' onclick='js_cancelarFracionamento();' disabled value=''>Cancelar Fracionamento</button>
-            <br>
             <button type='button' style='border: 1px solid #999999' title='' id='acertoQtdValor' onclick='js_acertaQtdValor(this.value);' value='acerta' disabled>Acerto Qtd/Valor</button>
           </fieldset>
     
