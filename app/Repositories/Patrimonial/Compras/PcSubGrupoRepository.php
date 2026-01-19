@@ -49,4 +49,31 @@ class PcSubGrupoRepository implements PcMaterRepositoryInterface{
         return $this->model->create($subGrupo);
     }
 
+    public function getByCodSubGrupo($pc04_codsubgrupo, $instit){
+        return  $this->model
+                ->select(
+                    'pc04_codsubgrupo',
+                    'pc04_descrsubgrupo'
+                )
+                ->where('pc04_codsubgrupo', $pc04_codsubgrupo)
+                ->whereIn('pc04_instit', [0, $instit])
+                ->first();
+    }
+
+    public function searchByTerm($pc04_descrsubgrupo, $instit){
+        return $this->model
+                ->select(
+                    'pc04_codsubgrupo as id',
+                    'pc04_descrsubgrupo as name'
+                )
+                ->whereIn('pc04_instit', [0, $instit])
+                ->where(function($q) use($pc04_descrsubgrupo){
+                    $q->whereRaw('pc04_descrsubgrupo ILIKE ?', [$pc04_descrsubgrupo.'%'])
+                        ->orWhereRaw('pc04_codsubgrupo::TEXT ILIKE ?', [$pc04_descrsubgrupo.'%']);
+                })
+                ->limit(100)
+                ->get()
+                ->toArray();
+    }
+
 }

@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Route;
 // Rotas específicas para o modulo de procedimentos
 Route::prefix('procedimentos')->group(function () {
     require __DIR__ . '/julgamentoPorLance/julgamentoPorLance.php';
+    require __DIR__ . '/revogarLicitacoes/revogarLicitacoes.php';
+    require __DIR__ . '/licitacoes/licitacoes.php';
+    require __DIR__ . '/anularLicitacoes/anularLicitacoes.php';
+
     Route::post('sicom/getProcessos', [SicomLicitacaoController::class, 'getProcessos'])->name('getProcessos');
     Route::post('sicom/validacaoCadastroInicial', [SicomLicitacaoController::class, 'validacaoCadastroInicial'])->name('validacaoCadastroInicial');
     Route::post('sicom/validacaoFornecedoresHabilitados', [SicomLicitacaoController::class, 'validacaoFornecedoresHabilitados'])->name('validacaoFornecedoresHabilitados');

@@ -205,7 +205,7 @@ class PlanoContratacaoPcPcItemRepository implements PlanoContratacaoPcPcItemRepo
         return $uniqueInt32;
     }
 
-    public function update(int $mpcpc01_codigo, array $data): PcPlanoContratacaoPcPcItem
+    public function update(int $mpcpc01_codigo, array $data): ?PcPlanoContratacaoPcPcItem
     {
         $pcPcItem = $this->model->findOrFail($mpcpc01_codigo);
         $pcPcItem->update($data);

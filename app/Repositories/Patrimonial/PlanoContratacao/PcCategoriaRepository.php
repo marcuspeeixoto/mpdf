@@ -23,4 +23,13 @@ class PcCategoriaRepository implements PcCategoriaRepositoryInterface
 
         return $result;
     }
+
+    public function getCategorias(){
+         return $this->model
+                ->select('mpc03_codigo', 'mpc03_pcdesc')
+                ->orderby('mpc03_codigo', 'asc')
+                ->pluck('mpc03_pcdesc', 'mpc03_codigo')
+                ->toArray();
+    }
+
 }

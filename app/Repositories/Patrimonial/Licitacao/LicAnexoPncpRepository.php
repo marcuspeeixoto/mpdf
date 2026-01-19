@@ -29,5 +29,14 @@ class LicAnexoPncpRepository
     public function delete(LicAnexoPncp $aData){
         $aData->delete();
     }
+    
+    function save(LicAnexoPncp $data){
+        $data->save();
+        return $data;
+    }
+    
+    function find(int $l215_sequencial){
+        return $this->model->where('l215_sequencial', $l215_sequencial)->first();
+    }
 
 }

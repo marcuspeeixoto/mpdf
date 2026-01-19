@@ -50,36 +50,35 @@ if (isset($revoga)){
   $sqlerro=false;
   $clliclicita->l20_licsituacao = '2';
   $clliclicita->alterar_situacao($l20_codigo);
-	if ($clliclicita->erro_status == 0){
 
-      $erro_msg = $clliclicita->erro_msg;
-			$sqlerro = true;
+    if ($clliclicita->erro_status == 0){
+        $erro_msg = $clliclicita->erro_msg;
+        $sqlerro = true;
 	}
 	if (!$sqlerro){
 
 		$l11_sequencial = '';
-    $clliclicitasituacao->l11_id_usuario  = DB_getSession("DB_id_usuario");
-    $clliclicitasituacao->l11_licsituacao = '2';
-    $clliclicitasituacao->l11_liclicita   = $l20_codigo;
+        $clliclicitasituacao->l11_id_usuario  = DB_getSession("DB_id_usuario");
+        $clliclicitasituacao->l11_licsituacao = '2';
+        $clliclicitasituacao->l11_liclicita   = $l20_codigo;
 		$clliclicitasituacao->l11_obs         = $l11_obs;
-    $clliclicitasituacao->l11_data        = date("Y-m-d",DB_getSession("DB_datausu"));
-    $clliclicitasituacao->l11_hora        = DB_hora();
-	  $clliclicitasituacao->incluir($l11_sequencial);
-    if ($clliclicitasituacao->erro_status == 0){
-			$erro_msg = $clliclicitasituacao->erro_msg;
-      $sqlerro = true;
-	  }
+        $clliclicitasituacao->l11_data        = date("Y-m-d",DB_getSession("DB_datausu"));
+        $clliclicitasituacao->l11_hora        = DB_hora();
+        $clliclicitasituacao->incluir($l11_sequencial);
+        if ($clliclicitasituacao->erro_status == 0){
+            $erro_msg = $clliclicitasituacao->erro_msg;
+            $sqlerro = true;
+        }
 	}
+
 	db_fim_transacao($sqlerro);
 	if ($sqlerro == true){
-
-      db_msgbox($erro_msg);
-			//viar ;
-			$db_name = "revoga";
-
+        db_msgbox($erro_msg);
+        //viar ;
+        $db_name = "revoga";
 	}else{
-    db_msgbox("Licitação Revogada com Sucesso!");
-    $l20_codigo = null;
+        db_msgbox("Licitação Revogada com Sucesso!");
+        $l20_codigo = null;
 	}
 
 }

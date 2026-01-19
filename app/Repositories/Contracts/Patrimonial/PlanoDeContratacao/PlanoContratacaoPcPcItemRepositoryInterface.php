@@ -11,7 +11,7 @@ interface PlanoContratacaoPcPcItemRepositoryInterface{
     public function getItemRetifica(array $codigos): ?array;
     public function getCodigo(): int;
     public function find(int $mpc01_codigo, int $mpc02_codigo): ?PcPlanoContratacaoPcPcItem;
-    public function update(int $mpcpc01_codigo, array $data): PcPlanoContratacaoPcPcItem;
+    public function update(int $mpcpc01_codigo, array $data): ?PcPlanoContratacaoPcPcItem;
     public function removeByCodigo(int $mpcpc01_codigo): void;
     public function getSendByPlanoContracaoAndItens(int $mpc01_codigo, array $itens): ?array;
     public function getByPlanoContratacaoAndItens(int $mpc01_codigo, array $itens): ?array;

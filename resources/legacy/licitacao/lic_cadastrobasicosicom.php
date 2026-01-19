@@ -107,26 +107,32 @@
       <fieldset class="p-4 mt-4 mb-4">
         <legend>Geração dos arquivos:</legend>
         <div class="row">
-          <div style="display:none;" class="col-12 col-sm-2 text-left">
-            <label for=""><b>Remessa:</b></label>
+        <?php
+            $anoUsuario = (int) db_getsession("DB_anousu");
+            $ocultarRemessa = ($anoUsuario !== 2025);
+        ?>
+
+        <div class="col-12 col-sm-2 text-left" <?= $ocultarRemessa ? 'style="display:none;"' : '' ?>>
+            <label><b>Remessa:</b></label>
             <?php
-              db_input(
-                  'l228_seqremessa',
-                  4,
-                  1,
-                  true,
-                  'text',
-                  1,
-                  "",
-                  '',
-                  '',
-                  '',
-                  null,
-                  'form-control',
-                  []
-              );
+                db_input(
+                    'l228_seqremessa',
+                    4,
+                    1,
+                    true,
+                    'text',
+                    1,
+                    "",
+                    '',
+                    '',
+                    '',
+                    null,
+                    'form-control',
+                    []
+                );
             ?>
-          </div>
+        </div>
+
         </div>
         <div class="row mt-4">
           <div class="col-12 col-sm-6 form-group">
@@ -141,10 +147,13 @@
                   <input type="checkbox" name="item" id="item" value="ITEM" class="checkbox-arquivos" checked>
                   <label for="item">ITEM - Cadastro dos itens</label>
                 </div>
-                <div class="col-12 col-sm-12 form-group" style="display: none; align-items: center; gap: 10px;">
-                  <input type="checkbox" name="pessoa" id="pessoa" value="PESSOA" class="checkbox-arquivos">
-                  <label for="pessoa">PESSOA - Pessoa Física e Jurídica</label>
-                </div>
+                <?php if ((int) db_getsession("DB_anousu") === 2025) { ?>
+                    <div class="col-12 col-sm-12 form-group" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" name="pessoa" id="pessoa" value="PESSOA" class="checkbox-arquivos">
+                        <label for="pessoa">PESSOA - Pessoa Física e Jurídica</label>
+                    </div>
+                <?php } ?>
+
               </div>
             </fieldset>
           </div>

@@ -3,6 +3,7 @@
 namespace App\Repositories\Configuracoes;
 
 use App\Models\Configuracoes\DbDepart;
+use Illuminate\Support\Facades\DB;
 
 class DbDepartRepository {
     private DbDepart $model;

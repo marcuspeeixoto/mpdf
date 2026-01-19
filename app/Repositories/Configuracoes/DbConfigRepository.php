@@ -16,13 +16,11 @@ class DbConfigRepository implements DbConfigRepositoryInterface
     }
 
     public function getDados(int $id_usuario){
-        $result = $this->model
+        return $this->model
                 ->orderby('codigo', 'asc')
                 ->whereIn('codigo', DB::table('db_userinst')->select('id_instit')->where('id_usuario', $id_usuario))
                 ->get()
                 ->toArray();
-
-        return $result;
     }
 
     /**
@@ -81,6 +79,15 @@ class DbConfigRepository implements DbConfigRepositoryInterface
             )
             ->where('codigo', $iCodigo)
             ->first();
+    }
+
+    public function getDadosUnidadeCompradora(int $id_usuario){
+        return $this->model
+                ->select('codigo', 'nomeinst')
+                ->orderby('codigo', 'asc')
+                ->whereIn('codigo', DB::table('db_userinst')->select('id_instit')->where('id_usuario', $id_usuario))
+                ->pluck('nomeinst', 'codigo')
+                ->toArray();
     }
 
 }

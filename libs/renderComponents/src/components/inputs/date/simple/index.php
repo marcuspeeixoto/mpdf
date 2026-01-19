@@ -33,6 +33,10 @@
         ? 'disabled ' 
         : '';
 
+    $readonly = (isset($variaveisComponents['readonly']) && $variaveisComponents['readonly']) 
+        ? 'readonly ' 
+        : '';
+
     // Define se o campo é obrigatório (required) ou não
     $required = isset($variaveisComponents['required']) && $variaveisComponents['required'] 
         ? 'required' 
@@ -74,10 +78,11 @@
         type="date"
         name="<?= $name ?>"
         value="<?= $value ?>"
-        class="<?= $inputClass ?> <?= $disabled ?>"
+        class="<?= $inputClass ?> <?= $disabled ?> <?= $readonly ?>"
         <?= $disabled ?>
         <?= $required ?>
         <?= $customAttributes ?>
+        <?= $readonly ?>
     >
 </div>
 

@@ -685,6 +685,7 @@
     color: white;
     cursor: not-allowed;
     transition: none !important;
+    pointer-events: none !important;
 }
 
 .solid-UU78HH.disabled:focus {
@@ -724,4 +725,47 @@ td.gridjs-td{
 
 tbody.gridjs-tbody tr:nth-child(2n) td{
     background: #f0f0f0;
+}
+
+th.gridjs-th-fixed{
+    box-shadow: 0 1px 0 0 #e5e7eb !important;
+    position: sticky !important;
+}
+
+.gridjs-loading-footer {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  background: #fff;;
+}
+
+.gridjs-loading-footer > div {
+  display: table-row;
+}
+
+.gridjs-loading-footer span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  font-size: 14px;
+  color: #666;
+  gap: 5px;
+}
+
+.gridjs-loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #999;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: gridjs-spin 0.8s linear infinite;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+@keyframes gridjs-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
