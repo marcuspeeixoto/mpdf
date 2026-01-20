@@ -372,7 +372,7 @@ saude:
 ammesf:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/ammesf && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/ammesf && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -382,7 +382,7 @@ ammesf:
 arsamb:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/arsamb && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/arsamb && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -392,7 +392,7 @@ arsamb:
 arsan:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/arsan && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/arsan && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -402,7 +402,7 @@ arsan:
 arsarp:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/arsarp && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/arsarp && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -412,7 +412,7 @@ arsarp:
 cimams:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cimams && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cimams && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -422,7 +422,7 @@ cimams:
 cimvales:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cimvales && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cimvales && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -432,7 +432,7 @@ cimvales:
 cisame:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cisame && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cisame && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -442,7 +442,7 @@ cisame:
 cisarp:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cisarp && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cisarp && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -452,7 +452,7 @@ cisarp:
 cisgraomogol:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cisgraomogol && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cisgraomogol && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -463,7 +463,7 @@ cisgraomogol:
 cisnorte:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cisnorte && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cisnorte && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -473,7 +473,7 @@ cisnorte:
 cmbrasilandia:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cmbrasilandia && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cmbrasilandia && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -483,7 +483,7 @@ cmbrasilandia:
 cmmatiascardoso:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cmmatiascardoso && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cmmatiascardoso && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -493,7 +493,7 @@ cmmatiascardoso:
 cmmirabela:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cmmirabela && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cmmirabela && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -503,7 +503,7 @@ cmmirabela:
 cmpatis:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/cmpatis && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/cmpatis && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -513,7 +513,7 @@ cmpatis:
 comar:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/comar && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/comar && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -523,7 +523,7 @@ comar:
 converdegran:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/converdegran && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/converdegran && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -533,7 +533,7 @@ converdegran:
 inframinas:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/inframinas && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/inframinas && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -543,7 +543,7 @@ inframinas:
 mctrans:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/mctrans && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/mctrans && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -553,7 +553,7 @@ mctrans:
 prevcap:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/prevcap && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/prevcap && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
@@ -563,7 +563,7 @@ prevcap:
 prevponte:
   stage: deploy
   script:
-    - 'ssh contass@10.250.30.100 "cd /var/www/prevponte && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
+    - 'ssh contass@10.251.0.121 "cd /var/www/prevponte && git pull origin main && composer install -q --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress && php artisan migrate --force --no-interaction"'
   environment: production
   tags:
     - contass-vpn
