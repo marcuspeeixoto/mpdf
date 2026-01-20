@@ -10,9 +10,10 @@ use App\Support\String\StringHelper;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\DB;
-include('libs/db_liborcamento.php');
-include('libs/db_stdlib.php');
-include('dbforms/db_funcoes.php');
+
+require_once('libs/db_liborcamento.php');
+require_once('libs/db_stdlib.php');
+require_once('dbforms/db_funcoes.php');
 
 
 class EmpAutorizaService
