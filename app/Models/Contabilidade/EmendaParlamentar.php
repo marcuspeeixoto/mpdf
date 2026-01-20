@@ -10,7 +10,6 @@ class EmendaParlamentar extends LegacyModel
     protected $primaryKey = 'c04_codigo';
 
     protected $fillable = [
-            'c04_codigo',
             'c04_anoemenda',
             'c04_parlamentarproponente',
             'c04_identificacaoemenda',
@@ -34,8 +33,10 @@ class EmendaParlamentar extends LegacyModel
             'c04_calamidadepublica',
             'c04_convenio',
             'c04_planotrabalho',
+            'c04_planotrabalho_nome',
             'c04_relatoriogestaorecursos',
-            'c04_instit',
+            'c04_relatoriogestaorecursos_nome',
+            'c04_instit'
         
     ];
 

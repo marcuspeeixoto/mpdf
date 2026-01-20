@@ -139,7 +139,40 @@ db_postmemory($HTTP_POST_VARS);
             font-weight: bold;
             font-size: 14px;
         }
-    </style>
+
+        .anexo-acoes {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .btn-ver-anexo {
+            padding: 5px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            border: none;
+            background-color: #316648;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-ver-anexo:hover {
+            background-color: #25523a;
+        }
+
+        .btn-remover-anexo {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            color: #c62828;
+            cursor: pointer;
+        }
+
+        .btn-remover-anexo:hover {
+            color: #8e0000;
+        }
     </style>
     <link href="libs/renderComponents/src/components/icons/asterisk/asterisk.css" rel='stylesheet' type='text/css'>
     <link href="libs/renderComponents/src/components/icons/exclamation-triangle/exclamation-triangle.css" rel='stylesheet' type='text/css'>
@@ -147,42 +180,65 @@ db_postmemory($HTTP_POST_VARS);
 </head>
 
 <body class="container">
-    <form action="" method="post" name="form1" id="frmEmendasParlamentares">
+    <form action="" method="post" name="form1" id="frmEmendasParlamentares" enctype="multipart/form-data">
+        <input type="hidden" name="exec" value="<?= !empty($c04_codigo) ? 'updateEmendas' : 'inserirEmendas' ?>">
         <fieldset>
-            <legend>Emendas Parlementares</legend>
+            <legend>Emendas Parlamentares</legend>
             <div class="row">
-                <div class="col-12 col-sm-2 form-group">
-                    <label for="c04_anoemenda">Ano Emenda: 
+                <div class="col-12 col-sm-1 form-group">
+                    <label for="c04_codigo">Código:
                         <span class="requerid-tooltip">&nbsp;</span>
-                    </label>  
+                    </label>
                     <?php
-                        db_input(
-                            'c04_anoemenda',
-                            4, 
-                            '',
-                            true,
-                            'text',
-                            1,
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            'form-control',
-                            [
-                                'validate-required'          => 'true',
-                                'validate-integer'           => 'true',
-                                'validate-maxlength'         => '4',
-                                'validate-minlength'         => '4',
-                                'validate-required-message'  => 'O campo Ano Emenda não foi informado',
-                                'validate-integer-message'   => 'O Ano Emenda deve conter apenas números',
-                                'validate-maxlength-message' => 'O Ano Emenda deve ter 4 dígitos',
-                                'validate-minlength-message' => 'O Ano Emenda deve ter 4 dígitos',
-                            ]
-                        );
+                    db_input(
+                        'c04_codigo',
+                        4,
+                        '',
+                        true,
+                        'text',
+                        3,
+                        'readonly tabindex="-1"',
+                        '',
+                        '',
+                        '',
+                        '',
+                        'form-control',
+
+                    );
                     ?>
                 </div>
-                 <div class="col-12 col-sm-7 form-group">
+                <div class="col-12 col-sm-2 form-group">
+                    <label for="c04_anoemenda">Ano Emenda:
+                        <span class="requerid-tooltip">&nbsp;</span>
+                    </label>
+                    <?php
+                    db_input(
+                        'c04_anoemenda',
+                        4,
+                        '',
+                        true,
+                        'text',
+                        1,
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        'form-control',
+                        [
+                            'validate-required'          => 'true',
+                            'validate-integer'           => 'true',
+                            'validate-maxlength'         => '4',
+                            'validate-minlength'         => '4',
+                            'validate-required-message'  => 'O campo Ano Emenda não foi informado',
+                            'validate-integer-message'   => 'O Ano Emenda deve conter apenas números',
+                            'validate-maxlength-message' => 'O Ano Emenda deve ter 4 dígitos',
+                            'validate-minlength-message' => 'O Ano Emenda deve ter 4 dígitos',
+                        ]
+                    );
+                    ?>
+                </div>
+                <div class="col-12 col-sm-5 form-group">
                     <label for="c04_parlamentarproponente">Parlamentar Proponente:
                         <span class="help-tooltip" data-help="c04_parlamentarproponente">?</span>
                     </label>
@@ -209,7 +265,7 @@ db_postmemory($HTTP_POST_VARS);
                     );
                     ?>
                 </div>
-                <div class="col-12 col-sm-3 form-group">
+                <div class="col-12 col-sm-4 form-group">
                     <label for="c04_identificacaoemenda">Identificação da Emenda:
                         <span class="help-tooltip" data-help="c04_identificacaoemenda">?</span>
                     </label>
@@ -293,9 +349,8 @@ db_postmemory($HTTP_POST_VARS);
                         name="c04_funcao"
                         id="c04_funcao"
                         class="custom-select"
-                        data-validate-required="false"
-                        data-validate-required-message="O campo Função não foi informado"
-                    >
+                        data-validate-required="true"
+                        data-validate-required-message="O campo Função não foi informado">
                         <option value="">Selecione</option>
                     </select>
                 </div>
@@ -305,9 +360,8 @@ db_postmemory($HTTP_POST_VARS);
                         name="c04_subfuncao"
                         id="c04_subfuncao"
                         class="custom-select"
-                        data-validate-required="false"
-                        data-validate-required-message="O campo Sub Função não foi informado"
-                    >
+                        data-validate-required="true"
+                        data-validate-required-message="O campo Sub Função não foi informado">
                         <option value="">Selecione</option>
                     </select>
                 </div>
@@ -384,7 +438,7 @@ db_postmemory($HTTP_POST_VARS);
                     );
                     ?>
                 </div>
-                <div class="col-12 col-sm-3 form-group">
+                <div class="col-12 col-sm-3 form-group" id="box-datadisrecurso">
                     <label for="c04_datadisrecurso" class="required-field">Data de Disponibilização do Recurso:
                         <span class="requerid-tooltip">&nbsp;</span>
                     </label>
@@ -409,10 +463,10 @@ db_postmemory($HTTP_POST_VARS);
                         ]
                     ) ?>
                 </div>
-                <div class="col-12 col-sm-6 form-group">
+                <div class="col-12 col-sm-6 form-group" id="box-contabancaria">
                     <label for="c04_contabancaria">
                         <?php db_ancora('Conta Bancária:', "pesquisaConta(true);", 1) ?>
-                         <span class="requerid-tooltip">&nbsp;</span>
+                        <span class="requerid-tooltip">&nbsp;</span>
                     </label>
                     <div class="row">
                         <div class="col-12 col-sm-4 mb-2 pl-0">
@@ -470,7 +524,7 @@ db_postmemory($HTTP_POST_VARS);
                             ?>
                         </div>
                     </div>
-                </div> 
+                </div>
                 <div class="col-12 col-sm-12 form-group">
                     <fieldset class="cronograma-box">
                         <legend for="c04_cronograma_inicio">
@@ -481,7 +535,7 @@ db_postmemory($HTTP_POST_VARS);
                         <div class="row">
                             <div class="col-12 col-sm-4">
                                 <label for="c04_cronograma_inicio">Data Início</label>
-                               <?= db_input(
+                                <?= db_input(
                                     'c04_cronograma_inicio',
                                     10,
                                     '',
@@ -535,8 +589,7 @@ db_postmemory($HTTP_POST_VARS);
                                     name="c04_cronograma_meses"
                                     class="form-control"
                                     readonly
-                                    placeholder="0 meses"
-                                />
+                                    placeholder="0 meses" />
                             </div>
                         </div>
                     </fieldset>
@@ -661,7 +714,7 @@ db_postmemory($HTTP_POST_VARS);
                 </div>
                 <div class="col-12 col-sm-12 form-group">
                     <label for="c04_gestorresponsavel">
-                        <?php db_ancora('Gestor Responsável:', "pesquisaCgm(true, 'c04_gestorresponsavel', 'c04_nomegestor');", 1) ?>
+                        <?php db_ancora('Gestor Responsável:', "pesquisaGestor(true, 'c04_gestorresponsavel', 'c04_nomegestor');", 1) ?>
                         <span class="help-tooltip" data-help="c04_gestorresponsavel">?</span>
                     </label>
                     <div class="row">
@@ -674,7 +727,7 @@ db_postmemory($HTTP_POST_VARS);
                                 true,
                                 'text',
                                 1,
-                                " onchange=\"pesquisaCgm(false, 'c04_gestorresponsavel', 'c04_nomegestor');\" ",
+                                " onchange=\"pesquisaGestor(false, 'c04_gestorresponsavel', 'c04_nomegestor');\" ",
                                 '',
                                 '',
                                 '',
@@ -723,7 +776,7 @@ db_postmemory($HTTP_POST_VARS);
                 </div>
                 <div class="col-12 col-sm-2 form-group">
                     <label for="c04_anuenciaprevsus">Anuência Prévia do SUS:
-                         <span class="requerid-tooltip">&nbsp;</span>
+                        <span class="requerid-tooltip">&nbsp;</span>
                     </label>
                     <select
                         name="c04_anuenciaprevsus"
@@ -755,7 +808,7 @@ db_postmemory($HTTP_POST_VARS);
                 <div class="col-12 col-sm-8 form-group">
                     <label for="c04_convenio">
                         <?php db_ancora('Convênio:', "pesquisaConvenio(true);", 1) ?>
-                         <span class="requerid-tooltip">&nbsp;</span>
+                        <span class="requerid-tooltip">&nbsp;</span>
                     </label>
                     <div class="row">
                         <div class="col-12 col-sm-3 mb-2 pl-0">
@@ -796,42 +849,93 @@ db_postmemory($HTTP_POST_VARS);
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-sm-12 form-group">
-                    <label for="c04_planotrabalho">
-                        <b>Plano de Trabalho:</b>
-                    </label>
+                <div class="col-12 col-sm-10 form-group">
+                    <label><b>Plano de Trabalho:</b></label>
+
                     <input
                         type="file"
                         name="c04_planotrabalho"
                         id="c04_planotrabalho"
                         class="form-control"
-                        style="margin-top: 6px;"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx"
-                    />
+                        accept=".pdf,.doc,.docx,.xls,.xlsx" />
+
+                    <div class="anexo-acoes">
+                        <small id="info-plano" class="text-muted" style="display:none;"></small>
+
+                        <button
+                            type="button"
+                            class="btn-ver-anexo"
+                            data-tipo="plano"
+                            style="display:none;">
+                            Ver anexo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-remover-anexo"
+                            data-tipo="plano"
+                            style="display:none;"
+                            title="Remover anexo">
+                            ×
+                        </button>
+                    </div>
+
+                    <input type="hidden" name="remover_plano" id="remover_plano" value="0">
                 </div>
-                <div class="col-12 col-sm-12 form-group">
-                    <label for="c04_relatoriogestaorecursos">
-                        <b>Relatório de Gestão dos Recursos:</b>
-                    </label>
+                <div class="col-12 col-sm-10 form-group">
+                    <label><b>Relatório de Gestão dos Recursos:</b></label>
+
                     <input
                         type="file"
                         name="c04_relatoriogestaorecursos"
                         id="c04_relatoriogestaorecursos"
                         class="form-control"
-                        style="margin-top: 6px;"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx"
-                    />
+                        accept=".pdf,.doc,.docx,.xls,.xlsx" />
+
+                    <div class="anexo-acoes">
+                        <small id="info-relatorio" class="text-muted" style="display:none;"></small>
+
+                        <button
+                            type="button"
+                            class="btn-ver-anexo"
+                            data-tipo="relatorio"
+                            style="display:none;">
+                            Ver anexo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-remover-anexo"
+                            data-tipo="relatorio"
+                            style="display:none;"
+                            title="Remover anexo">
+                            ×
+                        </button>
+                    </div>
+
+                    <input type="hidden" name="remover_relatorio" id="remover_relatorio" value="0">
                 </div>
+
         </fieldset>
         </div>
         <div class="row">
             <div class="col-12 text-center mt-4 mb-2">
-                <?php if (!empty($c04_codigo)): ?>
-                    <button type="submit" class="btn btn-success" id="btnAtualizarEmendasParlamentares">Alterar</button>
-                <?php else: ?>
-                    <button type="submit" class="btn btn-success" id="btnSalvarEmendasParlamentares">Incluir</button>
-                <?php endif; ?>
-                <button class="btn btn-danger" type="button" id="btnCancelarEmendasParlamentares">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnNovoEmenda" style="display:none;">
+                    Novo
+                </button>
+
+                <button type="submit" class="btn btn-success" id="btnSalvarEmendasParlamentares">
+                    Incluir
+                </button>
+
+                <button type="submit" class="btn btn-success" id="btnAtualizarEmendasParlamentares" style="display:none;">
+                    Alterar
+                </button>
+
+                <button class="btn btn-danger" type="button" id="btnCancelarEmendasParlamentares">
+                    Cancelar
+                </button>
+
             </div>
         </div>
     </form>
@@ -839,7 +943,51 @@ db_postmemory($HTTP_POST_VARS);
 
 </html>
 <script>
-    document.getElementById('c04_anoemenda')?.addEventListener('input', function () {
+    const ordemTab = [
+            'c04_anoemenda',
+            'c04_parlamentarproponente',
+            'c04_identificacaoemenda',
+            'c04_esfera',
+            'c04_tipoemenda',
+            'c04_formarepasse',
+            'c04_funcao',
+            'c04_subfuncao',
+            'c04_gruponatdespesa',
+            'c04_objetodespesa',
+            'c04_valoralocado',
+            'c04_datadisrecurso',
+            'c04_contabancaria',
+            'c04_cronograma_inicio',
+            'c04_cronograma_fim',
+            'c04_orgaoentidadeexecutora',
+            'c04_localidadebeneficiada',
+            'c04_recebedor',
+            'c04_gestorresponsavel',
+            'c04_anuenciaprevsus',
+            'c04_calamidadepublica',
+            'c04_convenio',
+            'c04_planotrabalho',
+            'c04_relatoriogestaorecursos'
+    ];
+
+    document.addEventListener('keydown', function (e) {
+
+        if (e.key !== 'Tab') return;
+
+        const atual = document.activeElement.id;
+        const index = ordemTab.indexOf(atual);
+
+        if (index === -1) return;
+
+        e.preventDefault();
+
+        const proximo = ordemTab[index + (e.shiftKey ? -1 : 1)];
+        if (proximo) {
+            document.getElementById(proximo)?.focus();
+        }
+    });
+    
+    document.getElementById('c04_anoemenda')?.addEventListener('input', function() {
         this.value = this.value.replace(/\D/g, '').substring(0, 4);
     });
 
@@ -861,7 +1009,6 @@ db_postmemory($HTTP_POST_VARS);
                 transfEsp.value = '';
             }
         }
-
         tipoEsfera.addEventListener('change', atualizarformarepasse);
         atualizarformarepasse();
     });
@@ -885,7 +1032,7 @@ db_postmemory($HTTP_POST_VARS);
 
             c04_cronograma_inicio: 'Prazo previsto para a implementação do objeto da emenda, com datas estimadas ' +
                 'de início e término, incluindo fases ou etapas intermediárias quando pactuadas em instrumentos como convênios ou planos de trabalho.',
- 
+
             c04_orgaoentidadeexecutora: 'Informe o órgão ou entidade pública responsável pela execução da despesa ou, ' +
                 'se for o caso, o beneficiário final dos recursos.',
 
@@ -897,7 +1044,7 @@ db_postmemory($HTTP_POST_VARS);
             c04_recebedor: 'Administração Pública, entidade sem fins lucrativos ou do terceiro setor, ' +
                 'consórcio público, pessoa jurídica de direito privado e outros.',
 
-            };
+        };
 
         const tooltip = document.createElement('div');
         tooltip.className = 'tooltip-legenda';
@@ -921,15 +1068,6 @@ db_postmemory($HTTP_POST_VARS);
             tooltip.style.display = 'none';
         }
 
-        // Object.keys(legendas).forEach(function(campoId) {
-        //     const campo = document.getElementById(campoId);
-        //     if (!campo) return;
-
-        //     campo.addEventListener('mouseenter', () => mostrarTooltip(campoId));
-        //     campo.addEventListener('mouseleave', esconderTooltip);
-        // })
-
-
         document.querySelectorAll('.help-tooltip').forEach(function(btn) {
             const campoId = btn.getAttribute('data-help');
 
@@ -950,98 +1088,107 @@ db_postmemory($HTTP_POST_VARS);
     });
 
     //validação cronograma de execução
-    document.addEventListener('DOMContentLoaded', function () {
-
-        const inicio = document.getElementById('c04_cronograma_inicio');
-        const fim    = document.getElementById('c04_cronograma_fim');
-        const meses  = document.getElementById('c04_cronograma_meses');
-
-        function parseDateLocal(value) {
-            const [ano, mes, dia] = value.split('-').map(Number);
-            return new Date(ano, mes - 1, dia); // ?? SEM UTC
-        }
-
-        function calcularMeses() {
-
-            if (!inicio.value || !fim.value) {
-                meses.value = '';
-                return;
-            }
-
-            const dataInicio = parseDateLocal(inicio.value);
-            const dataFim    = parseDateLocal(fim.value);
-
-            if (dataFim < dataInicio) {
-                meses.value = '';
-                fim.value = '';
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Data Início deve ser menor que Data Término.',
-                });
-                return;
-            }
-
-            // Normaliza para o primeiro dia do mês
-            const inicioMes = new Date(
-                dataInicio.getFullYear(),
-                dataInicio.getMonth(),
-                1
-            );
-
-            const fimMes = new Date(
-                dataFim.getFullYear(),
-                dataFim.getMonth(),
-                1
-            );
-
-            const totalMeses =
-                (fimMes.getFullYear() - inicioMes.getFullYear()) * 12 +
-                (fimMes.getMonth() - inicioMes.getMonth()) +
-                1;
-
-            meses.value = totalMeses + ' meses';
-        }
-
-        inicio.addEventListener('change', calcularMeses);
-        fim.addEventListener('change', calcularMeses);
+    document.addEventListener('DOMContentLoaded', function() {
+        initCronogramaEventos();
     });
 
-
-
-
     //mascara no valor alocado
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
         const campoValor = document.getElementById('c04_valoralocado');
         if (!campoValor) return;
 
-        campoValor.addEventListener('input', function () {
+        campoValor.addEventListener('input', function() {
 
             let valor = this.value;
-
-            // Remove tudo que não for número
             valor = valor.replace(/\D/g, '');
-
-            // Se vazio, deixa vazio (permite apagar tudo)
             if (valor === '') {
                 this.value = '';
                 return;
             }
-
-            // Converte para centavos
             const numero = parseInt(valor, 10);
-
-            // Formata para real
             const formatado = (numero / 100)
                 .toLocaleString('pt-BR', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
                 });
-
             this.value = formatado;
         });
 
+    });
+
+    //visualizar o anexo
+    document.querySelectorAll('.btn-ver-anexo').forEach(btn => {
+
+        btn.addEventListener('click', function() {
+            const tipo = this.dataset.tipo;
+            abrirAnexo(tipo);
+        });
+
+    });
+    //remove o anexo                 
+    document.querySelectorAll('.btn-remover-anexo').forEach(btn => {
+
+        btn.addEventListener('click', function() {
+
+            const tipo = this.dataset.tipo;
+            const hiddenInput = document.getElementById('remover_' + tipo);
+            const info = document.getElementById('info-' + tipo);
+
+            Swal.fire({
+                title: 'Remover anexo?',
+                text: 'O anexo será removido permanentemente após clicar em alterar.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sim, remover',
+                cancelButtonText: 'Cancelar',
+            }).then(result => {
+
+                if (!result.isConfirmed) return;
+
+                hiddenInput.value = '1';
+
+                if (info) info.style.display = 'none';
+                this.style.display = 'none';
+
+                atualizarUIAnexo(tipo,'');
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Anexo marcado para remoção',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            });
+        });
+
+    });
+    //botão novo
+    btnNovoEmenda.addEventListener('click', () => {
+
+        Swal.fire({
+            title: 'Nova Emenda?',
+            text: 'Os dados atuais serão descartados.',
+            icon: 'question',
+            showCancelButton: true
+        }).then(r => {
+
+            if (!r.isConfirmed) return;
+
+            frmEmendasParlamentares.reset();
+            document.getElementById('c04_codigo').value = '';
+            esconderAnexos();
+            ativarModoInclusao();
+        });
+    });
+
+    // validar caso a esfera for MUNICIPAL 
+    document.addEventListener('DOMContentLoaded', function() 
+    {
+        const esfera = document.getElementById('c04_esfera');
+        if (!esfera) return;
+        aplicarRegraEsfera(); 
+        esfera.addEventListener('change', aplicarRegraEsfera);
     });
 
     const btnSalvar = document.getElementById('btnSalvarEmendasParlamentares');
@@ -1050,7 +1197,98 @@ db_postmemory($HTTP_POST_VARS);
     const url = 'con1_emendasparlamentares.RPC.php';
     const validator = initializeValidation('#frmEmendasParlamentares');
 
-        function pesquisaCgm(mostra, num, nome) {
+    function getCodigo() 
+    {
+        return document.getElementById('c04_codigo')?.value || '';
+    }
+
+    function atualizarUIAnexo(tipo, nomeArquivo) 
+    {
+        const info = document.getElementById('info-' + tipo);
+        const btnVer = document.querySelector(`[data-tipo="${tipo}"].btn-ver-anexo`);
+        const btnRemover = document.querySelector(`[data-tipo="${tipo}"].btn-remover-anexo`);
+
+        if (!info || !btnVer || !btnRemover) return;
+
+        if (nomeArquivo) {
+            info.textContent = 'Arquivo atual: ' + nomeArquivo;
+            info.style.display = 'block';
+            btnVer.style.display = 'inline-flex';
+            btnRemover.style.display = 'inline';
+        } else {
+            info.style.display = 'none';
+            btnVer.style.display = 'none';
+            btnRemover.style.display = 'none';
+        }
+        document.getElementById('c04_planotrabalho').value = '';
+        document.getElementById('c04_relatoriogestaorecursos').value = '';
+
+    }
+
+    function ativarModoInclusao() 
+    {
+
+        document.getElementById('c04_codigo').value = '';
+        btnSalvar.style.display = 'inline-block';
+        btnSalvar.disabled = false;
+        btnAtualizar.style.display = 'none';
+        btnNovoEmenda.style.display = 'none';
+
+    }
+
+    function ativarModoEdicao() 
+    {
+
+        btnSalvar.style.display = 'none';
+        btnSalvar.disabled = true;
+        btnAtualizar.style.display = 'inline-block';
+        btnNovoEmenda.style.display = 'inline-block';
+
+    }
+
+    function esconderAnexos() 
+    {
+        document.querySelectorAll('.btn-ver-anexo, .btn-remover-anexo').forEach(b => b.style.display = 'none');
+        document.getElementById('info-plano').style.display = 'none';
+        document.getElementById('info-relatorio').style.display = 'none';
+    }
+
+    // validar caso a esfera for MUNICIPAL 
+    function aplicarRegraEsfera() 
+    {
+
+        const esfera = document.getElementById('c04_esfera');
+        const data = document.getElementById('c04_datadisrecurso');
+        const conta = document.getElementById('c04_contabancaria');
+        const nome = document.getElementById('c04_nomeconta');
+
+        if (!esfera || !data || !conta || !nome) return;
+
+        const isMunicipal = esfera.value === 'municipal';
+
+        data.required = !isMunicipal;
+        data.setAttribute('data-validate-required', isMunicipal ? 'false' : 'true');
+
+        conta.required = !isMunicipal;
+        nome.required = !isMunicipal;
+
+        conta.setAttribute('data-validate-required', isMunicipal ? 'false' : 'true');
+        conta.setAttribute('data-validate-minlength', isMunicipal ? '0' : '1');
+        conta.setAttribute('data-validate-no-special-chars', isMunicipal ? 'false' : 'true');
+        conta.setAttribute('data-validate-integer', isMunicipal ? 'false' : 'true');
+
+        nome.setAttribute('data-validate-required', isMunicipal ? 'false' : 'true');
+        nome.setAttribute('data-validate-minlength', isMunicipal ? '0' : '1');
+
+        if (isMunicipal) {
+            data.classList.remove('is-invalid');
+            conta.classList.remove('is-invalid');
+            nome.classList.remove('is-invalid');
+        }
+    }
+
+    function pesquisaCgm(mostra, num, nome) 
+    {
         numCampo = num;
         nomeCampo = nome;
         if (mostra == true) {
@@ -1104,7 +1342,8 @@ db_postmemory($HTTP_POST_VARS);
         }
     }
 
-    function carregaCgmAncora(cod, desc) {
+    function carregaCgmAncora(cod, desc) 
+    {
 
         document.getElementById(numCampo).value = cod;
         document.getElementById(nomeCampo).value = desc;
@@ -1112,7 +1351,8 @@ db_postmemory($HTTP_POST_VARS);
         db_iframe_cgm.hide();
     }
 
-    function carregaCgm(erro, chave) {
+    function carregaCgm(erro, chave) 
+    {
         document.getElementById(nomeCampo).value = chave;
 
         if (erro == true) {
@@ -1126,7 +1366,85 @@ db_postmemory($HTTP_POST_VARS);
         }
     }
 
-    function pesquisaConta(lMostra) {
+    function pesquisaGestor(mostra) 
+    {
+        if (mostra == true) {
+            let sUrl = 'func_cgm_view.php?funcao_js=parent.carregaGestorAncora|z01_numcgm|z01_nome';
+            if (typeof db_iframe_gestor != 'undefined') {
+                db_iframe_gestor.jan.location.href = sUrl;
+                db_iframe_gestor.setAltura("100%");
+                db_iframe_gestor.setLargura("100%");
+                db_iframe_gestor.setPosX("0");
+                db_iframe_gestor.setPosY("0");
+                db_iframe_gestor.setCorFundoTitulo('#316648');
+                db_iframe_gestor.show();
+                return false;
+            }
+
+            let frame = js_OpenJanelaIframe(
+                '',
+                'db_iframe_gestor',
+                sUrl,
+                'Pesquisa',
+                false,
+                '0',
+                '1'
+            );
+
+            if (frame) {
+                frame.setAltura("100%");
+                frame.setLargura("100%");
+                frame.setPosX("0");
+                frame.setPosY("0");
+                frame.hide();
+                frame.setCorFundoTitulo('#316648');
+                db_iframe_gestor.show();
+            }
+        } else {
+
+            numcgm = document.getElementById('c04_gestorresponsavel').value;
+            if (numcgm != '') {
+
+                js_OpenJanelaIframe(
+                    '',
+                    'db_iframe_gestor',
+                    'func_cgm_view.php?pesquisa_chave=' + numcgm + '&funcao_js=parent.carregaGestor',
+                    'Pesquisa', false
+                );
+
+            } else {
+                document.getElementById('c04_gestorresponsavel').value = "";
+                document.getElementById('c04_nomegestor').value = "";
+            }
+        }
+    }
+
+    function carregaGestorAncora(cod, desc) 
+    {
+
+        document.getElementById('c04_gestorresponsavel').value = cod;
+        document.getElementById('c04_nomegestor').value = desc;
+        validateChangeInteger('c04_gestorresponsavel')
+        db_iframe_gestor.hide();
+    }
+
+    function carregaGestor(erro, chave) 
+    {
+        document.getElementById('c04_nomegestor').value = chave;
+
+        if (erro == true) {
+            document.getElementById('c04_gestorresponsavel').value = "";
+            document.getElementById('c04_nomegestor').value = "";
+            Swal.fire({
+                icon: 'warning',
+                title: 'Atenção!',
+                text: 'Gestor Responsáve não encontrado!',
+            });
+        }
+    }
+
+    function pesquisaConta(lMostra) 
+    {
 
         var sFuncao = 'funcao_js=parent.carregaContaAncora|k13_reduz|k13_descr|c61_codigo|db83_conta|db83_codigoopcredito|db83_tipoconta';
         var sPesquisa = 'func_saltesrecurso.php?recurso=0&' + sFuncao + '&data_limite=<?= date("Y-m-d", db_getsession("DB_datausu")) ?>'
@@ -1143,13 +1461,15 @@ db_postmemory($HTTP_POST_VARS);
         js_OpenJanelaIframe('', 'db_iframe_saltes', sPesquisa + '&data_limite=<?= date("Y-m-d", db_getsession("DB_datausu")) ?>', 'Pesquisa', lMostra);
     }
 
-    function carregaContaAncora(iReduzConta, sDescricao, iCodigoRecurso, idb_conta, idb83_codigoopcredito, db83_tipoconta) {
+    function carregaContaAncora(iReduzConta, sDescricao, iCodigoRecurso, idb_conta, idb83_codigoopcredito, db83_tipoconta) 
+    {
         $('c04_contabancaria').value = iReduzConta;
         $('c04_nomeconta').value = sDescricao;
         db_iframe_saltes.hide();
     }
 
-    function carregaConta(iCodigoConta, sDescricao, iCodigoRecurso, idb83_codigoopcredito, db83_tipoconta, lErro) {
+    function carregaConta(iCodigoConta, sDescricao, iCodigoRecurso, idb83_codigoopcredito, db83_tipoconta, lErro) 
+    {
 
         $('c04_nomeconta').value = sDescricao;
         if (lErro) {
@@ -1162,34 +1482,36 @@ db_postmemory($HTTP_POST_VARS);
             });
             return false;
         }
-        
+
     }
 
-    function pesquisaConvenio(lMostra) {
+    function pesquisaConvenio(lMostra) 
+    {
 
         var sFuncao = 'funcao_js=parent.carregaConvenioAncora|c206_sequencial|c206_objetoconvenio';
-        var sPesquisa = 'func_convconvenios.php?' + sFuncao;
+        var sPesquisa = 'func_conveniosemendas.php?' + sFuncao + '&data_limite=<?= date("Y-m-d", db_getsession("DB_datausu")) ?>';
 
         if (!lMostra) {
             if ($F('c04_convenio') == '') {
                 $('c04_nomeconvenio').value = '';
             } else {
                 sFuncao = 'funcao_js=parent.carregaConvenio';
-                sPesquisa = 'func_convconvenios.php?pesquisa_chave=' + $('c04_convenio').value + '&' + sFuncao + '&data_limite=<?= date("Y-m-d", db_getsession("DB_datausu")) ?>'
+                sPesquisa = 'func_conveniosemendas.php?pesquisa_chave=' + $('c04_convenio').value + '&' + sFuncao + '&data_limite=<?= date("Y-m-d", db_getsession("DB_datausu")) ?>'
             }
         }
 
         js_OpenJanelaIframe('', 'db_iframe_convenio', sPesquisa, 'Pesquisa', lMostra);
     }
 
-    function carregaConvenioAncora(iCodigoConvenio, sDescricao) {
+    function carregaConvenioAncora(iCodigoConvenio, sDescricao) 
+    {
         $('c04_convenio').value = iCodigoConvenio;
         $('c04_nomeconvenio').value = sDescricao;
         db_iframe_convenio.hide();
     }
 
-    function carregaConvenio(sDescricao,lErro) {
-
+    function carregaConvenio(sDescricao, lErro) 
+    {
         $('c04_nomeconvenio').value = sDescricao;
         if (lErro) {
             $('c04_convenio').value = '';
@@ -1201,10 +1523,10 @@ db_postmemory($HTTP_POST_VARS);
             });
             return false;
         }
-        
     }
 
-    function getFuncaoObjeto(c04_funcao = null, triggerChange = false) {
+    function getFuncaoObjeto(c04_funcao = null, triggerChange = false) 
+    {
 
         const selectFuncaoObjeto = document.getElementById('c04_funcao');
         if (!selectFuncaoObjeto) {
@@ -1212,13 +1534,15 @@ db_postmemory($HTTP_POST_VARS);
             return;
         }
 
-        let oParam = { exec: 'listagemFuncaoObjeto' };
+        let oParam = {
+            exec: 'listagemFuncaoObjeto'
+        };
 
         new Ajax.Request(url, {
             method: 'post',
             asynchronous: true,
             parameters: 'json=' + encodeURIComponent(JSON.stringify(oParam)),
-            onComplete: function (oAjax) {
+            onComplete: function(oAjax) {
 
                 const oRetorno = JSON.parse(oAjax.responseText);
 
@@ -1238,7 +1562,7 @@ db_postmemory($HTTP_POST_VARS);
 
                     const option = document.createElement('option');
                     option.value = item.o52_funcao;
-                    option.text  = item.o52_funcao + ' - ' + item.o52_descr;
+                    option.text = item.o52_funcao + ' - ' + item.o52_descr;
 
                     if (
                         c04_funcao !== null &&
@@ -1259,7 +1583,8 @@ db_postmemory($HTTP_POST_VARS);
         });
     }
 
-    function getSubFuncaoObjeto(c04_subfuncao = null, triggerChange = false) {
+    function getSubFuncaoObjeto(c04_subfuncao = null, triggerChange = false) 
+    {
 
         const selectSubFuncaoObjeto = document.getElementById('c04_subfuncao');
         if (!selectSubFuncaoObjeto) {
@@ -1267,13 +1592,15 @@ db_postmemory($HTTP_POST_VARS);
             return;
         }
 
-        let oParam = { exec: 'listagemSubFuncaoObjeto' };
+        let oParam = {
+            exec: 'listagemSubFuncaoObjeto'
+        };
 
         new Ajax.Request(url, {
             method: 'post',
             asynchronous: true,
             parameters: 'json=' + encodeURIComponent(JSON.stringify(oParam)),
-            onComplete: function (oAjax) {
+            onComplete: function(oAjax) {
 
                 const oRetorno = JSON.parse(oAjax.responseText);
 
@@ -1293,7 +1620,7 @@ db_postmemory($HTTP_POST_VARS);
 
                     const option = document.createElement('option');
                     option.value = item.o53_subfuncao;
-                    option.text  = item.o53_subfuncao + ' - ' + item.o53_descr;
+                    option.text = item.o53_subfuncao + ' - ' + item.o53_descr;
 
                     if (
                         c04_subfuncao !== null &&
@@ -1314,7 +1641,8 @@ db_postmemory($HTTP_POST_VARS);
         });
     }
 
-    function validateChangeInteger(id, integer = true) {
+    function validateChangeInteger(id, integer = true) 
+    {
         const inputElement = document.getElementById(id);
 
         if (!inputElement) return false;
@@ -1332,7 +1660,8 @@ db_postmemory($HTTP_POST_VARS);
         return true;
     }
 
-    function validateChange(id, value = true) {
+    function validateChange(id, value = true) 
+    {
         const inputElement = document.getElementById(id);
 
         if (!inputElement) return false;
@@ -1347,284 +1676,316 @@ db_postmemory($HTTP_POST_VARS);
         return true;
     }
 
-    if (btnSalvar != null) {
+    if (btnSalvar) {
         btnSalvar.addEventListener('click', function(e) {
             e.preventDefault();
-            const formData = serializarFormulario(document.getElementById('frmEmendasParlamentares'));
-            const isValid = validator.validate();
-            if (!isValid) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Preencha todos os campos corretamente.',
-                });
-                return false;
+
+            if (!validator.validate()) {
+                Swal.fire('Atenção!', 'Preencha todos os campos corretamente.', 'warning');
+                return;
             }
 
             Swal.fire({
-                title: 'Aguarde...',
-                text: 'Estamos processando sua solicitação.',
+                title: 'Salvando...',
                 allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
+                didOpen: () => Swal.showLoading()
             });
 
-            let obj = JSON.parse(formData);
-            obj.exec = 'salvarEmenda';
+            const formData = new FormData(frmEmendasParlamentares);
+            formData.append('exec', 'salvarEmenda');
+            formData.append('codigo', '');
 
-            let oAjax = new Ajax.Request(
-                url, {
-                    method: 'post',
-                    parameters: 'json=' + JSON.stringify(obj),
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
-                        if (oRetorno.status == 200) {
+            fetch(url, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(ret => {
 
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Sucesso!',
-                                text: 'Emenda Parlamentar salva com sucesso!',
-                                confirmButtonText: 'OK'
-                            }).then(() => {
+                    if (ret.status !== 200) throw ret;
 
-                                const currentUrl = new URL(window.location.href);
-                                currentUrl.searchParams.set(
-                                    'c04_codigo',
-                                    oRetorno.data.c04_codigo // atenção ao nome correto
-                                );
+                    document.getElementById('c04_codigo').value = ret.data.data.c04_codigo;
 
-                                window.location.href = currentUrl.toString(); // recarrega com parâmetro
-                            });
-
-                            return false;
-                        }
-
-                        if (oRetorno.status == 400) {
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Atenção!',
-                                html: oRetorno.message,
-                            });
-                            return false;
-                        }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro!',
-                            html: oRetorno.message,
-                        });
-                    }
-                }
-            );
-
+                    ativarModoEdicao();
+                    
+                    atualizarUIAnexo('plano', ret.data.data.c04_planotrabalho_nome);
+                    atualizarUIAnexo('relatorio', ret.data.data.c04_relatoriogestaorecursos_nome);
+                    Swal.fire('Sucesso!', 'Emenda salva com sucesso!', 'success');
+  
+                })
+                .catch(err => {
+                    Swal.fire('Erro!', err.message || 'Erro ao salvar.', 'error');
+                });
         });
     }
 
-    if (btnAtualizar != null) {
+    if (btnAtualizar) {
         btnAtualizar.addEventListener('click', function(e) {
             e.preventDefault();
-            const formData = serializarFormulario(document.getElementById('frmEmendasParlamentares'));
-            const isValid = validator.validate();
-            if (!isValid) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Atenção!',
-                    text: 'Preencha todos os campos corretamente.',
-                });
-                return false;
+
+            if (!validator.validate()) {
+                Swal.fire('Atenção!', 'Preencha todos os campos corretamente.', 'warning');
+                return;
             }
 
             Swal.fire({
-                title: 'Aguarde...',
-                text: 'Estamos processando sua solicitação.',
+                title: 'Atualizando...',
                 allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
+                didOpen: () => Swal.showLoading()
             });
-            new Ajax.Request(
-                url, {
-                    method: 'post',
-                    parameters: 'json=' + formData,
-                    onComplete: (oAjax) => {
-                        let oRetorno = JSON.parse(oAjax.responseText);
 
-                        if (oRetorno.status == 200) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Sucesso!',
-                                text: 'Emenda Parlamentar salva com sucesso!',
-                            });
+            const formData = new FormData(frmEmendasParlamentares);
+            formData.append('exec', 'salvarEmenda');
+            formData.append('codigo', getCodigo());
 
-                            let currentUrl = new URL(window.location.href);
-                            parent.loadingLicitacoes();
-                            currentUrl.searchParams.set('c04_codigo', oRetorno.data.licitacao.c04_codigo);
-                            window.location.href = currentUrl.toString();
-                            return false;
-                        }
+            fetch(url, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(ret => {
 
-                        if (oRetorno.status == 400) {
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Atenção!',
-                                html: oRetorno.message,
-                            });
-                            return false;
-                        }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro!',
-                            html: oRetorno.message,
-                        });
-                    }
-                }
-            );
+                    if (ret.status !== 200) throw ret;
+                    getParam();
+                    Swal.fire('Sucesso!', 'Emenda alterada com sucesso!', 'success');
+                   
+                })
+                .catch(err => {
+                    Swal.fire('Erro!', err.message || 'Erro ao atualizar.', 'error');
+                });
         });
     }
 
     if (btnCancelar != null) {
         btnCancelar.addEventListener('click', function(e) {
             e.preventDefault();
-            parent.closeLicitacao(false);
+            cancelarEmenda();
             return false;
         });
     }
 
-    function init() {
-        getFuncaoObjeto();
-        getSubFuncaoObjeto();
+    function cancelarEmenda() 
+    {
+
+        Swal.fire({
+            title: 'Cancelar edição?',
+            text: 'As alterações não salvas serão perdidas.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sim, cancelar',
+            cancelButtonText: 'Continuar editando'
+        }).then((result) => {
+
+            if (!result.isConfirmed) {
+                return;
+            }
+            parent.db_iframe_emendas_edit.hide();
+            parent.EmendasParlamentares();
+            
+        });
     }
 
-    function loadEdit() {
+    function init() 
+    {
+        getFuncaoObjeto();
+        getSubFuncaoObjeto();
+        Swal.close();
+    }
+
+    function initCronogramaEventos() 
+    {
+
+        const inicio = document.getElementById('c04_cronograma_inicio');
+        const fim = document.getElementById('c04_cronograma_fim');
+
+        if (!inicio || !fim) return;
+
+        inicio.addEventListener('change', calcularMesesCronograma);
+        fim.addEventListener('change', calcularMesesCronograma);
+    }
+
+    function calcularMesesCronograma() 
+    {
+
+        const inicio = document.getElementById('c04_cronograma_inicio');
+        const fim = document.getElementById('c04_cronograma_fim');
+        const meses = document.getElementById('c04_cronograma_meses');
+
+        if (!inicio || !fim || !meses) return;
+
+        function parseDateLocal(value) {
+            const [ano, mes, dia] = value.split('-').map(Number);
+            return new Date(ano, mes - 1, dia);
+        }
+
+        if (!inicio.value || !fim.value) {
+            meses.value = '';
+            return;
+        }
+
+        const dataInicio = parseDateLocal(inicio.value);
+        const dataFim = parseDateLocal(fim.value);
+
+        if (dataFim < dataInicio) {
+            meses.value = '';
+            fim.value = '';
+            Swal.fire({
+                icon: 'warning',
+                title: 'Atenção!',
+                text: 'Data Início deve ser menor que Data Término.',
+            });
+            return;
+        }
+
+        const inicioMes = new Date(
+            dataInicio.getFullYear(),
+            dataInicio.getMonth(),
+            1
+        );
+
+        const fimMes = new Date(
+            dataFim.getFullYear(),
+            dataFim.getMonth(),
+            1
+        );
+
+        const totalMeses =
+            (fimMes.getFullYear() - inicioMes.getFullYear()) * 12 +
+            (fimMes.getMonth() - inicioMes.getMonth()) +
+            1;
+
+        meses.value = totalMeses + ' meses';
+    }
+
+    function loadEdit() 
+    {
         let oParam = {};
-        oParam.exec = 'getLicitacaoByCodigo';
-        oParam.c04_codigo = c04_codigo;
+        oParam.exec = 'buscarEmendaParlamentar';
+        oParam.c04_codigo = getCodigo();
         new Ajax.Request(
             url, {
                 method: 'post',
                 parameters: 'json=' + Object.toJSON(oParam),
                 onComplete: async function(oAjax) {
                     let oRetorno = JSON.parse(oAjax.responseText);
-                    let licitacao = oRetorno.data.licitacao;
+                    Swal.close();
+                    let emendas = oRetorno.data; // array
+                    let emenda = emendas[0];
 
-                 
+                    document.getElementById('c04_anoemenda').value = emenda.c04_anoemenda;
+                    document.getElementById('c04_parlamentarproponente').value = emenda.c04_parlamentarproponente;
+                    document.getElementById('c04_identificacaoemenda').value = emenda.c04_identificacaoemenda;
+                    document.getElementById('c04_esfera').value = emenda.c04_esfera;
+                    document.getElementById('c04_tipoemenda').value = emenda.c04_tipoemenda;
+                    document.getElementById('c04_formarepasse').value = emenda.c04_formarepasse;
+                    document.getElementById('c04_funcao').value = emenda.c04_funcao;
+                    document.getElementById('c04_subfuncao').value = emenda.c04_subfuncao;
+                    document.getElementById('c04_gruponatdespesa').value = emenda.c04_gruponatdespesa;
+                    document.getElementById('c04_objetodespesa').value = emenda.c04_objetodespesa;
+                    document.getElementById('c04_valoralocado').value = emenda.c04_valoralocado;
+                    document.getElementById('c04_datadisrecurso').value = emenda.c04_datadisrecurso;
+                    document.getElementById('c04_contabancaria').value = emenda.c04_contabancaria;
+                    document.getElementById('c04_cronograma_inicio').value = emenda.c04_cronograma_inicio;
+                    document.getElementById('c04_cronograma_fim').value = emenda.c04_cronograma_fim;
+                    document.getElementById('c04_orgaoentidadeexecutora').value = emenda.c04_orgaoentidadeexecutora;
+                    document.getElementById('c04_localidadebeneficiada').value = emenda.c04_localidadebeneficiada;
+                    document.getElementById('c04_recebedor').value = emenda.c04_recebedor;
+                    document.getElementById('c04_gestorresponsavel').value = emenda.c04_gestorresponsavel;
+                    document.getElementById('c04_anuenciaprevsus').value = emenda.c04_anuenciaprevsus;
+                    document.getElementById('c04_convenio').value = emenda.c04_convenio;
+                    document.getElementById('c04_calamidadepublica').value = emenda.c04_calamidadepublica;
 
-                    document.getElementById('c04_codigo').value = licitacao.c04_codigo;
-                    document.getElementById('l20_codepartamento').value = licitacao.l20_codepartamento;
-                    document.getElementById('l20_descricaodep').value = licitacao.l20_descricaodep;
-                    document.getElementById('respAutocodigo').value = licitacao.respAutocodigo;
-                    document.getElementById('respAutonome').value = licitacao.respAutonome;
-                    document.getElementById('respEditalcodigo').value = licitacao.respEditalcodigo;
-                    document.getElementById('respEditalnome').value = licitacao.respEditalnome;
-                    document.getElementById('l20_leidalicitacao').value = licitacao.l20_leidalicitacao;
+                    aplicarRegraEsfera();
+                    getFuncaoObjeto(emenda.c04_funcao);
+                    getSubFuncaoObjeto(emenda.c04_subfuncao);
+                    if (emenda.c04_contabancaria)
+                        pesquisaConta(false);
+                    if (emenda.c04_convenio)
+                        pesquisaConvenio(false)
+                    if (emenda.c04_recebedor)
+                        pesquisaCgm(false, 'c04_recebedor', 'c04_nome');
+                    if (emenda.c04_gestorresponsavel)
+                        pesquisaGestor(false, 'c04_gestorresponsavel', 'c04_nomegestor');
+                    calcularMesesCronograma();
 
-                    document.getElementById('l20_edital').value = licitacao.l20_edital;
-                    document.getElementById('l20_numero').value = licitacao.l20_numero;
-                    document.getElementById('l20_nroedital').value = licitacao.l20_nroedital;
+                    if (emenda.c04_planotrabalho_nome) {
 
-                
+                        document.getElementById('info-plano').textContent =
+                            'Arquivo atual: ' + emenda.c04_planotrabalho_nome;
 
-                    document.getElementById('l20_execucaoentrega').value = licitacao.l20_execucaoentrega;
-                    document.getElementById('l20_diames').value = licitacao.l20_diames;
-                    document.getElementById('l20_numeroconvidado').value = licitacao.l20_numeroconvidado;
+                        document.getElementById('info-plano').style.display = 'block';
+                        document.querySelector('[data-tipo="plano"].btn-ver-anexo').style.display = 'inline-flex';
+                        document.querySelector('[data-tipo="plano"].btn-remover-anexo').style.display = 'inline';
+                    }
 
-                    document.getElementById('respObrascodigo').value = licitacao.respObrascodigo;
-                    document.getElementById('respObrasnome').value = licitacao.respObrasnome;
+                    if (emenda.c04_relatoriogestaorecursos_nome) {
 
-                    document.getElementById('l20_equipepregao').value = licitacao.l45_sequencial;
-                    document.getElementById('l20_codepartamentodesc').value = licitacao.l45_tipo;
+                        document.getElementById('info-relatorio').textContent =
+                            'Arquivo atual: ' + emenda.c04_relatoriogestaorecursos_nome;
 
-                    document.getElementById('respConducodigo').value = licitacao.respConducaocodigo;
-                    document.getElementById('respConducodigonome').value = licitacao.respConducaonome;
+                        document.getElementById('info-relatorio').style.display = 'block';
+                        document.querySelector('[data-tipo="relatorio"].btn-ver-anexo').style.display = 'inline-flex';
+                        document.querySelector('[data-tipo="relatorio"].btn-remover-anexo').style.display = 'inline';
 
-           
-
-                    document.getElementById('lprocsis').value = (licitacao.l34_protprocessodescr != null) ? 's' : 'n';
-
-                    document.getElementById('l20_procadmin').value = licitacao.l20_procadmin;
-
-                    document.getElementById('l34_protprocesso').value = licitacao.p58_numero;
-                    document.getElementById('l34_protprocessodescr').value = licitacao.l34_protprocessodescr;
-
-                    document.getElementById('l20_datacria').value = licitacao.l20_datacria;
-                    document.getElementById('l20_horacria').value = licitacao.l20_horacria;
-                    document.getElementById('l20_dataaberproposta').value = licitacao.l20_dataaberproposta;
-                    document.getElementById('l20_horaaberturaprop').value = licitacao.l20_horaaberturaprop;
-                    document.getElementById('l20_dataencproposta').value = licitacao.l20_dataencproposta;
-                    document.getElementById('l20_horaencerramentoprop').value = licitacao.l20_horaencerramentoprop;
-                    document.getElementById('l20_dataaber').value = licitacao.l20_dataaber;
-                    document.getElementById('l20_horaaber').value = licitacao.l20_horaaber;
-
-
-
-                   
-               
-                    document.getElementById('l20_mododisputa').value = licitacao.l20_mododisputa;
-                    document.getElementById('l20_inversaofases').value = licitacao.l20_inversaofases;
-                    document.getElementById('l20_descrcriterio').value = licitacao.l20_descrcriterio;
-
-                    document.getElementById('l20_receita').value = licitacao.l20_receita ? 't' : 'f';
-
-
-
-                  
-
-
-
-                    estadosProxy.licitacao = true
+                    }
                 }
             }
         )
     }
 
-    async function getParam() {
-         init();
-        // Swal.fire({
-        //     title: 'Aguarde...',
-        //     text: 'Estamos processando sua solicitaçãoss.',
-        //     allowOutsideClick: false,
-        //     didOpen: () => {
-        //         Swal.showLoading();
-        //     }
-        // });
+    function abrirAnexo(tipo) 
+    {
+        const formData = new FormData();
+        formData.append('exec', 'abrirAnexoEmenda');
+        formData.append('c04_codigo', getCodigo());
+        formData.append('tipo', tipo);
 
-        let oParam = {};
-        oParam.exec = 'listagemLiclicitaParam';
-        await new Ajax.Request(
-            'lic_dispensasinexigibilidades.RPC.php', {
-                method: 'post',
-                asynchronous: true,
-                parameters: 'json=' + JSON.stringify(oParam),
-                onComplete: function(oAjax) {
-                    let oRetorno = JSON.parse(oAjax.responseText);
-                    oParamNumManual = oRetorno.data;
-
-                    if (oParamNumManual.l12_numeracaomanual) {
-                        inputProcessoLicitatorio.readOnly = false;
-                        inputProcessoLicitatorio.style.backgroundColor = '';
-
-                        inputNumerocao.readOnly = false;
-                        inputNumerocao.style.backgroundColor = '';
-
-                        inputEdital.readOnly = false;
-                        inputEdital.style.backgroundColor = '';
-                    }
-
-                    if (c04_codigo != null && c04_codigo != '') {
-                        loadEdit();
-                    } else {
-                        init();
-                    }
-                }
-            }
-        );
+        fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw new Error();
+                return res.blob();
+            })
+            .then(blob => {
+                const fileURL = URL.createObjectURL(blob);
+                window.open(fileURL, '_blank');
+                setTimeout(() => URL.revokeObjectURL(fileURL), 10000);
+            })
+            .catch(() => {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Atenção!',
+                    text: 'Arquivo não encontrado.'
+                });
+            });
     }
 
-    getParam();
+    async function getParam() 
+    {
 
+        Swal.fire({
+            title: 'Aguarde...',
+            text: 'Estamos processando sua solicitação.',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        const codigo = getCodigo();
+
+        if (codigo) {
+            ativarModoEdicao();
+            loadEdit();
+        } else {
+            ativarModoInclusao();
+            init();
+            Swal.close();
+        }
+    }
+    getParam();
     window.pesquisaCgm = pesquisaCgm;
+    window.pesquisaGestor = pesquisaGestor;
     window.pesquisaConta = pesquisaConta;
     window.pesquisaConvenio = pesquisaConvenio;
     window.carregaCgmAncora = carregaCgmAncora;
