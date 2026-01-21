@@ -409,7 +409,7 @@ if (!DBNumber::isInteger( trim($k03_diasvalidadecertidao))) {
 </table>
 
 <!-- final tributario -->
-    <?php if (isDBSellerUser()) { ?>
+    <?php if (isDBSellerUser() || isSuporteContass()) { ?>
     <fieldset>
         <legend>Integração PIX - Geração QR Code</legend>
         <table style="width: 100%">

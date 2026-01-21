@@ -1,29 +1,4 @@
-<?
-/*
- *     E-cidade Software Público para Gestão Municipal                
- *  Copyright (C) 2014  DBseller Serviços de Informática             
- *                            www.dbseller.com.br                     
- *                         e-cidade@dbseller.com.br                   
- *                                                                    
- *  Este programa é software livre; você pode redistribuí-lo e/ou     
- *  modificá-lo sob os termos da Licença Pública Geral GNU, conforme  
- *  publicada pela Free Software Foundation; tanto a versão 2 da      
- *  Licença como (a seu critério) qualquer versão mais nova.          
- *                                                                    
- *  Este programa e distribuído na expectativa de ser útil, mas SEM   
- *  QUALQUER GARANTIA; sem mesmo a garantia implícita de              
- *  COMERCIALIZAÇÃO ou de ADEQUAÇÃO A QUALQUER PROPÓSITO EM           
- *  PARTICULAR. Consulte a Licença Pública Geral GNU para obter mais  
- *  detalhes.                                                         
- *                                                                    
- *  Você deve ter recebido uma cópia da Licença Pública Geral GNU     
- *  junto com este programa; se não, escreva para a Free Software     
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA          
- *  02111-1307, USA.                                                  
- *  
- *  Cópia da licença no diretório licenca/licenca_en.txt 
- *                                licenca/licenca_pt.txt 
- */
+<?php
 
 require_once ("libs/db_stdlib.php");
 require_once ("libs/db_conecta.php");
@@ -515,18 +490,46 @@ if (isset($oPost->processar)) {
    * casos extremos onde não exista outra alternativa.
    *
    */
-  //Liberação adicional para a prefeitura de Pirapora, usuários 2046 (Renata Cristina Cabral Lopes) - 2050 (Gisele Pereira Cunha)
-  //Liberação adicional para a prefeitura de Buritizeiro, usuário 1193 (Adenilson Gonçalves de Oliveira)
-  $userPirapora = array('2046','2050');
-  $userBuritizeiro = array('1193');
-  if ((db_getsession("DB_id_usuario") == 1) || 
-      ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && in_array(db_getsession("DB_id_usuario"), $userPirapora)) ||
-      ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_BURITIZEIRO && in_array(db_getsession("DB_id_usuario"), $userBuritizeiro))
-    ) {
-      echo "<script> document.form1.processar.disabled = false </script>";    
-    } 
-    else {
-      echo "<script> alert('Rotina bloqueada!') </script>";
+  //Instanciação do DAO através do utilitário padrão
+  $oDaoConfig = db_utils::getDao('db_config');
+
+  //Recuperação do Tipo de Instituição
+  $sSqlTipoInstit = $oDaoConfig->sql_query_tipoinstit(db_getsession("DB_instit"), "db21_tipoinstit");
+  $rsTipoInstit   = $oDaoConfig->sql_record($sSqlTipoInstit);
+
+  //Inicializar a variável de controle para evitar erros de "undefined"
+  $aUsuariosPermitidos = array();
+
+  if ($oDaoConfig->numrows > 0) {
+
+    $oTipoInstit = db_utils::fieldsMemory($rsTipoInstit, 0);
+      
+    //Recuperação das configurações de usuários autorizados
+    $sWhere      = "db21_tipoinstit = {$oTipoInstit->db21_tipoinstit}";
+    $sSqlConfig  = $oDaoConfig->sql_query_file(null, "trib_retornaparcelamentos", null, $sWhere);
+    $rsConfig    = $oDaoConfig->sql_record($sSqlConfig);
+
+    if ($oDaoConfig->numrows > 0) {
+      $oDadosConfig = db_utils::fieldsMemory($rsConfig, 0);
+          
+      // Conversão a string do banco em um array limpo (sem espaços ou valores vazios)
+      $aUsuariosPermitidos = array_filter(explode(",", str_replace(" ", "", $oDadosConfig->trib_retornaparcelamentos)));
+    }
+  }
+
+  //Definição das Regras de Negócio (Legibilidade)
+  $iIdUsuarioLogado = db_getsession("DB_id_usuario");
+  $sLoginUsuario    = db_getsession("DB_login");
+  $isUserDBeller    = ($iIdUsuarioLogado == 1);
+  $isSuporteContass = (stripos($sLoginUsuario, ".contass") !== false);
+  $isUserHabilitado = in_array($iIdUsuarioLogado, $aUsuariosPermitidos);
+
+  //Validação de permissão de acesso ao procedimento
+  if ($isUserDBeller || $isSuporteContass || $isUserHabilitado) {
+    echo "<script> document.form1.processar.disabled = false </script>";    
+  } 
+  else {
+    echo "<script> alert('Rotina bloqueada!') </script>";
   }
 
   db_menu(db_getsession("DB_id_usuario"), db_getsession("DB_modulo"), db_getsession("DB_anousu"), db_getsession("DB_instit"));

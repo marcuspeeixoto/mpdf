@@ -24,6 +24,7 @@
     cursor: pointer;
 }
 
+.input-V1R77.readonly,
 .input-V1R77.disabled {
     background-color: #d1d5db;
     cursor: not-allowed;
@@ -61,6 +62,7 @@
     padding: 0.625rem;
 }
 
+.datepicker-input.readonly,
 .datepicker-input.disabled {
     background-color: #dddddd;
     cursor: not-allowed;

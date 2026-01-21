@@ -414,18 +414,23 @@ class PcPcItemRepository implements PcPcItemRepositoryInterface{
         int $mpc02_depto,
         int $mpc02_catalogo,
         int $mpc02_tproduto,
-        int $mpc02_subgrupo
+        int $mpc02_subgrupo,
+        ?int $mpc02_codele = null
     ){
-        return $this->model
+        $query = $this->model
             ->where('mpc02_codmater', $mpc02_codmater)
             ->where('mpc02_categoria', $mpc02_categoria)
             ->where('mpc02_un', $mpc02_un)
             ->where('mpc02_depto', $mpc02_depto)
             ->where('mpc02_catalogo', $mpc02_catalogo)
             ->where('mpc02_tproduto', $mpc02_tproduto)
-            ->where('mpc02_subgrupo', $mpc02_subgrupo)
-            ->get()
-            ->first();
+            ->where('mpc02_subgrupo', $mpc02_subgrupo);
+
+        if(!empty($mpc02_codele)){
+            $query->where('mpc02_codele', $mpc02_codele);
+        }
+
+        return $query->get()->first();
     }
 
 }

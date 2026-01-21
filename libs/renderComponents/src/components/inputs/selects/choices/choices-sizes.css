@@ -16,3 +16,7 @@
 .simple-choice-lg .choices__list--single {
     padding: 0px !important;
 }
+
+.choices__list--dropdown, .choices__list[aria-expanded]{
+    z-index: 3 !important;
+}

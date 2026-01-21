@@ -1831,22 +1831,22 @@ class ordemPagamento {
       throw new Exception("Erro ao Incluir anulação de Empenho.\n{$clempanulado->erro_msg}");
     }
 
-    $oDaoEmpanuladoItem = db_utils::getDao("empanuladoitem");
-    foreach ($oNota->aItens as $oItem) {
+    // $oDaoEmpanuladoItem = db_utils::getDao("empanuladoitem");
+    // foreach ($oNota->aItens as $oItem) {
 
-      if ($oItem->nTotalDesconto > 0) {
+    //   if ($oItem->nTotalDesconto > 0) {
 
-        $oDaoEmpanuladoItem->e37_empempitem = $oItem->e72_empempitem;
-        $oDaoEmpanuladoItem->e37_empanulado = $clempanulado->e94_codanu;
-        $oDaoEmpanuladoItem->e37_vlranu     = $oItem->nTotalDesconto;
-        $oDaoEmpanuladoItem->e37_qtd        = "0";
-        $oDaoEmpanuladoItem->incluir(null);
+    //     $oDaoEmpanuladoItem->e37_empempitem = $oItem->e72_empempitem;
+    //     $oDaoEmpanuladoItem->e37_empanulado = $clempanulado->e94_codanu;
+    //     $oDaoEmpanuladoItem->e37_vlranu     = $oItem->nTotalDesconto;
+    //     $oDaoEmpanuladoItem->e37_qtd        = "0";
+    //     $oDaoEmpanuladoItem->incluir(null);
 
-        if ($oDaoEmpanuladoItem->erro_status == 0) {
-          throw new Exception("Erro a anular o  item do empenho \n{$oDaoEmpanuladoItem->erro_msg}");
-        }
-      }
-    }
+    //     if ($oDaoEmpanuladoItem->erro_status == 0) {
+    //       throw new Exception("Erro a anular o  item do empenho \n{$oDaoEmpanuladoItem->erro_msg}");
+    //     }
+    //   }
+    // }
 
     /**
      * incluimos os itens na tabela empanuladoite,

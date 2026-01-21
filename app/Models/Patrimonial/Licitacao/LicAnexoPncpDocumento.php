@@ -17,12 +17,15 @@ class LicAnexoPncpDocumento extends LegacyModel
 
     public $incrementing = false;
 
+    protected string $sequenceName = 'licanexopncpdocumento_l216_sequencial_seq';
+
     protected $fillable = [
         'l216_sequencial',
         'l216_licanexospncp',
         'l216_documento',
         'l216_nomedocumento',
         'l216_tipoanexo',
+        'l216_anexo',
     ];
 
 }

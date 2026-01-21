@@ -1,7 +1,4 @@
 <?php
-
-use App\Models\AutorizaUsuarioExcluirPgtoParcial;
-
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 include_once("libs/db_sessoes.php");
@@ -27,10 +24,42 @@ include_once("libs/db_utils.php");
 <body bgcolor="#cccccc" onload="js_pesquisaAbatimento()">
 <br><br>
 <?php
-$AutorizaUsuarioExcluirPgtoParcial = AutorizaUsuarioExcluirPgtoParcial::query()->where ('id_usuario', db_getsession("DB_id_usuario"))->first();
-$idUsuario = $AutorizaUsuarioExcluirPgtoParcial->id_usuario;
+  //Instanciação do DAO através do utilitário padrão
+  $oDaoConfig = db_utils::getDao('db_config');
 
-if (db_getsession("DB_id_usuario") == 1 || (!empty($idUsuario))) {
+  //Recuperação do Tipo de Instituição
+  $sSqlTipoInstit = $oDaoConfig->sql_query_tipoinstit(db_getsession("DB_instit"), "db21_tipoinstit");
+  $rsTipoInstit   = $oDaoConfig->sql_record($sSqlTipoInstit);
+
+  //Inicializar a variável de controle para evitar erros de "undefined"
+  $aUsuariosPermitidos = array();
+
+  if ($oDaoConfig->numrows > 0) {
+
+    $oTipoInstit = db_utils::fieldsMemory($rsTipoInstit, 0);
+      
+    //Recuperação das configurações de usuários autorizados
+    $sWhere      = "db21_tipoinstit = {$oTipoInstit->db21_tipoinstit}";
+    $sSqlConfig  = $oDaoConfig->sql_query_file(null, "trib_excluirpgtoparcial", null, $sWhere);
+    $rsConfig    = $oDaoConfig->sql_record($sSqlConfig);
+
+    if ($oDaoConfig->numrows > 0) {
+      $oDadosConfig = db_utils::fieldsMemory($rsConfig, 0);
+          
+      // Conversão a string do banco em um array limpo (sem espaços ou valores vazios)
+      $aUsuariosPermitidos = array_filter(explode(",", str_replace(" ", "", $oDadosConfig->trib_excluirpgtoparcial)));
+    }
+  }
+
+  //Definição das Regras de Negócio (Legibilidade)
+  $iIdUsuarioLogado = db_getsession("DB_id_usuario");
+  $sLoginUsuario    = db_getsession("DB_login");
+  $isUserDBeller    = ($iIdUsuarioLogado == 1);
+  $isSuporteContass = (stripos($sLoginUsuario, ".contass") !== false);
+  $isUserHabilitado = in_array($iIdUsuarioLogado, $aUsuariosPermitidos);
+
+  //Validação de permissão de acesso ao procedimento
+  if ($isUserDBeller || $isSuporteContass || $isUserHabilitado) {
 ?>
 <div align="center">
 <fieldset style="width: 300px;">

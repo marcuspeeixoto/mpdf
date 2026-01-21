@@ -22,4 +22,20 @@ class OrcElementoRepository implements OrcElementoRepositoryInterface{
             ->first();
     }
 
+    public function searchByTerm($term, $anousu){
+        return $this->model
+                ->select(
+                    'o56_codele as id',
+                    DB::raw("CONCAT(o56_codele , ' - ', substring(o56_elemento, 2,8), ' - ', o56_descr) as name")
+                )
+                ->where('o56_anousu', $anousu)
+                ->where(function($q) use($term){
+                    $q->whereRaw('o56_codele::TEXT ILIKE ?', [$term.'%'])
+                        ->orWhereRaw('substring(o56_elemento, 2,8) ILIKE ?', [$term.'%'])
+                        ->orWhereRaw('o56_descr::TEXT ILIKE ?', [$term.'%']);
+                })
+                ->limit(100)
+                ->get()
+                ->toArray();
+    }
 }

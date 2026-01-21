@@ -174,7 +174,7 @@ class PcPlanoContratacaoService {
                 break;
             }
         }
-
+ 
         if(!empty($return) && in_array($return['status'], [200, 201, 404])){
             $items = $this->pcPlanoContracaoPcItemRepository->findByPlanoContratacao($planoContratacao->mpc01_codigo);
             foreach ($items as $key => $value) {
@@ -207,7 +207,7 @@ class PcPlanoContratacaoService {
     ) {
         $planoContratacao = $this->pcPlanoContratacaoRepository->getPlanoContratacaoByCodigo($mpc01_codigo);
         if(!empty($planoContratacao->mpc01_is_send_pncp)){
-            return ['status' => 400, 'message' => 'Para remover o plano de contratação é necessário realizar a  deleção no PNCP!'];
+            return ['status' => 400, 'message' => 'Para remover o plano de contratação é necessário realizar a deleção no PNCP!'];
         }
 
         $items = $this->pcPlanoContracaoPcItemRepository->findByPlanoContratacao($planoContratacao->mpc01_codigo);
@@ -233,5 +233,4 @@ class PcPlanoContratacaoService {
 
         return !empty($return) ? $return : ['status' => 403, 'message' => 'Erro ao realizar o download.'];
     }
-
 }

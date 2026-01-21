@@ -31,7 +31,13 @@ const DBSELLER_ID = '1';
 
 function isDBSellerUser(): bool
 {
-    return db_getsession("DB_id_usuario") === DBSELLER_ID;
+  return db_getsession("DB_id_usuario") === DBSELLER_ID;
+}
+
+function isSuporteContass(): bool
+{
+  $sLoginUsuario = db_getsession("DB_login");
+  return (stripos($sLoginUsuario, ".contass") !== false);
 }
 
 function savePixSettings(Request $request): void
@@ -63,7 +69,7 @@ if (isset($alterar)) {
         $db_opcao = 2;
         $clnumpref->k03_instit = $instit;
         $clnumpref->alterar($k03_anousu, $instit);
-        if(isDBSellerUser() && isset($k03_ativo_integracao_pix)) {
+        if((isDBSellerUser() || isSuporteContass()) && isset($k03_ativo_integracao_pix)) {
             savePixSettings($request);
         }
         $databaseInstance->commit();

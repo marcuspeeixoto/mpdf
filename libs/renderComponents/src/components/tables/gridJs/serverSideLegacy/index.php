@@ -6,77 +6,77 @@
     $uuid = bin2hex(random_bytes(16));
 
     // Define o ID do componente, utilizando um valor padrão caso não esteja definido nas variáveis do componente.
-    $id = isset($variaveisComponents['id']) 
-        ? $variaveisComponents['id'] 
+    $id = isset($variaveisComponents['id'])
+        ? $variaveisComponents['id']
         : 'server-side-grid';
 
     // Define $multiSelect com o valor de 'multiSelect' ou false se não existir.
-    $multiSelect = isset($variaveisComponents['multiSelect']) 
-        ? $variaveisComponents['multiSelect'] 
+    $multiSelect = isset($variaveisComponents['multiSelect'])
+        ? $variaveisComponents['multiSelect']
         : false;
-    
+
     // Define $rowClick com o valor de 'multiSelect' ou false (possível erro lógico).
-    $rowClick = isset($variaveisComponents['rowClick']) 
-        ? $variaveisComponents['rowClick'] 
+    $rowClick = isset($variaveisComponents['rowClick'])
+        ? $variaveisComponents['rowClick']
         : false;
 
     // Define $rowClickFunction com o valor de 'rowClickFunction' ou false se não existir.
-    $rowClickFunction = isset($variaveisComponents['rowClickFunction']) 
-        ? $variaveisComponents['rowClickFunction'] 
-        : false;
-    
-    // Define $rowDoubleClick com o valor de 'multiSelect' ou false (possível erro lógico).
-    $rowDoubleClick = isset($variaveisComponents['rowDoubleClick']) 
-        ? $variaveisComponents['rowDoubleClick'] 
+    $rowClickFunction = isset($variaveisComponents['rowClickFunction'])
+        ? $variaveisComponents['rowClickFunction']
         : false;
 
-    $loadFunction = isset($variaveisComponents['loadFunction']) 
-        ? $variaveisComponents['loadFunction'] 
+    // Define $rowDoubleClick com o valor de 'multiSelect' ou false (possível erro lógico).
+    $rowDoubleClick = isset($variaveisComponents['rowDoubleClick'])
+        ? $variaveisComponents['rowDoubleClick']
+        : false;
+
+    $loadFunction = isset($variaveisComponents['loadFunction'])
+        ? $variaveisComponents['loadFunction']
         : null;
 
     // Define $rowDoubleClickFunction com o valor de 'rowDoubleClickFunction' ou false se não existir.
-    $rowDoubleClickFunction = isset($variaveisComponents['rowDoubleClickFunction']) 
-        ? $variaveisComponents['rowDoubleClickFunction'] 
+    $rowDoubleClickFunction = isset($variaveisComponents['rowDoubleClickFunction'])
+        ? $variaveisComponents['rowDoubleClickFunction']
         : false;
 
     // Define a classe CSS do componente, com um valor padrão caso não esteja definido.
-    $class = isset($variaveisComponents['class']) 
-        ? $variaveisComponents['class'] 
+    $class = isset($variaveisComponents['class'])
+        ? $variaveisComponents['class']
         : 'grid-container-3b7d7b0517f09';
 
     // Define as colunas do grid. Caso não haja definição, utiliza um array padrão com três elementos "#".
-    $columns = isset($variaveisComponents['columns']) 
-        ? $variaveisComponents['columns'] 
+    $columns = isset($variaveisComponents['columns'])
+        ? $variaveisComponents['columns']
         : ['#', '#', '#'];
 
     // Define a URL da API que será usada pelo grid, com valor padrão vazio.
-    $apiUrl = isset($variaveisComponents['apiUrl']) 
-        ? $variaveisComponents['apiUrl'] 
+    $apiUrl = isset($variaveisComponents['apiUrl'])
+        ? $variaveisComponents['apiUrl']
         : '';
 
     // Define o número de registros por página no grid. O padrão é 10.
-    $perPage = isset($variaveisComponents['perPage']) 
-        ? $variaveisComponents['perPage'] 
+    $perPage = isset($variaveisComponents['perPage'])
+        ? $variaveisComponents['perPage']
         : 10;
 
     // Define se a altura da tabela de listegem será automatica ou limitada
-    $fixedHeight = isset($variaveisComponents['fixedHeight']) 
-        ? $variaveisComponents['fixedHeight'] 
+    $fixedHeight = isset($variaveisComponents['fixedHeight'])
+        ? $variaveisComponents['fixedHeight']
         : '';
 
     // Indica se a funcionalidade de busca está habilitada. O padrão é true (desabilitado).
-    $search = isset($variaveisComponents['search']) 
-        ? $variaveisComponents['search'] 
+    $search = isset($variaveisComponents['search'])
+        ? $variaveisComponents['search']
         : false;
 
     // Indica se a funcionalidade de ordenação está habilitada. O padrão é true (desabilitado).
-    $sort = isset($variaveisComponents['sort']) 
-        ? $variaveisComponents['sort'] 
+    $sort = isset($variaveisComponents['sort'])
+        ? $variaveisComponents['sort']
         : false;
 
     // Indica se a funcionalidade de fixedHeader está habilitada. O padrão é true (desabilitado).
-    $fixedHeader = isset($variaveisComponents['fixedHeader']) 
-        ? $variaveisComponents['fixedHeader'] 
+    $fixedHeader = isset($variaveisComponents['fixedHeader'])
+        ? $variaveisComponents['fixedHeader']
         : false;
 
     // Sanitiza o valor do ID, transformando-o para minúsculas e removendo caracteres não alfanuméricos.
@@ -89,8 +89,8 @@
     $columnsNames = array_column($columns, 'name');
 
     // Define a mensagem exibida quando a tabela está vazia na primeira carga. O padrão é 'Mensagem de teste'.
-    $emptyTableFirstLoadMessage = isset($variaveisComponents['emptyTableFirstLoadMessage']) 
-        ? $variaveisComponents['emptyTableFirstLoadMessage'] 
+    $emptyTableFirstLoadMessage = isset($variaveisComponents['emptyTableFirstLoadMessage'])
+        ? $variaveisComponents['emptyTableFirstLoadMessage']
         : 'Mensagem de teste';
 
     // Inclui o arquivos CSS
@@ -98,7 +98,7 @@
     includeOnceAsset('css', '/libs/renderComponents/src/components/tables/gridJs/mermaid.min.css');
     includeOnceAsset('css', '/libs/renderComponents/src/components/icons/cursor-arrow-rays/cursor-arrow-rays.css');
     includeOnceAsset('css', '/libs/renderComponents/src/components/icons/cursor-arrow-ripple/cursor-arrow-ripple.css');
-    
+
     // Inclui o arquivos JavaScript
     includeOnceAsset('js', '/libs/renderComponents/src/components/tables/gridJs/serverSideLegacy/serverSide.js');
     includeOnceAsset('js', '/libs/renderComponents/src/components/tables/gridJs/gridjs.umd.js');
@@ -153,7 +153,7 @@
                         </span>
                     <?php endif; ?>
                 </div>
-                
+
                 <?php if(!empty($columnsNames)): ?>
                     <!-- Botão de configurações -->
                     <button id="dropdownToggleButton<?=$uuid?>" class="dropdown-settings-button-gridjs-component" type="button">
@@ -163,7 +163,7 @@
 
                         <?= StringHelper::convertToUtf8('Configurações') ?>
                     </button>
-                    
+
                     <!-- Menu dropdown -->
                     <div id="dropdownToggle<?=$uuid?>" class="dropdown-settings-menu-gridjs-component hidden-gridjs-component">
 
@@ -180,7 +180,7 @@
                                 <span class="span-label-search-column-gridjs-component">
                                     Pesquisa por colunas:
                                 </span>
-                                
+
                                 <div id="warningLabelColumn<?=$uuid?>" class="warning-label-search-column-gridjs-component hidden-gridjs-component">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
@@ -202,7 +202,7 @@
 
                                     <?php foreach ($columns as $i => $column): ?>
                                         <option value="<?=$column['name']?>">
-                                            <?php 
+                                            <?php
                                                 if (is_array($column['label']) && isset($column['label']['name'])) {
                                                     echo $column['label']['name'];
                                                 } else {
@@ -228,7 +228,7 @@
                             <div class="accordion-item">
                                 <div class="accordion-header-gridjs-component" onclick="toggleAccordionGridjsComponent(event)">
                                     <span>Visibilidade das Colunas</span>
-                                    
+
                                     <div class="icon-toggle">
                                         <svg class="icon-expand" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -245,11 +245,11 @@
                                         <?php foreach ($columns as $i => $column): ?>
                                             <li>
                                                 <div class="dropdown-item-gridjs-component">
-                                                    <?php 
+                                                    <?php
                                                         $displayLabel = is_array($column['label']) && isset($column['label']['name']) ? $column['label']['name'] : $column['label'];
                                                     ?>
                                                     <input class="checkbox-settings-menu-gridjs-component" id="checkbox-item-<?=$i?>" type="checkbox" data-label="<?=$displayLabel?>" name="gridColumns<?=$uuid?>" value="<?=$column['name']?>" checked>
-                                                    
+
                                                     <label for="checkbox-item-<?=$i?>" class="label-settings-menu-gridjs-component">
                                                         <?=$displayLabel?>
                                                     </label>
@@ -259,12 +259,12 @@
                                     </ul>
                                 </div>
                             </div>
-                    
+
                             <!-- Acordion de coluna com codição e pesquisa -->
                             <div class="accordion-item">
                                 <div class="accordion-header-gridjs-component" onclick="toggleAccordionGridjsComponent(event)">
                                     <span><?= StringHelper::convertToUtf8('Filtragem por Condições') ?></span>
-        
+
                                     <div class="icon-toggle">
                                         <svg class="icon-expand" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -284,7 +284,7 @@
 
                                             <?php foreach ($columns as $i => $column): ?>
                                                 <option value="<?=$column['name']?>">
-                                                    <?php 
+                                                    <?php
                                                     if (is_array($column['label']) && isset($column['label']['name'])) {
                                                         echo $column['label']['name'];
                                                     } else {
@@ -313,7 +313,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
 
@@ -321,7 +321,7 @@
             </div>
         </div>
     </div>
-            
+
     <div id="<?=$id?>"></div>
 </div>
 
@@ -353,25 +353,25 @@
 
     /**
      * Inicializa um componente de tabela Grid.js com configurações personalizadas.
-     * 
+     *
      * Esta função configura e renderiza uma tabela Grid.js usando dados de configuração
      * fornecidos, além de aplicar suporte a ordenação, paginação e seleção de linhas.
-     * 
+     *
      * Funcionalidade:
      * - Ordenação de coluna: Permite ordenação de coluna via servidor, com URLs dinâmicas
      *   construídas com base na coluna e direção de ordenação.
      * - Paginação: Habilita paginação com suporte ao servidor, controlando o número
      *   de resultados exibidos por página e o total de registros.
-     * - Seleção de linha: Adiciona funcionalidade de clique duplo e clique único para 
+     * - Seleção de linha: Adiciona funcionalidade de clique duplo e clique único para
      *   capturar dados da linha e destacar a linha selecionada.
      * - Verificação de carregamento: Reitera o carregamento do Grid.js até o máximo
      *   de 10 segundos, caso ele ainda não esteja disponível, evitando erros de renderização.
-     * 
+     *
      * Eventos:
-     * - 'rowClick': Gerencia a seleção de linha e captura dados para o banco de dados 
+     * - 'rowClick': Gerencia a seleção de linha e captura dados para o banco de dados
      *   no evento de clique duplo.
      */
-    function initializeGrid<?=$uuid?>() 
+    function initializeGrid<?=$uuid?>()
     {
         let elapsedTime = 0;
 
@@ -395,7 +395,7 @@
                     <?= $loadFunction ?>('<?=$uuid?>');
                 }, 2000);
             <?php endif; ?>
-            
+
         } else if (elapsedTime < maxDuration) {
             elapsedTime += checkInterval;
             setTimeout(initializeGrid<?=$uuid?>, checkInterval);
@@ -406,51 +406,51 @@
 
     /**
      * Verifica se a biblioteca Grid.js está disponível no ambiente atual.
-     * 
+     *
      * A função verifica se os objetos `gridjs` e `gridjs.Grid` estão definidos.
-     * Se ambos existirem, isso indica que a biblioteca Grid.js foi carregada 
+     * Se ambos existirem, isso indica que a biblioteca Grid.js foi carregada
      * corretamente e está pronta para uso.
-     * 
+     *
      * @returns {boolean} Retorna `true` se a Grid.js estiver disponível, caso contrário, `false`.
      */
-    function isGridJsAvailable() 
+    function isGridJsAvailable()
     {
         return typeof gridjs !== 'undefined' && typeof gridjs.Grid !== 'undefined';
     }
 
     /**
      * Cria as opções de configuração para um grid utilizando a biblioteca Grid.js.
-     * 
-     * Esta função gera dinamicamente as opções de configuração do grid com base em 
-     * parâmetros fornecidos pelo backend e lógica interna. 
-     * 
+     *
+     * Esta função gera dinamicamente as opções de configuração do grid com base em
+     * parâmetros fornecidos pelo backend e lógica interna.
+     *
      * - As colunas são definidas a partir da variável PHP `$labels`.
      * - Configurações de estilo, pesquisa, redimensionamento, cabeçalho fixo e idioma
      *   também são incluídas.
-     * - Caso uma URL da API seja fornecida, são ativadas opções de servidor, 
-     *   como ordenação, paginação e busca. 
+     * - Caso uma URL da API seja fornecida, são ativadas opções de servidor,
+     *   como ordenação, paginação e busca.
      * - Se nenhuma URL for especificada, um grid vazio é retornado.
-     * 
+     *
      * @returns {object} Objeto contendo as opções configuradas para o grid.
      */
-    function createGridOptions<?=$uuid?>() 
+    function createGridOptions<?=$uuid?>()
     {
         // Recebendo labels do PHP
         let labels = <?=json_encode($labels)?>;
-        
+
         // Filtrando itens vazios ou nulos
         let labelsFilter = labels.filter(item => item !== undefined && item !== null && item !== "");
-        
+
         // Converte para o formato padronizado
         let formattedColumns = formatColumns(labelsFilter)
-        
+
         // Converte para formato Grid.js usando a função convertToGridJsColumns
         const gridColumns = convertToGridJsColumns(formattedColumns);
 
         <?php if($rowClick): ?>
             addCustomColumn(gridColumns);
         <?php endif; ?>
-        
+
         const options = {
             columns: gridColumns,
             search: false,
@@ -458,7 +458,7 @@
             <?= ($sort) ? 'sort: true' : 'sort: false'; ?>,
             language: getLanguageOptions<?=$uuid?>(),
         };
-        
+
         const url = '<?=$apiUrl?>';
 
         if (url.trim()) {
@@ -470,7 +470,7 @@
         } else {
             options.data = [];
         }
-        
+
         return options;
     }
 
@@ -482,7 +482,7 @@
                 console.error("Erro: Parâmetro 'label' é obrigatório para colunas Grid.js");
                 return null;
             }
-            
+
             return {
                 name: col.label,
                 id: col.id || col.label,
@@ -492,7 +492,7 @@
                     // Verificando se a célula contém apenas números para alinhamento automático
                     const isNumeric = typeof cell === 'number' || (typeof cell === 'string' && /^\d+$/.test(cell));
                     const alignment = col.align || (isNumeric ? 'center' : 'left');
-                    
+
                     return gridjs.html(`<span style="display: block; text-align: ${alignment}; width: 100%;">${cell}</span>`);
                 }
             };
@@ -544,33 +544,33 @@
 
     /**
      * Define as opções de idioma para o grid, customizando textos de interface.
-     * 
+     *
      * Esta função retorna um objeto contendo as mensagens traduzidas ou adaptadas
      * para o idioma desejado. As traduções abrangem:
      * - Placeholders e mensagens da barra de busca.
      * - Mensagens de ordenação, incluindo ordem crescente e decrescente.
      * - Mensagens de paginação, como navegação entre páginas e resultados exibidos.
      * - Mensagens para estados de carregamento, erro ou ausência de registros.
-     * 
+     *
      * @returns {object} Objeto com as configurações de idioma para o grid.
      */
-    function getLanguageOptions<?=$uuid?>(customMessages = {}) 
+    function getLanguageOptions<?=$uuid?>(customMessages = {})
     {
         // Definição das mensagens padrão
         const defaultMessages = {
             search: { placeholder: 'Digite uma palavra-chave...' },
             sort: { sortAsc: 'Ordenar coluna em ordem crescente', sortDesc: 'Ordenar coluna em ordem decrescente' },
             pagination: {
-                previous: 'Anterior', 
+                previous: 'Anterior',
                 next: '<?=StringHelper::convertToUtf8('Próximo')?>',
                 navigate: (page, pages) => `Página ${page} de ${pages}`,
-                page: (page) => `Página ${page}`, 
+                page: (page) => `Página ${page}`,
                 showing: 'Exibindo',
-                of: 'de', 
-                to: 'a', 
+                of: 'de',
+                to: 'a',
                 results: 'resultados',
             },
-            loading: 'Carregando...', 
+            loading: 'Carregando...',
             noRecordsFound: '<?= !empty($emptyTableFirstLoadMessage) ? StringHelper::convertToUtf8($emptyTableFirstLoadMessage) : 'Nenhum registro correspondente encontrado'; ?>',
             error: 'Ocorreu um erro ao buscar os dados',
         };
@@ -578,11 +578,11 @@
         // Função para mesclar objetos profundamente
         const mergeDeep = (target, source) => {
             const isObject = obj => obj && typeof obj === 'object' && !Array.isArray(obj);
-            
+
             if (!source) return target;
-            
+
             const output = Object.assign({}, target);
-            
+
             if (isObject(target) && isObject(source)) {
                 Object.keys(source).forEach(key => {
                     if (isObject(source[key])) {
@@ -595,7 +595,7 @@
                     }
                 });
             }
-            
+
             return output;
         };
 
@@ -604,22 +604,22 @@
     }
 
     /**
-     * Define as opções do servidor para o grid, configurando como os dados são 
+     * Define as opções do servidor para o grid, configurando como os dados são
      * obtidos e processados a partir de uma API.
-     * 
+     *
      * Esta função retorna um objeto que contém:
      * - A URL base da API, configurada com um parâmetro adicional `?` para facilitar a adição de query strings.
      * - O método HTTP usado para buscar os dados (neste caso, `GET`).
      * - Uma função `then` que transforma os dados recebidos, convertendo cada item
      *   em um array com os valores das suas propriedades.
-     * - Uma função `total` que extrai o número total de registros a partir da 
+     * - Uma função `total` que extrai o número total de registros a partir da
      *   propriedade `meta.total` da resposta da API.
      * - Uma função `handle` que processa a resposta HTTP, convertendo-a para JSON.
-     * 
+     *
      * @param {string} url - A URL base da API para buscar os dados.
      * @returns {object} Objeto configurado com as opções do servidor para o grid.
      */
-    function getServerOptions<?=$uuid?>(url) 
+    function getServerOptions<?=$uuid?>(url)
     {
         return {
             url: url.includes('?') ? url : url + '?',
@@ -639,7 +639,7 @@
                 const columnsToRemove = dataColumns
                     .map((col, index) => (col.label === "" || col.label === null ? index : -1))
                     .filter(index => index !== -1);
-                
+
                 const columnNamesToRemove = columnsToRemove.map(index => {
                     const fullName = dataColumns[index].name;
                     if (fullName.includes(' as ')) {
@@ -655,7 +655,7 @@
                             filteredItem[key] = item[key];
                         }
                     });
-                    
+
                     return Object.values(filteredItem);
                 });
 
@@ -672,7 +672,7 @@
                             hiddenSpan.setAttribute(`data-${column.name}`, cellValue);
                         }
                     });
-                    
+
                     document.getElementById('auxiliarySpansServerSideLegacy<?=$uuid?>').appendChild(hiddenSpan);
                 });
 
@@ -690,22 +690,22 @@
     }
 
     /**
-     * Define as opções de ordenação para o grid, incluindo suporte para ordenação 
+     * Define as opções de ordenação para o grid, incluindo suporte para ordenação
      * no lado do servidor.
-     * 
+     *
      * Esta função retorna um objeto que configura:
      * - A desativação da ordenação por múltiplas colunas (`multiColumn: false`).
      * - A lógica para a construção da URL de ordenação no servidor:
      *   - Utiliza a primeira coluna selecionada como referência para ordenar.
      *   - Determina a direção (`asc` ou `desc`) com base no valor da propriedade `direction` da coluna.
-     *   - Mapeia o índice da coluna para o nome real da coluna no servidor, usando 
+     *   - Mapeia o índice da coluna para o nome real da coluna no servidor, usando
      *     o objeto PHP `$columnsNames`.
      *   - Adiciona parâmetros `order` (nome da coluna) e `dir` (direção) à URL base.
-     * 
+     *
      * @param {string} url - A URL base usada como ponto de partida para a ordenação.
      * @returns {object} Objeto configurado com as opções de ordenação para o grid.
      */
-    function getSortOptions<?=$uuid?>(url) 
+    function getSortOptions<?=$uuid?>(url)
     {
         return {
             multiColumn: false,
@@ -727,14 +727,14 @@
     /**
      * Define as opções de paginação para o grid, incluindo suporte para paginação
      * no lado do servidor.
-     * 
+     *
      * Esta função retorna um objeto que configura:
      * - Habilitação da paginação (`enabled: true`).
      * - O número de registros exibidos por página, definido pela variável PHP `$perPage`.
      * - Lógica de paginação no servidor, que constrói a URL com os parâmetros de:
      *   - Quantidade de registros por página (`show`).
      *   - Página atual (`page`), ajustada para ser baseada em 1 (padrão do servidor).
-     * 
+     *
      * @param {string} url - A URL base usada como ponto de partida para a paginação.
      * @returns {object} Objeto configurado com as opções de paginação para o grid.
      */
@@ -750,9 +750,9 @@
 
     /**
      * Gerencia a seleção visual da linha clicada na tabela.
-     * 
-     * Mantém o estilo da linha selecionada, adicionando uma classe CSS 
-     * para destacar visualmente a linha. Remove a seleção anterior ao 
+     *
+     * Mantém o estilo da linha selecionada, adicionando uma classe CSS
+     * para destacar visualmente a linha. Remove a seleção anterior ao
      * clicar em uma nova linha.
      */
     function setupRowClickEvent<?=$uuid?>() {
@@ -785,10 +785,10 @@
 
     /**
      * Gerencia cliques únicos e duplos em uma linha da tabela Grid.js.
-     * 
+     *
      * Configura um timeout para detectar cliques duplos em uma linha.
-     * Se um clique duplo for detectado, a função `captureDB` é chamada 
-     * com o elemento da linha clicada. Para cliques únicos, o timeout 
+     * Se um clique duplo for detectado, a função `captureDB` é chamada
+     * com o elemento da linha clicada. Para cliques únicos, o timeout
      * é zerado após 300ms, não realizando nenhuma ação.
      */
     function setupDoubleClickEvent<?=$uuid?>() {
@@ -812,16 +812,17 @@
 
     /**
      * Atualiza o grid existente, recriando sua instância.
-     * 
-     * Esta função é utilizada para reiniciar o grid quando há necessidade de 
+     *
+     * Esta função é utilizada para reiniciar o grid quando há necessidade de
      * atualizar suas configurações ou recarregar seus dados. O processo envolve:
      * - Verificar se a instância do grid (`grid$uuid`) existe.
     * - Destruir a instância atual usando o método `destroy`.
     * - Recriar a instância do grid chamando a função `initializeGrid$uuid`.
-    * 
+    *
     * @returns {void}
     */
-    function refreshGrid<?=$idSanitize?>() 
+   console.log('refreshGrid<?=$idSanitize?>')
+    function refreshGrid<?=$idSanitize?>()
     {
         if (grid<?=$uuid?>) {
             grid<?=$uuid?>.destroy();
@@ -832,7 +833,7 @@
     /**
      * Obtém o valor do código da linha atualmente selecionada.
      *
-     * @returns {string|null} Retorna o valor da célula "codigo" da linha selecionada, 
+     * @returns {string|null} Retorna o valor da célula "codigo" da linha selecionada,
      *                        ou null se nenhuma linha estiver selecionada.
      */
     function getSelectedCodigo() {
@@ -843,7 +844,7 @@
     /**
      * Limpa todos os filtros aplicados no Grid.js e recarrega os dados da tabela
      * a partir da URL original, sem parâmetros de pesquisa ou filtros adicionais.
-     * 
+     *
      * A função redefine a URL do servidor para a URL base, fazendo uma nova requisição
      * ao servidor para buscar os dados sem filtros aplicados. Isso restaura a visualização
      * padrão da tabela.
@@ -894,7 +895,7 @@
                                 filteredItem[key] = item[key];
                             }
                         });
-                        
+
                         return Object.values(filteredItem);
                     });
 
@@ -959,12 +960,12 @@
 
     /**
      * Inicializa um Grid.js dinâmico com configuração de colunas, paginação e ordenação baseada em servidor.
-     * 
+     *
      * @param {string} url - URL da API para carregar os dados do grid.
      * @param {Object} request - Objeto contendo informações de configuração para o grid.
      * @param {Array} request.columns - Array de colunas com propriedades `label` e `name`.
      */
-    function initializeGridjs<?=$idSanitize?>(url, request, noRecordsFoundVar = 'Nenhum registro correspondente encontrado') 
+    function initializeGridjs<?=$idSanitize?>(url, request, noRecordsFoundVar = 'Nenhum registro correspondente encontrado')
     {
         const labels = request.columns.map(col => col.label);
 
@@ -1043,7 +1044,7 @@
                                 filteredItem[key] = item[key];
                             }
                         });
-                        
+
                         return Object.values(filteredItem);
                     });
 
@@ -1110,7 +1111,7 @@
                                         filteredItem[key] = item[key];
                                     }
                                 });
-                                
+
                                 return Object.values(filteredItem);
                             });
 
@@ -1150,20 +1151,20 @@
     }
 
     /**
-     * A função `debounce` implementa uma técnica que limita a quantidade de vezes que uma função pode ser executada em um intervalo de tempo. 
-     * Ela é comumente usada para otimizar eventos de alta frequência, como o `input` de um campo de busca, evitando chamadas excessivas 
+     * A função `debounce` implementa uma técnica que limita a quantidade de vezes que uma função pode ser executada em um intervalo de tempo.
+     * Ela é comumente usada para otimizar eventos de alta frequência, como o `input` de um campo de busca, evitando chamadas excessivas
      * a uma função, especialmente em interações rápidas do usuário.
-     * 
+     *
      * @param {Function} func - A função que será "debounced". A função original que será chamada após o atraso.
      * @param {number} delay - O tempo de atraso (em milissegundos) após a última execução do evento, antes de chamar a função.
-     * 
+     *
      * @returns {Function} - Retorna uma nova função que, quando chamada, cancela qualquer execução pendente e reinicia o timer.
      * Isso garante que `func` só seja chamada após o tempo `delay` de inatividade após a última chamada.
-     * 
+     *
      * Exemplo de uso:
      *     - Usado frequentemente em campos de busca ou ao rolar a página, para reduzir a quantidade de chamadas de API.
      */
-    function debounce<?=$uuid?>(func, delay) 
+    function debounce<?=$uuid?>(func, delay)
     {
         let timeoutId;
         return function (...args) {
@@ -1175,7 +1176,7 @@
     }
 
     /**
-     * Configura a página após o carregamento do DOM para inicializar o Grid.js, 
+     * Configura a página após o carregamento do DOM para inicializar o Grid.js,
      * configurar o menu dropdown e adicionar funcionalidade de busca.
      */
     document.addEventListener('DOMContentLoaded', function() {
@@ -1188,13 +1189,13 @@
              */
             const dropdownToggleButton<?=$uuid?> = document.getElementById("dropdownToggleButton<?=$uuid?>");
             const dropdownToggle<?=$uuid?> = document.getElementById("dropdownToggle<?=$uuid?>");
-        
+
             /**
-             * Gerencia a pesquisa filtrada por coluna no Grid.js, permitindo ao usuário 
+             * Gerencia a pesquisa filtrada por coluna no Grid.js, permitindo ao usuário
              * escolher a coluna para pesquisa e fornecer o termo de busca.
-             * 
-             * - Quando o campo de pesquisa ou a seleção de coluna são alterados, 
-             *   a URL da requisição é atualizada com os parâmetros adequados para 
+             *
+             * - Quando o campo de pesquisa ou a seleção de coluna são alterados,
+             *   a URL da requisição é atualizada com os parâmetros adequados para
              *   filtrar os dados no servidor.
              */
             const selectColumnSearch = document.getElementById("selectColumnSearch<?=$uuid?>");
@@ -1203,10 +1204,10 @@
             <?php if($search): ?>
                 /*
                 * Obtém a referência ao elemento HTML de entrada (input) com o ID "searchInput$uuid".
-                * 
+                *
                 * - O "document.getElementById" é usado para selecionar o elemento HTML pelo seu ID.
-                * - "$uuid" é provavelmente uma variável PHP que está sendo interpolada para 
-                *   gerar um identificador único no lado do servidor. 
+                * - "$uuid" é provavelmente uma variável PHP que está sendo interpolada para
+                *   gerar um identificador único no lado do servidor.
                 */
                 const inputSearch = document.getElementById("searchInput<?=$uuid?>");
             <?php endif; ?>
@@ -1221,7 +1222,7 @@
                 dropdownToggle<?=$uuid?>.classList.toggle("hidden-gridjs-component");
                 event.stopPropagation();
             });
-        
+
             /**
              * Fecha o menu dropdown ao clicar fora dele.
              *
@@ -1242,7 +1243,7 @@
                  * - Captura o valor digitado, atualiza a configuração de URL do Grid.js
                  *   para incluir o termo de busca e força a renderização com novos resultados.
                  */
-                function updateGridWithSearch(event) 
+                function updateGridWithSearch(event)
                 {
                     const searchTerm = inputSearch.value.toLowerCase();
 
@@ -1278,7 +1279,7 @@
                                             filteredItem[key] = item[key];
                                         }
                                     });
-                                    
+
                                     return Object.values(filteredItem);
                                 });
 
@@ -1311,13 +1312,13 @@
             <?php endif; ?>
 
             /**
-             * Atualiza a tabela Grid.js com a URL de busca modificada conforme 
+             * Atualiza a tabela Grid.js com a URL de busca modificada conforme
              * o termo de pesquisa e a coluna selecionada.
-             * 
+             *
              * A URL da requisição será composta pelo termo de pesquisa e pela coluna
              * escolhida, aplicando os filtros no servidor para obter os dados.
              */
-            function updateGridWithColumnSearch() 
+            function updateGridWithColumnSearch()
             {
                 const column = selectColumnSearch.value;
                 const searchTerm = inputColumnSearch.value.toLowerCase();
@@ -1360,7 +1361,7 @@
                                             filteredItem[key] = item[key];
                                         }
                                     });
-                                    
+
                                     return Object.values(filteredItem);
                                 });
 
@@ -1411,7 +1412,7 @@
             function updateGridColumnsWithFilters()
             {
                 const checkboxes = document.querySelectorAll("input[name='gridColumns<?=$uuid?>']:checked");
-                const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(','); 
+                const selectedUriColumns = Array.from(checkboxes).map(checkbox => checkbox.value).join(',');
                 const selectedDataColumns = Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-label'));
 
                 // const labels = request.columns
@@ -1459,7 +1460,7 @@
                                             filteredItem[key] = item[key];
                                         }
                                     });
-                                    
+
                                     return Object.values(filteredItem);
                                 });
 
@@ -1488,7 +1489,7 @@
                             total: data => data.meta.total,
                         }
                     }).forceRender();
-        
+
                     setTimeout(() => {
                         grid<?=$uuid?>.forceRender();
                     }, 50);
@@ -1497,29 +1498,29 @@
 
             /*
              * Adiciona um ouvinte de evento ("input") ao elemento `inputSearch`.
-             * 
-             * - Similar ao exemplo anterior, o evento "input" aciona a execução da função 
-             *   `updateGridWithSearch`, mas com a limitação do debounce para evitar chamadas 
+             *
+             * - Similar ao exemplo anterior, o evento "input" aciona a execução da função
+             *   `updateGridWithSearch`, mas com a limitação do debounce para evitar chamadas
              *   excessivas (também configurado para 300ms).
              */
             <?php if($search): ?>
                 inputSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithSearch, 300));
             <?php endif; ?>
-            
+
             /*
              * Adiciona um ouvinte de evento ("input") ao elemento `inputColumnSearch`.
-             * 
+             *
              * - Quando o usuário digita no campo, o evento "input" é acionado.
              * - A função `debounce$uuid` é chamada para limitar a frequência com que
              *   a função `updateGridWithColumnSearch` é executada (neste caso, a cada 300ms).
-             * - O `$uuid` é uma variável PHP interpolada, garantindo um identificador único 
+             * - O `$uuid` é uma variável PHP interpolada, garantindo um identificador único
              *   para funções relacionadas.
              */
             inputColumnSearch.addEventListener("input", debounce<?=$uuid?>(updateGridWithColumnSearch, 300));
 
             /*
              * Adiciona um ouvinte de evento ("change") ao elemento `selectColumnSearch`.
-             * 
+             *
              * - Diferentemente dos eventos anteriores, este evento é acionado sempre que o usuário
              *   muda a seleção em um elemento `<select>`.
              * - A função `updateGridWithColumnSearch` é chamada diretamente, sem debounce.
@@ -1528,7 +1529,7 @@
 
             /*
              * Seleciona todos os elementos `input` do tipo checkbox com o atributo `name` igual a 'gridColumns$uuid'.
-             * 
+             *
              * - `document.querySelectorAll` retorna todos os elementos que correspondem ao seletor fornecido.
              * - O seletor `"input[name='gridColumns$uuid']"` é usado para encontrar os checkboxes que têm o nome 'gridColumns' seguido de um identificador único `$uuid`.
              * - O `$uuid` é uma variável PHP interpolada que garante que o nome do elemento seja único, evitando conflitos em páginas dinâmicas.
