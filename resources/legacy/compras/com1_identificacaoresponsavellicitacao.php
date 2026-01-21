@@ -150,7 +150,7 @@
 
         <?php $component->render('tables/gridJs/serverSideGrid', [
             'id' => 'LicResponsaveis',
-            'emptyTableFirstLoadMessage' => StringHelper::convertToUtf8('Ops, nenhum responsável encontrado.'),
+            'emptyTableFirstLoadMessage' => 'Ops, nenhum responsável encontrado.',
             'columns' => $columns,
             'apiUrl' => route('datagrid.getLicresp'),
             'perPage' => 10,

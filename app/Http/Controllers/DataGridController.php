@@ -134,10 +134,6 @@ abstract class DataGridController extends Controller
             }
         }
         
-        if ($hasComputed) {
-            $builder = \DB::query()->fromSub($builder, 'base');
-        }
-
         if ($request->has('filter') && !empty($request->query('filter'))) {
             $filters = explode(',', $request->query('filter'));
 
@@ -157,6 +153,10 @@ abstract class DataGridController extends Controller
                     $builder->where($column, '=', $value);
                 }
             }
+        }
+
+        if ($hasComputed) {
+            $builder = \DB::query()->fromSub($builder, 'base');
         }
 
         if ($request->has('search') && !empty($request->query('search'))) {
