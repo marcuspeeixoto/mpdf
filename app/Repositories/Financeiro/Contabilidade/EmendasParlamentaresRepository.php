@@ -8,55 +8,67 @@ class EmendasParlamentaresRepository
 {
     public function create($dados)
     {
-       
-        return EmendaParlamentar::create([
+        $create = [
             'c04_anoemenda'              => $dados->c04_anoemenda,
-            'c04_parlamentarproponente'  => $dados->c04_parlamentarproponente,
-            'c04_identificacaoemenda'    => $dados->c04_identificacaoemenda,
+            'c04_parlamentarproponente'  => !empty($dados->c04_parlamentarproponente)
+                                            ? utf8_decode($dados->c04_parlamentarproponente)
+                                            : null,
+            'c04_identificacaoemenda'    => !empty($dados->c04_identificacaoemenda)
+                                            ? utf8_decode($dados->c04_identificacaoemenda)
+                                            : null,
             'c04_esfera'                 => $dados->c04_esfera,
             'c04_tipoemenda'             => $dados->c04_tipoemenda,
             'c04_formarepasse'           => $dados->c04_formarepasse,
-            'c04_funcao'               => !empty($dados->c04_funcao)
-                                        ? (int) $dados->c04_funcao
-                                        : null,
-            'c04_subfuncao'               => !empty($dados->c04_subfuncao)
-                                        ? (int) $dados->c04_subfuncao
-                                        : null,
+            'c04_funcao'                 => !empty($dados->c04_funcao) ? (int) $dados->c04_funcao : null,
+            'c04_subfuncao'              => !empty($dados->c04_subfuncao) ? (int) $dados->c04_subfuncao : null,
             'c04_gruponatdespesa'        => $dados->c04_gruponatdespesa,
-            'c04_objetodespesa'          => $dados->c04_objetodespesa,
+            'c04_objetodespesa'          => !empty($dados->c04_objetodespesa)
+                                            ? utf8_decode($dados->c04_objetodespesa)
+                                            : null,
             'c04_valoralocado'           => $dados->c04_valoralocado,
-            'c04_datadisrecurso'         => !empty($dados->c04_datadisrecurso)
-                                        ? $dados->c04_datadisrecurso
-                                        : null,
-            'c04_contabancaria'          => !empty($dados->c04_contabancaria)
-                                        ? (int) $dados->c04_contabancaria
-                                        : null,
+            'c04_datadisrecurso'         => !empty($dados->c04_datadisrecurso) ? $dados->c04_datadisrecurso : null,
+            'c04_contabancaria'          => !empty($dados->c04_contabancaria) ? (int) $dados->c04_contabancaria : null,
             'c04_cronograma_inicio'      => $dados->c04_cronograma_inicio,
             'c04_cronograma_fim'         => $dados->c04_cronograma_fim,
-            'c04_orgaoentidadeexecutora' => $dados->c04_orgaoentidadeexecutora,
-            'c04_localidadebeneficiada'  => $dados->c04_localidadebeneficiada,
+            'c04_orgaoentidadeexecutora' => !empty($dados->c04_orgaoentidadeexecutora)
+                                            ? utf8_decode($dados->c04_orgaoentidadeexecutora)
+                                            : null,
+            'c04_localidadebeneficiada'  => !empty($dados->c04_localidadebeneficiada)
+                                            ? utf8_decode($dados->c04_localidadebeneficiada)
+                                            : null,
             'c04_recebedor'              => $dados->c04_recebedor,
             'c04_gestorresponsavel'      => $dados->c04_gestorresponsavel,
             'c04_anuenciaprevsus'        => $dados->c04_anuenciaprevsus,
             'c04_calamidadepublica'      => $dados->c04_calamidadepublica,
-            'c04_convenio'               => !empty($dados->c04_convenio)
-                                        ? (int) $dados->c04_convenio
-                                        : null,
+            'c04_convenio'               => !empty($dados->c04_convenio) ? (int) $dados->c04_convenio : null,
             'c04_planotrabalho'          => $dados->c04_planotrabalho ?? null,
-            'c04_planotrabalho_nome'     => $dados->c04_planotrabalho_nome ?? null,
+            'c04_planotrabalho_nome'     => !empty($dados->c04_planotrabalho_nome)
+                                            ? utf8_decode($dados->c04_planotrabalho_nome)
+                                            : null,
             'c04_relatoriogestaorecursos' => $dados->c04_relatoriogestaorecursos ?? null,
-            'c04_relatoriogestaorecursos_nome' => $dados->c04_relatoriogestaorecursos_nome ?? null,
+            'c04_relatoriogestaorecursos_nome' => !empty($dados->c04_relatoriogestaorecursos_nome)
+                                            ? utf8_decode($dados->c04_relatoriogestaorecursos_nome)
+                                            : null,
             'c04_instit'                 => $dados->c04_instit,
-        ]);
+        ];
+
+        $emenda = EmendaParlamentar::create($create);
+        
+        $emendaArray = array_map(function ($value) {
+            return is_string($value) ? utf8_encode($value) : $value;
+        }, $emenda->toArray());
+
+        return response()->json([$emendaArray]);
     }
+
 
     public function update($dados)
     {
   
         $update = [
             'c04_anoemenda'              => $dados->c04_anoemenda,
-            'c04_parlamentarproponente'  => $dados->c04_parlamentarproponente,
-            'c04_identificacaoemenda'    => $dados->c04_identificacaoemenda,
+            'c04_parlamentarproponente'  => utf8_decode($dados->c04_parlamentarproponente),
+            'c04_identificacaoemenda'    => utf8_decode($dados->c04_identificacaoemenda),
             'c04_esfera'                 => $dados->c04_esfera,
             'c04_tipoemenda'             => $dados->c04_tipoemenda,
             'c04_formarepasse'           => $dados->c04_formarepasse,
@@ -67,7 +79,7 @@ class EmendasParlamentaresRepository
                                         ? (int) $dados->c04_subfuncao
                                         : null,
             'c04_gruponatdespesa'        => $dados->c04_gruponatdespesa,
-            'c04_objetodespesa'          => $dados->c04_objetodespesa,
+            'c04_objetodespesa'          => utf8_decode($dados->c04_objetodespesa),
             'c04_valoralocado'           => $this->normalizarValor($dados->c04_valoralocado),
             'c04_datadisrecurso'         => !empty($dados->c04_datadisrecurso)
                                         ? $dados->c04_datadisrecurso
@@ -77,8 +89,8 @@ class EmendasParlamentaresRepository
                                         : null,
             'c04_cronograma_inicio'      => $dados->c04_cronograma_inicio,
             'c04_cronograma_fim'         => $dados->c04_cronograma_fim,
-            'c04_orgaoentidadeexecutora' => $dados->c04_orgaoentidadeexecutora,
-            'c04_localidadebeneficiada'  => $dados->c04_localidadebeneficiada,
+            'c04_orgaoentidadeexecutora' => utf8_decode($dados->c04_orgaoentidadeexecutora),
+            'c04_localidadebeneficiada'  => utf8_decode($dados->c04_localidadebeneficiada),
             'c04_recebedor'              => $dados->c04_recebedor,
             'c04_gestorresponsavel'      => $dados->c04_gestorresponsavel,
             'c04_anuenciaprevsus'        => $dados->c04_anuenciaprevsus,
@@ -91,12 +103,12 @@ class EmendasParlamentaresRepository
 
         if (isset($dados->c04_planotrabalho_nome) &&!empty($dados->c04_planotrabalho_nome)) {
             $update['c04_planotrabalho']      = $dados->c04_planotrabalho;
-            $update['c04_planotrabalho_nome'] = $dados->c04_planotrabalho_nome;
+            $update['c04_planotrabalho_nome'] = utf8_decode($dados->c04_planotrabalho_nome);
         }
 
         if (isset($dados->c04_relatoriogestaorecursos_nome) && !empty($dados->c04_relatoriogestaorecursos_nome)) {
             $update['c04_relatoriogestaorecursos']      = $dados->c04_relatoriogestaorecursos;
-            $update['c04_relatoriogestaorecursos_nome'] = $dados->c04_relatoriogestaorecursos_nome;
+            $update['c04_relatoriogestaorecursos_nome'] = utf8_decode($dados->c04_relatoriogestaorecursos_nome);
         }
             
         if (!empty($dados->remover_plano) && $dados->remover_plano == 1) {

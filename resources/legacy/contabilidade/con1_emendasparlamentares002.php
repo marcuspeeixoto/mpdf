@@ -1677,7 +1677,7 @@ db_postmemory($HTTP_POST_VARS);
     }
 
     if (btnSalvar) {
-        btnSalvar.addEventListener('click', function(e) {
+        btnSalvar.addEventListener('click', function (e) {
             e.preventDefault();
 
             if (!validator.validate()) {
@@ -1704,20 +1704,27 @@ db_postmemory($HTTP_POST_VARS);
 
                     if (ret.status !== 200) throw ret;
 
-                    document.getElementById('c04_codigo').value = ret.data.data.c04_codigo;
+                    const item = ret?.data?.data?.original?.[0];
+
+                    if (!item) {
+                        throw { message: 'Dados da emenda não retornados.' };
+                    }
+
+                    document.getElementById('c04_codigo').value = item.c04_codigo;
 
                     ativarModoEdicao();
-                    
-                    atualizarUIAnexo('plano', ret.data.data.c04_planotrabalho_nome);
-                    atualizarUIAnexo('relatorio', ret.data.data.c04_relatoriogestaorecursos_nome);
+                    atualizarUIAnexo('plano', item.c04_planotrabalho_nome);
+                    atualizarUIAnexo('relatorio', item.c04_relatoriogestaorecursos_nome);
+
                     Swal.fire('Sucesso!', 'Emenda salva com sucesso!', 'success');
-  
-                })
-                .catch(err => {
-                    Swal.fire('Erro!', err.message || 'Erro ao salvar.', 'error');
-                });
+
+            })
+            .catch(err => {
+                Swal.fire('Erro!', err.message || 'Erro ao salvar.', 'error');
+            });
         });
     }
+
 
     if (btnAtualizar) {
         btnAtualizar.addEventListener('click', function(e) {
