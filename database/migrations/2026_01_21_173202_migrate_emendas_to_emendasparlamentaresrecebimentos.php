@@ -16,6 +16,20 @@ class MigrateEmendasToEmendasparlamentaresrecebimentos extends Migration
     {
         DB::transaction(function () {
 
+            $exists = DB::selectOne("
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = 'recursoshumanos'
+                AND table_name = 'emendasparlamentares'
+            ");
+
+            if ($exists) {
+                DB::statement("
+                    ALTER TABLE recursoshumanos.emendasparlamentares
+                    SET SCHEMA public
+                ");
+            }
+
             $emendas = DB::table('public.emendasparlamentares')->get();
 
             foreach ($emendas as $emenda) {
