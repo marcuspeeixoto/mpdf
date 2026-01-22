@@ -101,50 +101,48 @@ if($clmatordem->numrows > 0) {
 <link href="estilos.css" rel="stylesheet" type="text/css">
 <link href="estilos/grid.style.css" rel="stylesheet" type="text/css">
 <style>
-.semMatmater {
-  background-color: #FFFFCC;
-}
-.fracionado {
- background-color:#eeeee2;
-}
-.teste {white-space: nowrap;overflow:hidden;padding:1px}
+  .semMatmater {
+    background-color: #FFFFCC;
+  }
+  .fracionado {
+  background-color:#eeeee2;
+  }
+  .teste {white-space: nowrap;overflow:hidden;padding:1px}
 </style>
 </head>
 <body bgcolor=#CCCCCC style='margin:1em;'>
-<table width="790" border="0" cellpadding="0" cellspacing="0" >
-<tr>
-<td width="360" height="25">&nbsp;</td>
-<td width="263">&nbsp;</td>
-<td width="25">&nbsp;</td>
-<td width="140">&nbsp;</td>
-</tr>
-</table>
-<center>
-<?
-include("forms/db_frmEntradaOrdemCompra.php");
-?>
-</center>
-<?
-db_menu(db_getsession("DB_id_usuario"),db_getsession("DB_modulo"),db_getsession("DB_anousu"),db_getsession("DB_instit"));
+  <table width="790" border="0" cellpadding="0" cellspacing="0" >
+    <tr>
+      <td width="360" height="25">&nbsp;</td>
+      <td width="263">&nbsp;</td>
+      <td width="25">&nbsp;</td>
+      <td width="140">&nbsp;</td>
+    </tr>
+  </table>
+  <center>
+    <?php include("forms/db_frmEntradaOrdemCompra.php"); ?>
+  </center>
+  <?php
+    db_menu(db_getsession("DB_id_usuario"),db_getsession("DB_modulo"),db_getsession("DB_anousu"),db_getsession("DB_instit"));
 
-if (isset($confirma)){
-  if (strlen($erro_msg)>0){
-    db_msgbox($erro_msg);
-  }
+    if (isset($confirma)){
+      if (strlen($erro_msg)>0){
+        db_msgbox($erro_msg);
+      }
 
-  if($clmatestoque->erro_campo!=""){
-    echo "<script> document.form1.".$clempnota->erro_campo.".style.backgroundColor='#99A9AE';</script>";
-    echo "<script> document.form1.".$clempnota->erro_campo.".focus();</script>";
-  }else{
-    if ($gravanota=="false"){
-      $erro_msg = $clmatestoqueinimei->erro_msg;
-      db_msgbox($erro_msg);
+      if($clmatestoque->erro_campo!=""){
+        echo "<script> document.form1.".$clempnota->erro_campo.".style.backgroundColor='#99A9AE';</script>";
+        echo "<script> document.form1.".$clempnota->erro_campo.".focus();</script>";
+      }else{
+        if ($gravanota=="false"){
+          $erro_msg = $clmatestoqueinimei->erro_msg;
+          db_msgbox($erro_msg);
+        }
+        $sql="delete from matordemitement";
+        $result_deleta=pg_exec($sql);
+        echo"<script>CurrentWindow.corpo.location.href='mat4_entraMaterialNota001.php';</script>";
+      }
     }
-    $sql="delete from matordemitement";
-    $result_deleta=pg_exec($sql);
-    echo"<script>CurrentWindow.corpo.location.href='mat4_entraMaterialNota001.php';</script>";
-  }
-}
-?>
+  ?>
 </body>
 </html>
