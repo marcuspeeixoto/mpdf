@@ -16,16 +16,17 @@ class MigrateEmendasToEmendasparlamentaresrecebimentos extends Migration
     {
         DB::transaction(function () {
 
-            $exists = DB::selectOne("
-                SELECT 1
+            $table = DB::selectOne("
+                SELECT table_schema
                 FROM information_schema.tables
-                WHERE table_schema = 'recursoshumanos'
-                AND table_name = 'emendasparlamentares'
+                WHERE table_name = 'emendasparlamentares'
+                AND table_schema <> 'public'
+                LIMIT 1
             ");
 
-            if ($exists) {
+            if ($table) {
                 DB::statement("
-                    ALTER TABLE recursoshumanos.emendasparlamentares
+                    ALTER TABLE {$table->table_schema}.emendasparlamentares
                     SET SCHEMA public
                 ");
             }
@@ -40,6 +41,10 @@ class MigrateEmendasToEmendasparlamentaresrecebimentos extends Migration
                     ->exists();
 
                 if ($existe) {
+                    continue;
+                }
+
+                if (!property_exists($emenda, 'c04_datadisrecurso')) {
                     continue;
                 }
 
