@@ -818,7 +818,12 @@ switch ($oParam->exec) {
                 
                 $empagemovService->excluiMovimentoTodasTabelas($oMovimento->movimento);
                 
-                $val = $oMovimento->valor_mov == 0 ? $oMovimento->valor_excluido : $oMovimento->valor_mov;
+                $val = $oMovimento->valor_mov;
+              } else if ($oMovimento->configurado !== null && $oMovimento->valor_mov == 0) {
+
+                $empagemovService->excluiMovimentoTodasTabelas($oMovimento->movimento);
+                
+                $val = $oMovimento->valor_excluido;
               } else {
                 $iSaldo = $oMovimento->valor_mov - $oMovimento->valor_excluido;
 
