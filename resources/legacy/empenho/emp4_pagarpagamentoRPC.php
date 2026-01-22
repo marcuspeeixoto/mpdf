@@ -780,7 +780,7 @@ switch ($oParam->exec) {
         DB::beginTransaction();
 
         $aMovimentosRetorno = $conlancamService->excluirPagamento($sPagamentos, $sLancamentos, $iAnoUsu);
-        // dd($aMovimentosRetorno);
+
         if (!$aMovimentosRetorno['status']) throw new \Exception('Dados não encontrados!');
 
           /**
@@ -842,7 +842,7 @@ switch ($oParam->exec) {
                   $empagemovService->atualizar($oMovimento->movimento, $dados);
                 }
               }
-              // dd(1);
+
               if($oMovimento->estorno !== null) continue;
               
               /**
