@@ -2,9 +2,7 @@
 
 function enviaDadosRFid($oParam,$codigobem)
 {
-
   switch ($oParam->exec) {
-
     case 'salvar':
 
       $iDBInstituicao = db_getsession("DB_instit");
@@ -168,8 +166,13 @@ function enviaDadosRFid($oParam,$codigobem)
 
     case 'baixarBem':
         try {
-
             $iDBInstituicao = db_getsession("DB_instit");
+            $dadosApi = obterDadosInstituicao($iDBInstituicao);
+            
+            if ($dadosApi->t59_ativo != 't') {
+              return $dadosApi->t59_ativo;
+            }
+
             $iMotivo = $oParam->iMotivo;
             $dDataBaixa = formatarDataBaixa($oParam->dtBaixa);
             $sObservacao = $oParam->sObservacao;
@@ -181,16 +184,11 @@ function enviaDadosRFid($oParam,$codigobem)
                 throw new RuntimeException('Endpoint da API não configurado');
             }
 
-            $dadosApi = obterDadosInstituicao($iDBInstituicao);
             $placaBem = obterDadosBem($iCodigoBem);
             $motivoBaixa = obterMotivoBaixa($iMotivo);
     
-            if ($dadosApi->t59_ativo != 't') {
-                return $dadosApi->t59_ativo;
-            }
-    
             $token = require("conectaAPI.php");
-
+        
             if (!$token) {
               echo 'alert("Token não encontrado ou inválido. Por favor, gere um novo token.");';
               echo 'return;';
