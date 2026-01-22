@@ -213,20 +213,17 @@ use App\Support\String\StringHelper;
 
         if (!selectElement) return;
 
-        if (selectElement.choicesInstance) {
-            const instance = selectElement.choicesInstance;
-
+        const instance = selectElement.choicesInstance;
+        if (instance) {
             instance.removeActiveItems();
 
-            const found = instance._currentState.choices.find(choice => choice.value == value);
-
-            if (found) {
-                instance.setChoiceByValue(value);
-            } else {
+            try {
+                instance.setChoiceByValue(String(value)); // <-- CORREÇÃO
+            } catch (e) {
                 console.warn(`Valor "${value}" não encontrado nas opções.`);
             }
         } else {
-            selectElement.value = value;
+            selectElement.value = String(value);
         }
     }
 

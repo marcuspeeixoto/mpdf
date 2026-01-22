@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Validation\ValidationException;
 use App\Domain\Patrimonial\Licitacao\Exceptions\LicitarDigitalException;
 use Exception;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
@@ -47,16 +48,23 @@ class Handler extends ExceptionHandler
     {
         if ($exception instanceof LicitarDigitalException) {
             return response()->json([
-                'status' => $exception->getStatus(),
+                'status'  => $exception->getStatus(),
                 'message' => $exception->getMessage(),
-                'errors' => $exception->getErrors()
+                'errors'  => $exception->getErrors()
+            ], 422);
+        }
+
+        if ($exception instanceof ValidationException) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'errors'  => $exception->errors(),
             ], 422);
         }
 
         if ($exception instanceof Exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
-                'errors' => true
+                'errors'  => true
             ], 422);
         }
 

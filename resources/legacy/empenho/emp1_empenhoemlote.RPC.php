@@ -194,6 +194,7 @@ switch($oParam->exec) {
         $sSentenca           = $oParam->sentenca;
         $iTipoDespesa        = $oParam->tipodespesa;
         $iReinfCessao        = $oParam->reinfcessao;
+        $iEmendaImpositiva   = $oParam->emendaimpositiva;
         $iReinfCno           = $oParam->reinfcno;
         $iReinfNumeroCno     = $oParam->reinfnumcno;
         $iReinfPrestacaoServ = $oParam->reinfprestserv;
@@ -587,6 +588,7 @@ switch($oParam->exec) {
                     'emendaparlamentar' => $iEmenda,
                     'tipodespesa'       => $iTipoDespesa,
                     'esferaemendaparlamentar' => $iEsfera,
+                    'emendaimpositiva'  => $iEmendaImpositiva,
                 ];
 
                 $aEmpempenhoStatus = $empempenhoService->inserirEmTransaction($aDados);
@@ -805,25 +807,25 @@ switch($oParam->exec) {
             $sMsgRetorno = "Empenhos emitidos com sucesso!";
             $oRetorno->empenhos = implode(',', $aEmpenhosEmitidos);
         } else if (count($aCredoresEmitidos) > 0 && count($aCredoresNaoEmitidos) > 0){
-            $sMsgRetorno = "Houve falha na emissão de alguns empenhos!\n";
+            $sMsgRetorno = "Houve falha na emissão de alguns empenhos!</br>";
             
             $sCredoresSucesso = implode(', ', $aCredoresEmitidos);
-            $sMsgRetorno .= "Empenhos dos seguintes credores foram emitidos com sucesso: {$sCredoresSucesso}\n";
+            $sMsgRetorno .= "Empenhos dos seguintes credores foram emitidos com sucesso: {$sCredoresSucesso}</br>";
             $oRetorno->empenhos = implode(',', $aEmpenhosEmitidos);
 
             foreach ($aCredoresNaoEmitidos as $iCodErro => $aFalhas) {
                 $sCredoresFalha = implode(', ', $aFalhas);
                 $sMsgErro = $aErroMsg[$iCodErro];
-                $sMsgRetorno .= "{$sMsgErro}: {$sCredoresFalha} \n";
+                $sMsgRetorno .= "{$sMsgErro}: {$sCredoresFalha} </br>";
             }
             $oRetorno->status = 500;
         } else {
-            $sMsgRetorno = "Houve falha na emissão dos empenhos!\n";
+            $sMsgRetorno = "Houve falha na emissão dos empenhos!</br>";
             
             foreach ($aCredoresNaoEmitidos as $iCodErro => $aFalhas) {
                 $sCredoresFalha = implode(', ', $aFalhas);
                 $sMsgErro = $aErroMsg[$iCodErro];
-                $sMsgRetorno .= "{$sMsgErro}: {$sCredoresFalha} \n";
+                $sMsgRetorno .= "{$sMsgErro}: {$sCredoresFalha} </br>";
             }
             $oRetorno->status = 500;
         }

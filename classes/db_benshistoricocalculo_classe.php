@@ -56,6 +56,7 @@ class cl_benshistoricocalculo
   var $t57_processado = 'f';
   var $t57_tipoprocessamento = 0;
   var $t57_ativo = 'f';
+  var $t57_bemmanutencao = null;
   // cria propriedade com as variaveis do arquivo 
   var $campos = "
                  t57_sequencial = int4 = Sequencial 
@@ -68,6 +69,7 @@ class cl_benshistoricocalculo
                  t57_processado = bool = Processado 
                  t57_tipoprocessamento = int4 = Tipo do processamento 
                  t57_ativo = bool = Ativo 
+                 t57_bemmanutencao = int4 = Bem Manuteno
                  ";
   //funcao construtor da classe 
   function cl_benshistoricocalculo()
@@ -220,6 +222,9 @@ class cl_benshistoricocalculo
         $this->t57_sequencial = $t57_sequencial;
       }
     }
+    if($this->t57_bemmanutencao == null || $this->t57_bemmanutencao == ""){
+        $this->t57_bemmanutencao = "null";
+    }
     if (($this->t57_sequencial == null) || ($this->t57_sequencial == "")) {
       $this->erro_sql = " Campo t57_sequencial nao declarado.";
       $this->erro_banco = "Chave Primaria zerada.";
@@ -239,6 +244,7 @@ class cl_benshistoricocalculo
                                       ,t57_processado 
                                       ,t57_tipoprocessamento 
                                       ,t57_ativo 
+                                      ,t57_bemmanutencao
                        )
                 values (
                                 $this->t57_sequencial 
@@ -250,7 +256,8 @@ class cl_benshistoricocalculo
                                ,$this->t57_tipocalculo 
                                ,'$this->t57_processado' 
                                ,$this->t57_tipoprocessamento 
-                               ,'$this->t57_ativo' 
+                               ,'$this->t57_ativo'
+                               ,$this->t57_bemmanutencao
                       )";
     $result = db_query($sql);
 
@@ -446,6 +453,12 @@ class cl_benshistoricocalculo
         return false;
       }
     }
+
+    if (trim($this->t57_bemmanutencao) != "" || isset($GLOBALS["HTTP_POST_VARS"]["t57_bemmanutencao"])) {
+      $sql  .= $virgula . " t57_bemmanutencao = $this->t57_bemmanutencao ";
+      $virgula = ",";
+    }  
+
     $sql .= " where ";
     if ($t57_sequencial != null) {
       $sql .= " t57_sequencial = $this->t57_sequencial";

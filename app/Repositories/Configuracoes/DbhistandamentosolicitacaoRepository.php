@@ -85,26 +85,36 @@ class DbhistandamentosolicitacaoRepository
         return $aAndamentos;
     }
 
-    function getNextVal(){
-        return $this->model->getNextval();
-    }
-
     function save(Dbhistandamentosolicitacao $data){
         $data->save();
         return $data;
     }
-
-    function getLastHistorico($db150_solicitacaoorigem, $db150_departamento){
+            
+    function find(int $db150_sequencial){ 
         return $this->model
-            ->where('db150_solicitacaoorigem', $db150_solicitacaoorigem)
-            ->where('db150_departamento', $db150_departamento)
-            ->orderByDesc('db150_sequencial')
+            ->where('db150_sequencial', $db150_sequencial)
             ->get()
             ->first();
     }
 
     function delete(Dbhistandamentosolicitacao $aData){
         $aData->delete();
+    }
+
+    public function update(int $db150_sequencial, array $data){
+        $oHistorico = $this->model->findOrFail($db150_sequencial);
+        $oHistorico->update($data);
+
+        return $oHistorico;
+    }
+
+    public function getLastHistorico($pc10_numero, $depto){
+        return $this->model
+            ->where('db150_documento', $pc10_numero)
+            ->where('db150_departamento', $depto)
+            ->latest('db150_sequencial')
+            ->get()
+            ->first();
     }
 
 }

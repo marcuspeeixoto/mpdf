@@ -18,18 +18,42 @@ require_once("libs/db_utils.php");
 <body class="body-default" onload="js_tipoprocessamento()">
  <div class="container">
 <?php
+  //Instanciação do DAO através do utilitário padrão
+  $oDaoConfig = db_utils::getDao('db_config');
 
-$oInstit = new Instituicao(db_getsession('DB_instit'));
-$userPirapora = array(2050); // Usuário(s) autorizado(s) - Prefeitura de Pirapora 
-$userCapitaoEneas = array(40);  // Usuário(s) autorizado(s) - Prefeitura de Capitão Enéas
-$userSerranopolis = array(751);  // Usuário(s) autorizado(s) - Prefeitura de Serranópolis de Minas
+  //Recuperação do Tipo de Instituição
+  $sSqlTipoInstit = $oDaoConfig->sql_query_tipoinstit(db_getsession("DB_instit"), "db21_tipoinstit");
+  $rsTipoInstit   = $oDaoConfig->sql_record($sSqlTipoInstit);
 
-if ((db_getsession("DB_id_usuario") == 1) || 
-    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMPIRAPORA && in_array(db_getsession("DB_id_usuario"), $userPirapora)) ||
-    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_PMCAPITAOENEAS && in_array(db_getsession("DB_id_usuario"), $userCapitaoEneas)) || 
-    ($oInstit->getCodigoCliente() == Instituicao::COD_CLI_SERRANOPOLIS_DE_MINAS && in_array(db_getsession("DB_id_usuario"), $userSerranopolis))
-   ) {
+  //Inicializar a variável de controle para evitar erros de "undefined"
+  $aUsuariosPermitidos = array();
 
+  if ($oDaoConfig->numrows > 0) {
+
+    $oTipoInstit = db_utils::fieldsMemory($rsTipoInstit, 0);
+      
+    //Recuperação das configurações de usuários autorizados
+    $sWhere      = "db21_tipoinstit = {$oTipoInstit->db21_tipoinstit}";
+    $sSqlConfig  = $oDaoConfig->sql_query_file(null, "trib_cancelabaixabanco", null, $sWhere);
+    $rsConfig    = $oDaoConfig->sql_record($sSqlConfig);
+
+    if ($oDaoConfig->numrows > 0) {
+      $oDadosConfig = db_utils::fieldsMemory($rsConfig, 0);
+          
+      // Conversão a string do banco em um array limpo (sem espaços ou valores vazios)
+      $aUsuariosPermitidos = array_filter(explode(",", str_replace(" ", "", $oDadosConfig->trib_cancelabaixabanco)));
+    }
+  }
+
+  //Definição das Regras de Negócio (Legibilidade)
+  $iIdUsuarioLogado = db_getsession("DB_id_usuario");
+  $sLoginUsuario    = db_getsession("DB_login");
+  $isUserDBeller    = ($iIdUsuarioLogado == 1);
+  $isSuporteContass = (stripos($sLoginUsuario, ".contass") !== false);
+  $isUserHabilitado = in_array($iIdUsuarioLogado, $aUsuariosPermitidos);
+
+  //Validação de permissão de acesso ao procedimento
+  if ($isUserDBeller || $isSuporteContass || $isUserHabilitado) {
 ?>
   <form name="form1" method="POST">
   <fieldset>

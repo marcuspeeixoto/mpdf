@@ -26,6 +26,7 @@ class PcpcItem extends LegacyModel {
         'mpc02_catalogo',
         'mpc02_tproduto',
         'mpc02_subgrupo',
+        'mpc02_codele'
     ];
 
     public function PcPlanoContratacaoPcPcItens(){

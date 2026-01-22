@@ -13,8 +13,27 @@ use Illuminate\Support\Facades\Validator;
 abstract class DataGridController extends Controller
 {
     // Retorna uma nova coleção de recursos
-    protected function newCollection($resources, $columns): JsonResource
+   protected function newCollection($resources, $columns): JsonResource
     {
+        // Se for uma coleção de stdClass, converte para array antes
+        if ($resources instanceof \Illuminate\Contracts\Pagination\Paginator ||
+            $resources instanceof \Illuminate\Pagination\AbstractPaginator) {
+
+            // Paginação: converte cada item manualmente se for stdClass
+            $resources->getCollection()->transform(function ($item) {
+                return $item instanceof \Illuminate\Database\Eloquent\Model
+                    ? $item
+                    : (array) $item;
+            });
+        } elseif (is_iterable($resources)) {
+            // Coleção simples (sem paginação)
+            $resources = collect($resources)->map(function ($item) {
+                return $item instanceof \Illuminate\Database\Eloquent\Model
+                    ? $item
+                    : (array) $item;
+            });
+        }
+
         return JsonResource::collection($resources)->additional([
             'columns' => $columns,
         ]);
@@ -100,31 +119,41 @@ abstract class DataGridController extends Controller
         $query->selectRaw($columns);
     }
 
-    // Aplica filtros na consulta, se o modelo possuir o método "filter"
-    protected function filter(Builder $builder, Request $request, array $baseColumns): void
+    protected function filter(Builder &$builder, Request $request, array $baseColumns): void
     {
+        $hasComputed = false;
+        foreach ($baseColumns as $col) {
+            $colName = is_array($col) ? ($col['name'] ?? '') : $col;
+            if (
+                stripos(strtolower($colName), 'case when') !== false ||
+                stripos(strtolower($colName), 'row_number') !== false ||
+                preg_match('/\bover\s*\(/i', $colName)
+            ) {
+                $hasComputed = true;
+                break;
+            }
+        }
+        
+        if ($hasComputed) {
+            $builder = \DB::query()->fromSub($builder, 'base');
+        }
+
         if ($request->has('filter') && !empty($request->query('filter'))) {
-            $filters = $request->query('filter');  // Obtemos o valor de 'filter'
-            $filters = explode(',', $filters);  // Se forem múltiplos filtros, divide-os por vírgula
+            $filters = explode(',', $request->query('filter'));
 
             foreach ($filters as $filter) {
-                // Divide cada filtro no formato 'coluna:valor'
-                list($column, $value) = explode(':', $filter);
-    
-                if (empty($column) || empty($value)) {
-                    continue;  // Ignora filtros malformados
-                }
-    
-                // Verifica se a coluna é de um relacionamento
-                if (strpos($column, '.') !== false) {
-                    list($relation, $relationColumn) = explode('.', $column);
+                [$column, $value] = array_pad(explode(':', $filter, 2), 2, null);
 
-                    // Adiciona o relacionamento na query
+                if (empty($column) || empty($value)) {
+                    continue;
+                }
+
+                if (strpos($column, '.') !== false) {
+                    [$relation, $relationColumn] = explode('.', $column);
                     $builder->whereHas($relation, function ($query) use ($relationColumn, $value) {
                         $query->where($relationColumn, '=', $value);
                     });
                 } else {
-                    // Caso a coluna seja da tabela principal, realiza o filtro direto nela
                     $builder->where($column, '=', $value);
                 }
             }
@@ -132,64 +161,42 @@ abstract class DataGridController extends Controller
 
         if ($request->has('search') && !empty($request->query('search'))) {
             $search = $request->query('search');
-    
-            // Verifica se a pesquisa é no formato 'valor:coluna'
+
             if (strpos($search, ':') !== false) {
-                list($column, $searchValue) = explode(':', $search);
-
-                // Verifica se a coluna é de um relacionamento
-                if (strpos($column, '.') !== false) {
-                    // list($relation, $relationColumn) = explode('.', $column);
-
-                    // //Adiciona o relacionamento na query
-                    // $builder->whereHas($relation, function ($query) use ($relationColumn, $searchValue) {
-                    //     $query->where($relationColumn, 'ilike', '%' . $searchValue . '%');
-                    // });
-                    $builder->where($column, 'ilike', '%' . $searchValue . '%');
-                } else {
-                    // Caso a coluna seja da tabela principal, realiza o filtro direto nela
-                    $builder->where($column, 'ilike', '%' . $searchValue . '%');
+                [$column, $searchValue] = array_pad(explode(':', $search, 2), 2, null);
+                if ($column && $searchValue) {
+                    $builder->whereRaw("$column::text ILIKE ?", ['%' . $searchValue . '%']);
                 }
             } else {
-                foreach($baseColumns as &$column){
-                    if(!empty($column['name']) && strpos($column['name'], ' as ') !== false){
-                        $column['name'] = explode(' as ', $column['name'])[0];
+                foreach ($baseColumns as &$column) {
+                    if (!empty($column['name']) && strpos($column['name'], ' as ') !== false) {
+                        $parts = explode(' as ', $column['name']);
+                        if (!empty($parts[1])) {
+                            $column['name'] = trim($parts[1]);
+                        }
                     }
                 }
 
                 $columns = array_column($baseColumns, 'name');
                 $builder->where(function ($query) use ($columns, $search) {
                     foreach ($columns as $column) {
-                        if(!empty($column)) {
-                            if($this->isCaseWhenExpression($column)){
-                                $query->orWhereRaw("$column ILIKE ?", ['%' . $search . '%']);
-                            } else {
-                                $query->orWhere($column, 'ilike', '%' . $search . '%');
-                            }
+                        if (!empty($column)) {
+                            $query->orWhereRaw("$column::text ILIKE ?", ['%' . $search . '%']);
                         }
                     }
                 });
             }
         }
-        
+
         if (method_exists($builder, 'filter')) {
             $builder->filter($request->except('only', 'include', 'order', 'page', 'search', 'column'));
         }
     }
     
-    private function isCaseWhenExpression(string $sql): bool {
-        $sql = trim($sql);
-        $pattern = '/^case\s+when\s+.+?\s+then\s+.+?(?:\s+when\s+.+?\s+then\s+.+?)*\s+else\s+.+?\s+end$/is';
-        return preg_match($pattern, $sql) === 1;
-    }
-
-    // Retorna todos os recursos de um modelo, com suporte para paginação e filtros
     public function gridData(Model $model, Request $request, array $columns): JsonResource
     {
-        // Cria uma nova query para o modelo
         $query = $model->newQuery();
 
-        // Aplica as colunas, relações, ordenação e filtros
         $columns = $this->columns($request, $query, $columns);
         $this->includeColumns($columns, $query);
         $this->include($request, $query);
@@ -198,16 +205,35 @@ abstract class DataGridController extends Controller
         $page = $request->query('page', 1);
         $show = $request->query('show', $query->getModel()->getPerPage());
 
+        if ($this->hasComputedColumns($columns)) {
+            $query = \DB::query()->fromSub($query, 'base');
+        }
+
         $this->filter($query, $request, $columns);
 
-        // Retorna a coleção paginada
         return $this->newCollection(
-            $query->paginate($show, $page),
+            $query->paginate($show, ['*'], 'page', $page),
             $columns
         );
     }
 
-    // Realiza a validação dos dados de um modelo com base nas regras fornecidas
+    private function hasComputedColumns(array $columns): bool
+    {
+        foreach ($columns as $column) {
+            $name = is_array($column) ? ($column['name'] ?? '') : $column;
+
+            if (
+                stripos($name, 'case when') !== false ||
+                stripos($name, 'row_number') !== false ||
+                preg_match('/\bover\s*\(/i', $name)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function validation(Model $model, array $rules)
     {
         $validator = Validator::make(
@@ -218,7 +244,6 @@ abstract class DataGridController extends Controller
         $validator->validate();
     }
 
-    // Retorna as regras de validação (pode ser sobrescrito)
     protected function rules(Model $model, Request $request): array
     {
         return [];

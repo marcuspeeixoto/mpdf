@@ -1,6 +1,7 @@
 <?
 //MODULO: sicom
 $clpublicacaoeperiodicidaderreo->rotulo->label();
+$anousu = db_getsession("DB_anousu");
 ?>
 <form name="form1" method="post" action="">
 
@@ -76,7 +77,16 @@ $clpublicacaoeperiodicidaderreo->rotulo->label();
       ?>
     </td>
   </tr>
-
+ <tr <?php if($db_opcao == 1 || $anousu < 2026): ?>style="display:none;" <?php endif; ?> id="linkrreo">
+    <td nowrap >
+      <b>Link da publicação do RREO:</b>
+    </td>
+    <td>
+      <?
+      db_input('c220_linkpublicacaorreo',80,$Ic220_linkpublicacaorreo,true,'text',$db_opcao,"", "", "", "",200)
+      ?>
+    </td>
+  </tr>
 
 </table>
 <center>
@@ -112,6 +122,10 @@ $clpublicacaoeperiodicidaderreo->rotulo->label();
           alert('O campo "Exercício a que se refere o período da publicação do RREO da LRF" não foi preenchido.');
           return false;
         }
+        if(document.form1.c220_linkpublicacaorreo.value == "" && <?=($anousu > 2025?"true":"false")?>){
+          alert('O campo "Link da publicação do RREO" não foi preenchido.');
+          return false;
+        }
       }
     }
 
@@ -120,6 +134,7 @@ $clpublicacaoeperiodicidaderreo->rotulo->label();
     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_localpublicacao = document.form1.c220_localpublicacao.value;
     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_tpbimestre = document.form1.c220_tpbimestre.value;
     CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_exerciciotpbimestre = document.form1.c220_exerciciotpbimestre.value;
+    CurrentWindow.corpo.publicacaoeperiodicidaderreo.c220_linkpublicacaorreo = document.form1.c220_linkpublicacaorreo.value;
 
     parent.mo_camada('publicacaoeperiodicidadergf');
 
@@ -142,11 +157,18 @@ $clpublicacaoeperiodicidaderreo->rotulo->label();
       document.getElementById('local').style.display="";
       document.getElementById('bimestre').style.display="";
       document.getElementById('exercicio').style.display="";
+      document.getElementById('linkrreo').style.display="";
     }else{
-            document.getElementById('data').style.display="none";
+      document.getElementById('data').style.display="none";
       document.getElementById('local').style.display="none";
       document.getElementById('bimestre').style.display="none";
       document.getElementById('exercicio').style.display="none";
+      document.getElementById('linkrreo').style.display="none";
+      document.getElementById('c220_dtpublicacaorelatoriolrf').value = "";
+      document.getElementById('c220_localpublicacao').value = "";
+      document.getElementById('c220_tpbimestre').value = "";
+      document.getElementById('c220_exerciciotpbimestre').value = "";
+      document.getElementById('c220_linkpublicacaorreo').value = "";
 
     }
   }

@@ -90,14 +90,16 @@
                 </svg>
                 <b><?= $label ?></b>
             </span>
-
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="display: inline-block; width: 20px; height: 20px; background-size: contain; background-repeat: no-repeat; background-position: center; vertical-align: middle; margin-right: 5px;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-            </svg>
+            
+            <span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="display: inline-block; width: 20px; height: 20px; background-size: contain; background-repeat: no-repeat; background-position: center; vertical-align: middle; margin-right: 5px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <?php if ($required): ?>
+                    <i class="icon asterisk"></i>
+                <?php endif; ?>
+            </span>
         </a>
-        <?php if ($required): ?>
-            <i class="icon asterisk"></i>
-        <?php endif; ?>
     </label>
 
     <div style="position: relative; display: inline-block; cursor: crosshair; width: 100%;">
@@ -118,12 +120,12 @@
 </div>
 
 <script>
-    const delay = <?= $delay ?>;
+    let delay<?=$uuid?> = <?= $delay ?>;
     let timerAnchorInput<?= $uuid ?>;
 
     function eventAnchorWithSearch<?=$uuid?>() {
         openModal('<?=$idModal?>');
-        refreshGrid<?=$idGrid?>('{}');
+        refreshGrid<?=$idGrid?>('');
     }
 
     function eventAnchorOnInput<?= $uuid ?>(){
@@ -133,7 +135,7 @@
 
             timerAnchorInput<?= $uuid ?> = setTimeout(() => {
                 <?= $inputChangeFunction ?>(document.getElementById('<?=$id?>').value)
-            }, delay);
+            }, delay<?=$uuid?>);
         <?php endif; ?>
     }
 </script>

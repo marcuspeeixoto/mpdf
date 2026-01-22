@@ -92,14 +92,6 @@ class BemAcertoContaClassificacao {
    */
   public function acertaContasDepreciacaoClassificacao(Bem $oBem, DBDate $oDataCorrente) {
 
-    $lPossuiPendencia = $this->verificaExistenciaPendeciaParaBaixa($oBem, $oDataCorrente);
-
-    if ($lPossuiPendencia) {
-
-      $this->lFlagStatus = self::STATUS_ERRO;
-      throw new Exception($this->sMensagemPendencia);
-    } else {
-
       $sDataultimaAvaliacao = $oBem->getDataUltimaAvaliacao();
     	$oDataAquisicaoBem    = new DBDate( ($sDataultimaAvaliacao ?: $oBem->getDataAquisicao()) );
     	if ( $oBem->getQuantidadeMesesDepreciados() == 0 &&
@@ -113,7 +105,7 @@ class BemAcertoContaClassificacao {
 	      $this->lFlagStatus  = self::STATUS_ERRO;
 	      throw new Exception($this->sMensagemPendencia);
 	    }
-    }
+    
   }
 
   /**
@@ -129,13 +121,14 @@ class BemAcertoContaClassificacao {
       throw new Exception("Bem sem tipo de depreciação configurado.");
     }
 
-    $iTipoDepreciacao = $oBem->getTipoDepreciacao()->getCodigo();
     if ($oBem->verificaSituacaoNota() == Bem::EMLIQUIDACAO) {
 
-      $this->sMensagemPendencia = "O bem é oriundo de ordem de compra, mas não está liquidado.";
+      $this->sMensagemPendencia = "O bem de código {$oBem->getCodigoBem()} e placa {$oBem->getPlaca()->getNumeroPlaca()} é oriundo de uma ordem de compra, porém ainda não foi liquidado.";
       $this->lFlagStatus        = self::STATUS_ERRO;
       return self::EXISTE_PENDENCIA;
     }
+
+    $iTipoDepreciacao = $oBem->getTipoDepreciacao()->getCodigo();
 
     if ($iTipoDepreciacao != self::SEM_DEPRECIACAO) {
 

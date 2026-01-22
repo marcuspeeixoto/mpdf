@@ -875,6 +875,21 @@ if ($aParametrosRetorno['status'] === true) {
                         ?>
                     </div>
                 </div>
+                 <?php if (db_getsession("DB_anousu") > 2024) { ?>
+                 <div class='row'>
+                    <div class="col-12 form-group mb-2 select-container">
+                        <label for='EmendaMunicipalImpositiva'>Emenda Municipal Impositiva:</label>         
+                        <?php
+                        $arr  = array(
+                            'f' => 'Não',
+                            't' => 'Sim'
+                        );
+                        db_select("EmendaMunicipalImpositiva", $arr, true, 1);
+                        ?>
+                    </div>
+                </div>
+                <?php } ?>
+                
                 <div class='d-none' id="divReinf">
                     <fieldset>
                         <legend><strong>EFD-REINF</strong></legend>
@@ -1223,6 +1238,7 @@ if ($aParametrosRetorno['status'] === true) {
         oParam.sentenca           = lSentenca ? $("dataSentenca").value : null;
         oParam.tipodespesa        = $('tipoDespesa').value
         oParam.reinfcessao        = $('cessaoEmpreitada').value
+        oParam.emendaimpositiva   = $('EmendaMunicipalImpositiva').value
         oParam.reinfcno           = $('reinf_possuicno').value
         oParam.reinfnumcno        = $('reinf_numcno').value
         oParam.reinfprestserv     = $('reinf_indprestservico').value
@@ -1254,14 +1270,14 @@ if ($aParametrosRetorno['status'] === true) {
                         Swal.fire({
                             icon: 'success',
                             title: 'Sucesso!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                         js_imprimirEmpenhos(oRetorno.empenhos);
                     } else {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Atenção!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                         if (oRetorno.empenhos) {
                             js_imprimirEmpenhos(oRetorno.empenhos);
@@ -1336,7 +1352,7 @@ if ($aParametrosRetorno['status'] === true) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Atenção!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                     }
                 },

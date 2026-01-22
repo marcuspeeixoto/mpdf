@@ -122,6 +122,7 @@
     color: white;
     cursor: not-allowed;
     transition: none !important;
+    pointer-events: none !important;
 }
 
 .solid-SG136.disabled:focus {

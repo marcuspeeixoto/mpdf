@@ -17,11 +17,6 @@ $oParam   = $oJson->decode(str_replace("\\", "", $_POST["json"]));
 $oExec    = $_GET['exec'];
 $oRetorno = new stdClass();
 
-// $oRetorno->dados   = array();
-// $oRetorno->status  = 1;
-// $oRetorno->message = '';
-// $oRetorno->anousu = db_getsession('DB_anousu');
-// $oRetorno->instit = db_getsession('DB_instit');
 $oParam->anousu = db_getsession('DB_anousu');
 $oParam->instit = db_getsession('DB_instit');
 $oParam->id_usuario = db_getsession('DB_id_usuario');

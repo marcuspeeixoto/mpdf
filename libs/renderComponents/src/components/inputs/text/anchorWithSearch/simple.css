@@ -39,23 +39,30 @@
     transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.textfield-anchor-with-search-container .textfield-anchor-input:disabled  {
+.textfield-anchor-with-search-container .textfield-anchor-input:disabled {
+    cursor: not-allowed;
     background-color: #dddddd;
 }
 
 .textfield-anchor-with-search-container-sm {
-    padding: 0.5rem; /* 8px */
-    font-size: 0.75rem; /* 12px */
+    padding: 0.5rem;
+    /* 8px */
+    font-size: 0.75rem;
+    /* 12px */
 }
 
 .textfield-anchor-with-search-container-md {
-    padding: 0.625rem; /* 10px */
-    font-size: 0.875rem; /* 14px */
+    padding: 0.625rem;
+    /* 10px */
+    font-size: 0.875rem;
+    /* 14px */
 }
 
 .textfield-anchor-with-search-container-lg {
-    padding: 1rem; /* 16px */
-    font-size: 1.125rem; /* 18px */
+    padding: 1rem;
+    /* 16px */
+    font-size: 1.125rem;
+    /* 18px */
 }
 
 .textfield-anchor-with-search-container .form-input:focus {

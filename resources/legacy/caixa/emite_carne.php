@@ -39,14 +39,16 @@ function getLastDayTimestamp($month, $year) {
 }
 
 if(!empty($cartorio)){
+$anoAtual = date('Y');
+
 session_start();
 $_SESSION['DB_acessado'] = 5991924;
 $_SESSION['DB_login'] = 'chms.contass';
 $_SESSION['DB_id_usuario'] = 1705;
 $_SESSION['DB_administrador'] = 1;
-$_SESSION['DB_ip'] = '10.250.30.9';
-$_SESSION['DB_base'] = 'pmpirapora';
-$_SESSION['DB_NBASE'] = 'pmpirapora';
+$_SESSION['DB_ip'] = env('DB_HOST');
+$_SESSION['DB_base'] = env('DB_BASE');
+$_SESSION['DB_NBASE'] = env('DB_BASE');
 $_SESSION['DB_servidor'] = 'localhost';
 $_SESSION['DB_porta'] = 5432;
 $_SESSION['DB_user'] = 'dbportal';
@@ -54,9 +56,9 @@ $_SESSION['DB_senha'] = '';  // Senha vazia
 $_SESSION['DB_instit'] = 1;
 $_SESSION['DB_Area'] = 1;
 $_SESSION['DB_modulo'] = 81;
-$_SESSION['DB_uol_hora'] =  getLastDayTimestamp(date("m"), 2025);
-$_SESSION['DB_datausu'] =  getLastDayTimestamp(date("m"), 2025);
-$_SESSION['DB_anousu'] = 2025;
+$_SESSION['DB_uol_hora'] =  getLastDayTimestamp(date("m"), $anoAtual);
+$_SESSION['DB_datausu'] =  getLastDayTimestamp(date("m"), $anoAtual);
+$_SESSION['DB_anousu'] = $anoAtual;
 $_SESSION['DB_nome_modulo'] = 81;
 $_SESSION['DB_coddepto'] = 1;
 $_SESSION['DB_nomedepto'] = '1 - PREFEITURA MUNICIPAL DE PIRAPORA';

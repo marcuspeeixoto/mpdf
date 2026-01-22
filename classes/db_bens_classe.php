@@ -1867,5 +1867,40 @@ function sql_query_tipodepreciacao ( $t52_bem=null,$campos="*",$ordem=null,$dbwh
 
         return $sql;
     }
+  
+    function sql_query_file_clabens ( $t52_bem=null,$campos="*",$ordem=null,$dbwhere=""){
+    $sql = "select ";
+    if($campos != "*" ){
+      $campos_sql = explode("#",$campos);
+      $virgula = "";
+      for($i=0;$i<sizeof($campos_sql);$i++){
+        $sql .= $virgula.$campos_sql[$i];
+        $virgula = ",";
+      }
+    }else{
+      $sql .= $campos;
+    }
+    $sql .= " from bens ";
+    $sql .= " JOIN clabens ON t64_codcla = t52_codcla";
+    $sql2 = "";
+    if($dbwhere==""){
+      if($t52_bem!=null ){
+        $sql2 .= " where bens.t52_bem = $t52_bem ";
+      }
+    }else if($dbwhere != ""){
+      $sql2 = " where $dbwhere";
+    }
+    $sql .= $sql2;
+    if($ordem != null ){
+      $sql .= " order by ";
+      $campos_sql = explode("#",$ordem);
+      $virgula = "";
+      for($i=0;$i<sizeof($campos_sql);$i++){
+        $sql .= $virgula.$campos_sql[$i];
+        $virgula = ",";
+      }
+    }
+    return $sql;
+  }
 
 }

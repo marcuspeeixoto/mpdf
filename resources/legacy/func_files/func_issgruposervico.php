@@ -86,15 +86,13 @@ $clissgruposervico->rotulo->label("q126_sequencial");
            }
         }
         /**
-        
-          
+
           - Alterado para tirar o q136_exercicio do where e colocar o inner, usando a função sql_query_EstruturalExercicio
-          
-        
          */
         
         
         $sWhere .= " and db121_tipoconta = 2 ";
+        $sWhere .= " and q126_datalimite is null ";
 
         $campos = "
         issgruposervico.q126_sequencial,

@@ -2438,12 +2438,12 @@ public function setVeiculoDivulgacao($sVeiculoDivulgacao)
                     } else if ($oItemContrato->getMaterial()->isServico() && $oItemContrato->getControlaQuantidade() == 't') {
 
                         //$oItemAut->quantidade = round(($oItem->quantidade * $oDotacao->valorexecutar) / $oItemAut->valor, 2);
-                        $oItemAut->quantidade    = $oItem->quantidade; 
+                        $oItemAut->quantidade    =  count($oItem->dotacoes) == 1 ? $oItem->quantidade : $oDotacao->quantidade; 
                         $oItemAut->valorunitario = $oItemContrato->getValorUnitario();
                     } else {
 
                         //$oItemAut->quantidade = round(($oItem->quantidade * $oDotacao->valorexecutar) / $oItem->valor, 2);
-                        $oItemAut->quantidade    = $oItem->quantidade;
+                        $oItemAut->quantidade    =  count($oItem->dotacoes) == 1 ? $oItem->quantidade : $oDotacao->quantidade; 
                         $oItemAut->valorunitario = $oItemContrato->getValorUnitario();
                     }
 
@@ -2475,12 +2475,12 @@ public function setVeiculoDivulgacao($sVeiculoDivulgacao)
                     } else if ($oItemContrato->getMaterial()->isServico() && $oItemContrato->getControlaQuantidade() == 't') {
 
                         //$oItemAut->quantidade = round(($oItem->quantidade * $oDotacao->valorexecutar) / $oItem->valor, 2);
-                        $oItemAut->quantidade    = $oItem->quantidade;
+                        $oItemAut->quantidade    =  count($oItem->dotacoes) == 1 ? $oItem->quantidade : $oDotacao->quantidade; 
                         $oItemAut->valorunitario = $oItemContrato->getValorUnitario();
                     } else {
 
                         //$oItemAut->quantidade = round(($oItem->quantidade * $oDotacao->valorexecutar) / $oItem->valor, 2);
-                        $oItemAut->quantidade    = $oItem->quantidade;
+                        $oItemAut->quantidade    =  count($oItem->dotacoes) == 1 ? $oItem->quantidade : $oDotacao->quantidade; 
                         $oItemAut->valorunitario = $oItemContrato->getValorUnitario();
                     }
                     $aAutorizacoes[$oDotacao->dotacao . $oItemContrato->getElemento()]->aItens[] = $oItemAut;

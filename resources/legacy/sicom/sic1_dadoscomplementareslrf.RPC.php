@@ -71,6 +71,7 @@ switch ($oParam->exec) {
         $oDaoDadoscomplementareslrf->c218_vloutrosajustes = $oParam->dadoscomplementares->c218_vloutrosajustes;
         $oDaoDadoscomplementareslrf->c218_metarrecada = $oParam->dadoscomplementares->c218_metarrecada;
         $oDaoDadoscomplementareslrf->c218_dscmedidasadotadas = $oParam->dadoscomplementares->c218_dscmedidasadotadas;
+        $oDaoDadoscomplementareslrf->c218_variacaodemaisobrigacoesintegrantesdc = $oParam->dadoscomplementares->c218_variacaodemaisobrigacoesintegrantesdc;
 
         $oDaoDadoscomplementareslrf->c218_vldotinicialincentivocontrib = $oParam->dadoscomplementares->c218_vldotinicialincentivocontrib;
         $oDaoDadoscomplementareslrf->c218_vldotincentconcedinstfinanc = $oParam->dadoscomplementares->c218_vldotincentconcedinstfinanc;
@@ -157,6 +158,7 @@ switch ($oParam->exec) {
                     $oDaoPublicacaoeperiodicidaderreo->c220_localpublicacao = $oParam->publicacaoeperiodicidaderreo->c220_localpublicacao;
                     $oDaoPublicacaoeperiodicidaderreo->c220_tpbimestre = $oParam->publicacaoeperiodicidaderreo->c220_tpbimestre;
                     $oDaoPublicacaoeperiodicidaderreo->c220_exerciciotpbimestre = $oParam->publicacaoeperiodicidaderreo->c220_exerciciotpbimestre;
+                    $oDaoPublicacaoeperiodicidaderreo->c220_linkpublicacaorreo = $oParam->publicacaoeperiodicidaderreo->c220_linkpublicacaorreo;
 
                     if($oParam->alteracao){
                         $oDaoPublicacaoeperiodicidaderreo->alterar($oParam->dadoscomplementares->c218_sequencial);
@@ -184,6 +186,7 @@ switch ($oParam->exec) {
                 $oDaoPublicacaoeperiodicidadergf->c221_localpublicacaorgf = $oParam->publicacaoeperiodicidadergf->c221_localpublicacaorgf;
                 $oDaoPublicacaoeperiodicidadergf->c221_tpperiodo = $oParam->publicacaoeperiodicidadergf->c221_tpperiodo;
                 $oDaoPublicacaoeperiodicidadergf->c221_exerciciotpperiodo = $oParam->publicacaoeperiodicidadergf->c221_exerciciotpperiodo;
+                $oDaoPublicacaoeperiodicidadergf->c221_linkpublicacaorgf = $oParam->publicacaoeperiodicidadergf->c221_linkpublicacaorgf;
 
                 if($oParam->alteracao){
                     $oDaoPublicacaoeperiodicidadergf->alterar($oParam->dadoscomplementares->c218_sequencial);

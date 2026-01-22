@@ -834,16 +834,16 @@ function js_renderizaGrid() {
 
     aLinha[0] = aInfo[0];
     aLinha[1] = aInfo[1].substr(0, 54);
-    if(<?=$iDbOpcaoRegulado?> == 3) {
-
-      aLinha[2]  = "<span><b>E</b></span>";
-
-    } else {
+    //if(<?php //=$iDbOpcaoRegulado?>// == 3) {
+    //
+    //  aLinha[2]  = "<span><b>E</b></span>";
+    //
+    //} else {
 
       aLinha[2]  = "<span onclick=\"js_excluir_item_procedimento("+oF.options[i].value+");\""+
                    " style=\"color: blue; text-decoration: underline; cursor: pointer;\"><b>E</b></span>";
 
-    }
+    // }
     oDBGridProcedimentos.addRow(aLinha);
 
   }

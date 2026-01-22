@@ -19,12 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (texto && texto.trim() !== '') {
                 hoverBox.innerText = texto;
                 hoverBox.style.opacity = '1';
+                hoverBox.style.width = '90%';
+                hoverBox.style.height = 'auto';
+                hoverBox.style.padding = '10px';
             }
             
         });
 
         td.addEventListener('mouseleave', () => {
             hoverBox.style.opacity = '0';
+            hoverBox.style.width = '0px';
+            hoverBox.style.height = '0px';
+            hoverBox.style.padding = '0px';
         });
     });
 });

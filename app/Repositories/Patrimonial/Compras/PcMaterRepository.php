@@ -95,7 +95,10 @@ class PcMaterRepository implements PcMaterRepositoryInterface{
     public function getByCodRegistro($codRegistro)
     {
         return $this->model
-            ->select('pc01_servico')
+            ->select(
+                'pc01_servico',
+                DB::raw('pc01_descrmater || case when pc01_complmater <> \'\' then \' - \' || pc01_complmater else \'\' end as pc01_descrmater')
+            )
             ->where('pc01_codmater', $codRegistro)
             ->first();
     }
@@ -115,9 +118,6 @@ class PcMaterRepository implements PcMaterRepositoryInterface{
 
         return $result;
     }
-
-
-
 
     /**
      * Método para procurar registros na tabela a partir de parametros:
@@ -247,5 +247,62 @@ class PcMaterRepository implements PcMaterRepositoryInterface{
         ];
 
         return $this->buscar($aCampos, $aWhere, [], $aJoins)->get()->toArray();
+    }
+
+    public function searchByTerm(?string $search, int $anousu)
+    {
+        $result = $this->model
+            ->select(
+                'pc01_codmater as id',
+                DB::raw('pc01_descrmater || case when pc01_complmater <> \'\' then \' - \' || pc01_complmater else \'\' end as name')
+            )
+            ->join(
+                'pcsubgrupo',
+                'pcsubgrupo.pc04_codsubgrupo',
+                '=',
+                'pcmater.pc01_codsubgrupo'
+            )
+            ->join(
+                'pcgrupo',
+                'pcgrupo.pc03_codgrupo',
+                '=',
+                'pcsubgrupo.pc04_codgrupo'
+            )
+            ->join(
+                'pctipo',
+                'pctipo.pc05_codtipo',
+                '=',
+                'pcsubgrupo.pc04_codtipo'
+            )
+            ->join(
+                'pcmaterele',
+                'pcmaterele.pc07_codmater',
+                '=',
+                'pcmater.pc01_codmater'
+            )
+            ->join(
+                'orcelemento',
+                function($join) use ($anousu){
+                    $join->on(
+                        'orcelemento.o56_codele',
+                        '=',
+                        'pcmaterele.pc07_codele'
+                    )
+                    ->where('orcelemento.o56_anousu', '=', $anousu);
+                }
+            )
+            ->leftJoin(
+                'db_usuarios',
+                'db_usuarios.id_usuario',
+                '=',
+                'pcmater.pc01_id_usuario'
+            )
+            ->whereRaw('pc01_descrmater ILIKE ?', [$search.'%'])
+            ->whereNotNull('pc07_codele')
+            ->where('pc01_ativo', '=', 'false')
+            ->limit(100)
+            ->get();
+
+        return $result->toArray();
     }
 }

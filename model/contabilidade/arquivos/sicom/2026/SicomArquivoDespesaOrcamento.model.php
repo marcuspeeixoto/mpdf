@@ -43,6 +43,7 @@ class SicomArquivoDespesaOrcamento extends SicomArquivoBase implements iPadArqui
       "idAcao",
       "idSubAcao",
       "naturezaDespesa",
+      "emendaImpositiva",
       "vlTotalrecurso"
     );
     $aElementos[11] = array(
@@ -150,7 +151,8 @@ class SicomArquivoDespesaOrcamento extends SicomArquivoBase implements iPadArqui
           $oDadosAcao->codPrograma    = str_pad($oRegistro->o58_programa, 4, "0", STR_PAD_LEFT);
           $oDadosAcao->idAcao         = str_pad($iTipoProjetoAtividade, 4, "0", STR_PAD_LEFT);
           $oDadosAcao->idSubAcao      = " ";
-          $oDadosAcao->naturezaDespesa = substr($oRegistro->o58_elemento, 1, 6);;
+          $oDadosAcao->naturezaDespesa = substr($oRegistro->o58_elemento, 1, 6);
+          $oDadosAcao->emendaImpositiva = $oRegistro->o58_emendaimpositiva == 't' ? 1 : 2;
           $oDadosAcao->vlTotalrecurso = 0;
           $oDadosAcao->recursos = array();
           
