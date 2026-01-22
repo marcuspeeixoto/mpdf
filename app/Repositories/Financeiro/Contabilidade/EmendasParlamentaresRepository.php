@@ -26,7 +26,6 @@ class EmendasParlamentaresRepository
                                             ? utf8_decode($dados->c04_objetodespesa)
                                             : null,
             'c04_valoralocado'           => $dados->c04_valoralocado,
-            'c04_datadisrecurso'         => !empty($dados->c04_datadisrecurso) ? $dados->c04_datadisrecurso : null,
             'c04_contabancaria'          => !empty($dados->c04_contabancaria) ? (int) $dados->c04_contabancaria : null,
             'c04_cronograma_inicio'      => $dados->c04_cronograma_inicio,
             'c04_cronograma_fim'         => $dados->c04_cronograma_fim,
@@ -81,9 +80,6 @@ class EmendasParlamentaresRepository
             'c04_gruponatdespesa'        => $dados->c04_gruponatdespesa,
             'c04_objetodespesa'          => utf8_decode($dados->c04_objetodespesa),
             'c04_valoralocado'           => $this->normalizarValor($dados->c04_valoralocado),
-            'c04_datadisrecurso'         => !empty($dados->c04_datadisrecurso)
-                                        ? $dados->c04_datadisrecurso
-                                        : null,
             'c04_contabancaria'          => !empty($dados->c04_contabancaria)
                                         ? (int) $dados->c04_contabancaria
                                         : null,

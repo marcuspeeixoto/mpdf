@@ -412,7 +412,7 @@ db_postmemory($HTTP_POST_VARS);
                 </div>
                 <div class="col-12 col-sm-3 form-group">
                     <label for="c04_valoralocado">
-                        Valor Alocado:
+                        Valor Previsto:
                         <span class="help-tooltip" data-help="c04_valoralocado">?</span>
                     </label>
                     <?php
@@ -438,32 +438,7 @@ db_postmemory($HTTP_POST_VARS);
                     );
                     ?>
                 </div>
-                <div class="col-12 col-sm-3 form-group" id="box-datadisrecurso">
-                    <label for="c04_datadisrecurso" class="required-field">Data de Disponibilização do Recurso:
-                        <span class="requerid-tooltip">&nbsp;</span>
-                    </label>
-                    <?= db_input(
-                        'c04_datadisrecurso',
-                        10,
-                        '',
-                        true,
-                        'date',
-                        1,
-                        "",
-                        "",
-                        "",
-                        "max='" . date('Y-m-d') . "'",
-                        null,
-                        'form-control',
-                        [
-                            'validate-required'          => "true",
-                            'validate-date'              => "true",
-                            'validate-required-message'  => "O campo Data de Disponibilização do Recurso não foi informado",
-                            'validate-date-message'      => "O campo Data de Disponibilização do Recurso deve conter uma data válida",
-                        ]
-                    ) ?>
-                </div>
-                <div class="col-12 col-sm-6 form-group" id="box-contabancaria">
+                <div class="col-12 col-sm-9 form-group" id="box-contabancaria">
                     <label for="c04_contabancaria">
                         <?php db_ancora('Conta Bancária:', "pesquisaConta(true);", 1) ?>
                         <span class="requerid-tooltip">&nbsp;</span>
@@ -503,7 +478,7 @@ db_postmemory($HTTP_POST_VARS);
                             <?php
                             db_input(
                                 'c04_nomeconta',
-                                45,
+                                50,
                                 '',
                                 true,
                                 'text',
@@ -525,6 +500,62 @@ db_postmemory($HTTP_POST_VARS);
                         </div>
                     </div>
                 </div>
+               <div class="col-12 col-sm-12 form-group">
+                    <fieldset class="cronograma-box">
+                        <legend>
+                            Recebimentos/Repasses
+                        </legend>
+                        <div id="lista-recebimentos"></div>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary mt-2"
+                        id="btnAdicionarRecebimento">
+                        + Adicionar recebimento
+                    </button>
+                    </fieldset>
+                </div>
+
+                <!-- TEMPLATE -->
+                <template id="tpl-recebimento">
+                    <div class="row recebimento-item mt-2">
+                        <div class="col-12 col-sm-5">
+                            <label class="required-field">Valor Recebido/Repassado:
+                                <span class="requerid-tooltip">&nbsp;</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="recebimentos[valor][]"
+                                class="form-control valor-recebido"
+                                placeholder="0,00"
+                                required
+                            >
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="required-field">Data de Disponibilização do Recurso:
+                                <span class="requerid-tooltip">&nbsp;</span>
+                            </label>
+                            <input
+                                type="date"
+                                name="recebimentos[data][]"
+                                class="form-control data-recebimento"
+                                required
+                            >
+                        </div>
+                        <div class="col-12 col-sm-1 d-flex align-items-center">
+                            <label >Remover
+                                <span class="requerid-tooltip">&nbsp;</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-sm btn-remover-recebimento">
+                                X
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+
+  
                 <div class="col-12 col-sm-12 form-group">
                     <fieldset class="cronograma-box">
                         <legend for="c04_cronograma_inicio">
@@ -955,7 +986,6 @@ db_postmemory($HTTP_POST_VARS);
             'c04_gruponatdespesa',
             'c04_objetodespesa',
             'c04_valoralocado',
-            'c04_datadisrecurso',
             'c04_contabancaria',
             'c04_cronograma_inicio',
             'c04_cronograma_fim',
@@ -993,13 +1023,13 @@ db_postmemory($HTTP_POST_VARS);
 
     //Validadando o c04_formarepasse baseado no c04_tipoemenda
     document.addEventListener('DOMContentLoaded', function() {
-        const tipoEsfera = document.getElementById('c04_tipoemenda');
+        const tipoEmenda = document.getElementById('c04_tipoemenda');
         const transfEsp = document.getElementById('c04_formarepasse');
 
-        if (!tipoEsfera || !transfEsp) return;
+        if (!tipoEmenda || !transfEsp) return;
 
         function atualizarformarepasse() {
-            const valorTipo = tipoEsfera.value;
+            const valorTipo = tipoEmenda.value;
 
             if (valorTipo === 'individual') {
                 transfEsp.value = '';
@@ -1009,7 +1039,7 @@ db_postmemory($HTTP_POST_VARS);
                 transfEsp.value = '';
             }
         }
-        tipoEsfera.addEventListener('change', atualizarformarepasse);
+        tipoEmenda.addEventListener('change', atualizarformarepasse);
         atualizarformarepasse();
     });
 
@@ -1258,16 +1288,13 @@ db_postmemory($HTTP_POST_VARS);
     {
 
         const esfera = document.getElementById('c04_esfera');
-        const data = document.getElementById('c04_datadisrecurso');
         const conta = document.getElementById('c04_contabancaria');
         const nome = document.getElementById('c04_nomeconta');
 
-        if (!esfera || !data || !conta || !nome) return;
+        if (!esfera || !conta || !nome) return;
 
         const isMunicipal = esfera.value === 'municipal';
 
-        data.required = !isMunicipal;
-        data.setAttribute('data-validate-required', isMunicipal ? 'false' : 'true');
 
         conta.required = !isMunicipal;
         nome.required = !isMunicipal;
@@ -1281,7 +1308,6 @@ db_postmemory($HTTP_POST_VARS);
         nome.setAttribute('data-validate-minlength', isMunicipal ? '0' : '1');
 
         if (isMunicipal) {
-            data.classList.remove('is-invalid');
             conta.classList.remove('is-invalid');
             nome.classList.remove('is-invalid');
         }
@@ -1685,6 +1711,8 @@ db_postmemory($HTTP_POST_VARS);
                 return;
             }
 
+            if (!validarRecebimentos()) return;
+
             Swal.fire({
                 title: 'Salvando...',
                 allowOutsideClick: false,
@@ -1734,6 +1762,8 @@ db_postmemory($HTTP_POST_VARS);
                 Swal.fire('Atenção!', 'Preencha todos os campos corretamente.', 'warning');
                 return;
             }
+
+            if (!validarRecebimentos()) return;
 
             Swal.fire({
                 title: 'Atualizando...',
@@ -1890,7 +1920,6 @@ db_postmemory($HTTP_POST_VARS);
                     document.getElementById('c04_gruponatdespesa').value = emenda.c04_gruponatdespesa;
                     document.getElementById('c04_objetodespesa').value = emenda.c04_objetodespesa;
                     document.getElementById('c04_valoralocado').value = emenda.c04_valoralocado;
-                    document.getElementById('c04_datadisrecurso').value = emenda.c04_datadisrecurso;
                     document.getElementById('c04_contabancaria').value = emenda.c04_contabancaria;
                     document.getElementById('c04_cronograma_inicio').value = emenda.c04_cronograma_inicio;
                     document.getElementById('c04_cronograma_fim').value = emenda.c04_cronograma_fim;
@@ -1905,21 +1934,17 @@ db_postmemory($HTTP_POST_VARS);
                     aplicarRegraEsfera();
                     getFuncaoObjeto(emenda.c04_funcao);
                     getSubFuncaoObjeto(emenda.c04_subfuncao);
-                    if (emenda.c04_contabancaria)
-                        pesquisaConta(false);
-                    if (emenda.c04_convenio)
-                        pesquisaConvenio(false)
-                    if (emenda.c04_recebedor)
-                        pesquisaCgm(false, 'c04_recebedor', 'c04_nome');
-                    if (emenda.c04_gestorresponsavel)
-                        pesquisaGestor(false, 'c04_gestorresponsavel', 'c04_nomegestor');
+
+                    if (emenda.c04_contabancaria) pesquisaConta(false);
+                    if (emenda.c04_convenio) pesquisaConvenio(false)
+                    if (emenda.c04_recebedor) pesquisaCgm(false, 'c04_recebedor', 'c04_nome');
+                    if (emenda.c04_gestorresponsavel) pesquisaGestor(false, 'c04_gestorresponsavel', 'c04_nomegestor');
+
                     calcularMesesCronograma();
 
                     if (emenda.c04_planotrabalho_nome) {
 
-                        document.getElementById('info-plano').textContent =
-                            'Arquivo atual: ' + emenda.c04_planotrabalho_nome;
-
+                        document.getElementById('info-plano').textContent = 'Arquivo atual: ' + emenda.c04_planotrabalho_nome;
                         document.getElementById('info-plano').style.display = 'block';
                         document.querySelector('[data-tipo="plano"].btn-ver-anexo').style.display = 'inline-flex';
                         document.querySelector('[data-tipo="plano"].btn-remover-anexo').style.display = 'inline';
@@ -1927,14 +1952,15 @@ db_postmemory($HTTP_POST_VARS);
 
                     if (emenda.c04_relatoriogestaorecursos_nome) {
 
-                        document.getElementById('info-relatorio').textContent =
-                            'Arquivo atual: ' + emenda.c04_relatoriogestaorecursos_nome;
-
+                        document.getElementById('info-relatorio').textContent = 'Arquivo atual: ' + emenda.c04_relatoriogestaorecursos_nome;
                         document.getElementById('info-relatorio').style.display = 'block';
                         document.querySelector('[data-tipo="relatorio"].btn-ver-anexo').style.display = 'inline-flex';
                         document.querySelector('[data-tipo="relatorio"].btn-remover-anexo').style.display = 'inline';
 
                     }
+                
+                    const recebimentos = oRetorno.recebimentos?.recebimentos ?? [];
+                    carregarRecebimentos(recebimentos);
                 }
             }
         )
@@ -2005,4 +2031,124 @@ db_postmemory($HTTP_POST_VARS);
     window.validateChange = validateChange;
     window.getFuncaoObjeto = getFuncaoObjeto;
     window.getSubFuncaoObjeto = getSubFuncaoObjeto;
+
+    //Recebimentos
+    document.addEventListener('DOMContentLoaded', function () {
+
+        lista  = document.getElementById('lista-recebimentos');
+        tpl    = document.getElementById('tpl-recebimento');
+        btnAdd = document.getElementById('btnAdicionarRecebimento');
+
+        btnAdd.addEventListener('click', adicionarRecebimento);
+
+        initRecebimentos();
+    });
+
+    let lista;
+    let tpl;
+    let btnAdd;
+
+    function adicionarRecebimento() {
+
+        const clone = tpl.content.cloneNode(true);
+        const item  = clone.querySelector('.recebimento-item');
+
+        clone.querySelector('.btn-remover-recebimento')
+            .addEventListener('click', function () {
+
+                if (lista.children.length === 1) {
+                    Swal.fire(
+                        'Atenção',
+                        'É obrigatório informar ao menos um recebimento.',
+                        'warning'
+                    );
+                    return;
+                }
+
+                item.remove();
+            });
+
+        clone.querySelector('.valor-recebido')
+            .addEventListener('input', function () {
+
+                let valor = this.value.replace(/\D/g, '');
+
+                if (valor === '') {
+                    this.value = '';
+                    return;
+                }
+
+                this.value = (parseInt(valor, 10) / 100)
+                    .toLocaleString('pt-BR', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+            });
+
+        lista.appendChild(clone);
+    }
+
+
+    function initRecebimentos() {
+        lista.innerHTML = '';
+        adicionarRecebimento();
+    }
+
+    function carregarRecebimentos(recebimentos) {
+
+        if (!Array.isArray(recebimentos)) {
+            recebimentos = [];
+        }
+
+        lista.innerHTML = '';
+
+        if (recebimentos.length === 0) {
+            adicionarRecebimento();
+            return;
+        }
+
+        recebimentos.forEach(item => {
+
+            adicionarRecebimento();
+
+            const ultimo = lista.lastElementChild;
+
+            ultimo.querySelector('.data-recebimento').value =
+                item.c05_datadisponibilizacao ?? '';
+
+            ultimo.querySelector('.valor-recebido').value =
+                Number(item.c05_valorrecebido).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2
+                });
+        });
+    }
+
+
+
+
+    function validarRecebimentos() 
+    {
+
+        const datas  = document.querySelectorAll('.data-recebimento');
+        const valores = document.querySelectorAll('.valor-recebido');
+        const esfera = document.getElementById('c04_esfera');
+        const isMunicipal = esfera.value === 'municipal';
+
+        for (let i = 0; i < datas.length; i++) {
+
+            if (!datas[i].value && !isMunicipal) {
+                Swal.fire('Atenção', 'Informe a Data de Disponibilização do Recurso  .', 'warning');
+                datas[i].focus();
+                return false;
+            }
+
+            if ((!valores[i].value || valores[i].value === '0,00') && !isMunicipal) {
+                Swal.fire('Atenção', 'Informe o v Valor Recebido .', 'warning');
+                valores[i].focus();
+                return false;
+            }
+        }
+
+        return true;
+    }
 </script>

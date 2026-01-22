@@ -2,6 +2,7 @@
 namespace App\Services\Financeiro\Contabilidade;
 
 use App\Repositories\Financeiro\Contabilidade\EmendasParlamentaresRepository;
+use App\Repositories\Financeiro\Contabilidade\EmendasParlamentaresRecebimentosRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,9 +13,15 @@ class EmendasParlamentaresService
      */
     private EmendasParlamentaresRepository $repository;
 
+    /**
+     * @var EmendasParlamentaresRecebimentosRepository
+     */
+    private EmendasParlamentaresRecebimentosRepository $recebimentosRepository;
+
     public function __construct()
     {
         $this->repository = new EmendasParlamentaresRepository();
+         $this->recebimentosRepository = new EmendasParlamentaresRecebimentosRepository();
     }
 
     public function salvar($dados)
@@ -49,10 +56,21 @@ class EmendasParlamentaresService
 
             $emenda = $this->repository->create($dados);    
 
+            $c04_codigo = $emenda->getOriginalContent()[0]['c04_codigo'];
+            if ($dados->recebimentos) {
+                 $this->recebimentosRepository->salvarOuAtualizar(
+                    $c04_codigo,
+                    $dados->recebimentos,
+                    db_getsession('DB_instit')
+                );
+            }
+            $recebimentos = $this->recebimentosRepository->buscarPorEmenda($c04_codigo);
+
             return [
                 'status' => 200,
                 'message' => 'Emenda salva com sucesso',
-                'data' => $emenda
+                'data' => $emenda,
+                'recebimentos' => $recebimentos
             ];
         });
     }
@@ -81,15 +99,29 @@ class EmendasParlamentaresService
             }
             
             $emenda = $this->repository->update($dados);
+            
+            if ($dados->recebimentos) {
+                 $this->recebimentosRepository->salvarOuAtualizar(
+                    $dados->codigo,
+                    $dados->recebimentos,
+                    db_getsession('DB_instit')
+                );
+            }
+
+            $recebimentos = $this->recebimentosRepository->buscarPorEmenda($dados->codigo);
+            
             return [
                 'status' => 200,
                 'message' => 'Emenda salva com sucesso',
-                'data' => $emenda
+                'data' => $emenda,
+                'recebimentos' => $recebimentos
             ];
         });
     }
 
     public function delete($codigo) {
+        $this->recebimentosRepository->excluirPorEmenda($codigo); 
+
         return $this->repository->delete($codigo);
     }
 
@@ -138,30 +170,35 @@ class EmendasParlamentaresService
         return $this->repository->buscar($codigo);
     }
 
-    public function getMimeByExtension($filename)
-{
-    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-    switch ($ext) {
-        case 'pdf':
-            return 'application/pdf';
-
-        case 'doc':
-            return 'application/msword';
-
-        case 'docx':
-            return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-        case 'xls':
-            return 'application/vnd.ms-excel';
-
-        case 'xlsx':
-            return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-        default:
-            return 'application/octet-stream';
+    public function buscarPorEmenda($codigo = null) 
+    {
+        return $this->recebimentosRepository->buscarPorEmenda($codigo);
     }
-}
+
+    public function getMimeByExtension($filename)
+    {
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        switch ($ext) {
+            case 'pdf':
+                return 'application/pdf';
+
+            case 'doc':
+                return 'application/msword';
+
+            case 'docx':
+                return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+            case 'xls':
+                return 'application/vnd.ms-excel';
+
+            case 'xlsx':
+                return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+            default:
+                return 'application/octet-stream';
+        }
+    }
 
 
 
