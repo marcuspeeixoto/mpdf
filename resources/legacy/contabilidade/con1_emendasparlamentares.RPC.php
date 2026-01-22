@@ -33,7 +33,6 @@ switch ($oParam->exec) {
 
     case 'salvarEmenda':
         try {
-               
             if (!empty($oParam->codigo)) {
                 $retorno = $emendasparlamentaresservice->atualizar($oParam);
             } else {
@@ -146,10 +145,12 @@ switch ($oParam->exec) {
     case 'buscarEmendaParlamentar':
 
         $retorno = $emendasparlamentaresservice->buscar($oParam->c04_codigo );
+        $recebimentos = $emendasparlamentaresservice->buscarPorEmenda($oParam->c04_codigo );
         $retorno['data'][0]->c04_valoralocado = $emendasparlamentaresservice->formatarValorFormulario($retorno['data'][0]->c04_valoralocado);
             echo json_encode([
                 'status' => 200,
                 'data'   => $retorno['data'],
+                'recebimentos' => $recebimentos
             ]);
         break;
      

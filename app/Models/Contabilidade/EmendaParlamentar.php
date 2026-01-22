@@ -6,7 +6,7 @@ use App\Models\LegacyModel;
 
 class EmendaParlamentar extends LegacyModel
 {
-    protected $table = 'emendasparlamentares';
+    protected $table = 'public.emendasparlamentares';
     protected $primaryKey = 'c04_codigo';
 
     protected $fillable = [
@@ -21,7 +21,6 @@ class EmendaParlamentar extends LegacyModel
             'c04_gruponatdespesa',
             'c04_objetodespesa',
             'c04_valoralocado',
-            'c04_datadisrecurso',
             'c04_contabancaria',
             'c04_cronograma_inicio',
             'c04_cronograma_fim',
