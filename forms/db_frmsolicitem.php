@@ -1506,7 +1506,7 @@ if (isset($pc11_codigo) && $pc11_codigo != '') {
 
           if(!oRetorno.data.oSolicitem && oRetorno.data.oPcMater){
             if(document.getElementById('pc11_servicoquantidade')){
-              document.getElementById('pc11_servicoquantidade').value = oRetorno.data.oPcMater.pc01_servico ? 'true' : 'false';
+              document.getElementById('pc11_servicoquantidade').value = oRetorno.data.oPcMater.pc01_servico == false ? 'true' : 'false';
             }
 
             if(document.getElementById('pc11_servicoquantidade_select_descr')){
@@ -1516,9 +1516,6 @@ if (isset($pc11_codigo) && $pc11_codigo != '') {
 
           if(oRetorno.data.oPcMater && document.getElementById('pc01_servico')){
             document.getElementById('pc01_servico').value = oRetorno.data.oPcMater.pc01_servico ? 't' : 'f';
-            if(!oRetorno.data.oSolicitem){
-              document.getElementById('pc11_servicoquantidade').value = 'false';
-            }
           }
 
           js_verificaServico();

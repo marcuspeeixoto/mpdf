@@ -170,7 +170,7 @@ switch ($_POST["action"]) {
                 $itemRows[] = "<input onkeyup='js_calculaVrUnit(this)'; $styleInputValor type='text' id='vlr_{$oDados->pc01_codmater}' value='".number_format($valorunitario, 2, ',', '')."'  />";
                 $itemRows[] = "<input onkeyup='js_calcula($oDados->pc01_codmater)'; $styleInputQuantidade type='text' id='qtddautorizar_{$oDados->pc01_codmater}' value='".number_format($qtdsolicitaca, 2, ',', '')."' />";
                 $itemRows[] = "<input readonly style='width: 100%;border:none;text-align:center;' type='text' id='total_{$oDados->pc01_codmater}' value='".number_format($vlr_total, 2, ',', '')."'/>";
-                $itemRows[] = "<input style='display: none;' type='text' id='servicoquantidade_{$oDados->pc01_codmater}' value='{$oDados->pc11_servicoquantidade}' />";
+                $itemRows[] = "<input type='text' id='servicoquantidade_{$oDados->pc01_codmater}' value='{$oDados->pc11_servicoquantidade}' />";
                 $itemRows[] = pg_numrows($resultEmpAutItem) > 0 ? '#c0c0c0' : '#ffffff';
                 $employeeData[] = $itemRows;
 
