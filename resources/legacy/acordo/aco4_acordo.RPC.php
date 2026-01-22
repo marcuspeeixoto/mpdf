@@ -316,7 +316,7 @@ try {
             $rsAcordo = $cl_acordo->sql_record($sSqlAcordo);
             $oAcordo = db_utils::fieldsMemory($rsAcordo, 0);
 
-            $dtMovimentacao = Carbon::parse($oParam->dtmovimentacao)->format('Y-m-d');
+            $dtMovimentacao = Carbon::createFromFormat('d/m/Y', $oParam->dtmovimentacao)->format('Y-m-d');
 
             if ($dtMovimentacao >= '2026-01-01') {
 
