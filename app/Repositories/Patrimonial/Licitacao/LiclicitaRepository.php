@@ -711,18 +711,4 @@ class LiclicitaRepository
             ->groupBy('pc22_codorc')
             ->get();
     }
-
-    
-    public function licitacaoPossuiAnexoDeAta(int $codigoLicitacao){
-        return Liclicita::query()
-            ->select('pcorcamanexos.pc98_codorc')
-            ->join('licitacao.liclicitem', 'liclicitem.l21_codliclicita', '=', 'liclicita.l20_codigo')
-            ->join('licitacao.pcorcamitemlic', 'pcorcamitemlic.pc26_liclicitem', '=', 'liclicitem.l21_codigo')
-            ->join('compras.pcorcamitem', 'pcorcamitem.pc22_orcamitem', '=', 'pcorcamitemlic.pc26_orcamitem')
-            ->join('compras.pcorcam', 'pcorcam.pc20_codorc', '=', 'pcorcamitem.pc22_codorc')
-            ->join('licitacao.pcorcamanexos', 'pcorcamanexos.pc98_codorc', '=', 'pcorcam.pc20_codorc')
-            ->where('liclicita.l20_codigo', $codigoLicitacao)
-            ->limit(1)
-            ->exists();
-    }
 }

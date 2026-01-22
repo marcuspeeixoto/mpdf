@@ -222,6 +222,9 @@ class cl_benshistoricocalculo
         $this->t57_sequencial = $t57_sequencial;
       }
     }
+    if($this->t57_bemmanutencao == null || $this->t57_bemmanutencao == ""){
+        $this->t57_bemmanutencao = "null";
+    }
     if (($this->t57_sequencial == null) || ($this->t57_sequencial == "")) {
       $this->erro_sql = " Campo t57_sequencial nao declarado.";
       $this->erro_banco = "Chave Primaria zerada.";

@@ -2,8 +2,6 @@
 
 namespace App\Services\ParecerLicitacao;
 
-use App\Models\Patrimonial\Licitacao\Cflicita;
-use App\Models\Patrimonial\Licitacao\Liclicita;
 use App\Models\Patrimonial\Licitacao\ParecerLicitacao;
 use App\Repositories\Configuracoes\DbhistandamentosolicitacaoRepository;
 use App\Repositories\Patrimonial\Compras\SolicitaRepository;
@@ -40,31 +38,6 @@ class InserirParecerService{
   public function execute(object $data){
     $oLicitacao = $this->liclicitaRepository->getLicitacao($data->l200_licitacao);
     $oLicSituacao = $this->licLicitaSituacaoRepository->findSituacaoParecer($oLicitacao->l20_codigo, 1);
-
-    if ($oLicitacao->l20_lances === true) {
-
-      $tipoCompra = Cflicita::where('l03_codigo', $oLicitacao->l20_codtipocom)->first();
-
-      $tiposQueExigemAta = [48, 49, 50, 51, 52, 53, 54, 110];
-
-      if (
-        $tipoCompra &&
-        in_array($tipoCompra->l03_pctipocompratribunal, $tiposQueExigemAta)
-      ) {
-
-        if ($oLicitacao->l20_licsituacao !== 1) {
-          throw new \Exception(
-            'A licitação deve estar julgada para inclusão do parecer.', 1
-          );
-        }
-
-        if (!$this->liclicitaRepository->licitacaoPossuiAnexoDeAta($oLicitacao->l20_codigo)) {
-          throw new \Exception(
-            'Processo não possui Ata de Julgamento anexa!', 1
-          );
-        }
-      }
-    }
 
     if(date('Y-m-d', strtotime($data->l200_data)) > date('Y-m-d')){
       throw new \Exception("A data do parecer não pode ser superior a data atual.", 1);
