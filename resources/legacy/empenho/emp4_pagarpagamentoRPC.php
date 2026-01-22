@@ -780,6 +780,7 @@ switch ($oParam->exec) {
         DB::beginTransaction();
 
         $aMovimentosRetorno = $conlancamService->excluirPagamento($sPagamentos, $sLancamentos, $iAnoUsu);
+        // dd($aMovimentosRetorno);
         if (!$aMovimentosRetorno['status']) throw new \Exception('Dados não encontrados!');
 
           /**
@@ -817,7 +818,7 @@ switch ($oParam->exec) {
                 
                 $empagemovService->excluiMovimentoTodasTabelas($oMovimento->movimento);
                 
-                $val = $oMovimento->valor_mov;
+                $val = $oMovimento->valor_mov == 0 ? $oMovimento->valor_excluido : $oMovimento->valor_mov;
               } else {
                 $iSaldo = $oMovimento->valor_mov - $oMovimento->valor_excluido;
 
@@ -836,7 +837,7 @@ switch ($oParam->exec) {
                   $empagemovService->atualizar($oMovimento->movimento, $dados);
                 }
               }
-              
+              // dd(1);
               if($oMovimento->estorno !== null) continue;
               
               /**
