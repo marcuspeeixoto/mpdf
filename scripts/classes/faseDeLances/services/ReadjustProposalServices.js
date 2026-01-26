@@ -482,7 +482,7 @@ export class ReadjustProposalServices {
         let cnpj = ReadjustProposalUi.getCnpj();
 
         let query = `licitacao=${licitacao}&fornecedor=${fornecedor}&lote=${lote}&descrforne=${descrforne}&cnpj=${cnpj}`;
-        window.open(`${routeExportarItens}lic_fasedelance006.php?${query}`);
+        window.open(`${routeExportarItens}/lic_fasedelance006.php?${query}`);
     }
 
     /**

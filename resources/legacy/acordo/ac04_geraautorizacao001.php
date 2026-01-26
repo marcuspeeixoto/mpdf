@@ -1523,7 +1523,6 @@ if ($x->consultarDataDoSistema == true) {
                         }
                     });
                 }
-                console.log(dotacoesComQuantidade);
                 oItem.dotacoes = dotacoesComQuantidade;
                 oParam.aItens.push(oItem);
             }

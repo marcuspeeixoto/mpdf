@@ -125,7 +125,7 @@
 
     function eventAnchorWithSearch<?=$uuid?>() {
         openModal('<?=$idModal?>');
-        refreshGrid<?=$idGrid?>('{}');
+        refreshGrid<?=$idGrid?>('');
     }
 
     function eventAnchorOnInput<?= $uuid ?>(){

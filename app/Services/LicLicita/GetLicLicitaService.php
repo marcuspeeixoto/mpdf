@@ -21,12 +21,12 @@ class GetLicLicitaService{
             ];
         }
 
-        $oData = $this->liclicitaRepository->getDispensasInexigibilidadeByCodigo($data->l20_codigo)->toArray();
+        $oData = $this->liclicitaRepository->getDispensasInexigibilidadeByCodigo($data->l20_codigo);
 
         if(empty($oData)){
             return [
                 'status' => 400,
-                'message' => 'Nenhuma numeração encontrado',
+                'message' => 'Nenhuma licitação encontrado',
                 'data' => []
             ];
         }
@@ -35,7 +35,7 @@ class GetLicLicitaService{
             'status' => 200,
             'message' => 'Sucesso',
             'data' => [
-                'licitacao' => $oData
+                'licitacao' => $oData->toArray()
             ]
         ];
     }

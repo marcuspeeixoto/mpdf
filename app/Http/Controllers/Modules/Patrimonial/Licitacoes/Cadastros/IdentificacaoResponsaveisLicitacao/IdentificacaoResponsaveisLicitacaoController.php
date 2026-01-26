@@ -108,8 +108,12 @@ class IdentificacaoResponsaveisLicitacaoController extends DataGridController
         $this->includeColumns($columnsNames, $query);
 
         $query->join('protocolo.cgm', 'l228_numcgm', '=', 'z01_numcgm');
-
-        $this->order($request, $query);
+        
+        if(empty($request->query('order'))) {
+            $query->orderBy('l228_codigo', 'desc');
+        } else{
+            $this->order($request, $query);
+        }
         
         $page = $request->query('page', 1);
         $show = $request->query('show', $query->getModel()->getPerPage());

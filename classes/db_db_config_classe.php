@@ -1,30 +1,4 @@
 <?
-/*
- *     E-cidade Software Publico para Gestao Municipal
- *  Copyright (C) 2013  DBselller Servicos de Informatica
- *                            www.dbseller.com.br
- *                         e-cidade@dbseller.com.br
- *
- *  Este programa e software livre; voce pode redistribui-lo e/ou
- *  modifica-lo sob os termos da Licenca Publica Geral GNU, conforme
- *  publicada pela Free Software Foundation; tanto a versao 2 da
- *  Licenca como (a seu criterio) qualquer versao mais nova.
- *
- *  Este programa e distribuido na expectativa de ser util, mas SEM
- *  QUALQUER GARANTIA; sem mesmo a garantia implicita de
- *  COMERCIALIZACAO ou de ADEQUACAO A QUALQUER PROPOSITO EM
- *  PARTICULAR. Consulte a Licenca Publica Geral GNU para obter mais
- *  detalhes.
- *
- *  Voce deve ter recebido uma copia da Licenca Publica Geral GNU
- *  junto com este programa; se nao, escreva para a Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
- *  02111-1307, USA.
- *
- *  Copia da licenca no diretorio licenca/licenca_en.txt
- *                                licenca/licenca_pt.txt
- */
-
 //MODULO: configuracoes
 //CLASSE DA ENTIDADE db_config
 class cl_db_config {
@@ -41,6 +15,7 @@ class cl_db_config {
    var $erro_msg   = null;
    var $erro_campo = null;
    var $pagina_retorno = null;
+   var $oDaoCampo = null;
    // cria variaveis do arquivo
    var $codigo = 0;
    var $nomeinst = null;
@@ -106,6 +81,10 @@ class cl_db_config {
    var $db21_habitantes = 0;
    var $db21_apirfb = 0;
    var $orderdepart = 0;
+   var $trib_transfdebitosentrecgm = null;
+   var $trib_excluirpgtoparcial = null;
+   var $trib_cancelabaixabanco = null;
+   var $trib_retornaparcelamentos = null;
    // cria propriedade com as variaveis do arquivo
    var $campos = "
                  codigo = int4 = Cod. Instituição
@@ -158,11 +137,16 @@ class cl_db_config {
                  db21_tipopoder = int4 = Poder
                  db21_codtj = int4 = Código do município na TJ
                  db21_habitantes = int4 = Número de Habitantes
+                 trib_transfdebitosentrecgm = varchar(255) = Usuário(s) autorizado(s) para transferência de débitos entre CGMs
+                 trib_excluirpgtoparcial = varchar(255) = Usuário(s) autorizado(s) para excluir pagamento parcial
+                 trib_cancelabaixabanco = varchar(255) = Usuário(s) autorizado(s) para cancelar baixa no banco
+                 trib_retornaparcelamentos = varchar(255) = Usuário(s) autorizado(s) para retorno de parcelamentos
                  ";
    //funcao construtor da classe
    function cl_db_config() {
      //classes dos rotulos dos campos
      $this->rotulo = new rotulo("db_config");
+     $this->oDaoCampo = new cl_db_syscampo();
      $this->pagina_retorno =  basename($GLOBALS["HTTP_SERVER_VARS"]["PHP_SELF"]);
    }
    //funcao erro
@@ -256,6 +240,10 @@ class cl_db_config {
        $this->db21_apirfb = ($this->db21_apirfb == ""?@$GLOBALS["HTTP_POST_VARS"]["db21_apirfb"]:$this->db21_apirfb);
        $this->db21_codtj = ($this->db21_codtj == ""?@$GLOBALS["HTTP_POST_VARS"]["db21_codtj"]:$this->db21_codtj);
        $this->db21_habitantes = ($this->db21_habitantes == ""?@$GLOBALS["HTTP_POST_VARS"]["db21_habitantes"]:$this->db21_habitantes);
+       $this->trib_transfdebitosentrecgm = ($this->trib_transfdebitosentrecgm == ""?@$GLOBALS["HTTP_POST_VARS"]["trib_transfdebitosentrecgm"]:$this->trib_transfdebitosentrecgm);
+       $this->trib_excluirpgtoparcial = ($this->trib_excluirpgtoparcial == ""?@$GLOBALS["HTTP_POST_VARS"]["trib_excluirpgtoparcial"]:$this->trib_excluirpgtoparcial);
+       $this->trib_cancelabaixabanco = ($this->trib_cancelabaixabanco == ""?@$GLOBALS["HTTP_POST_VARS"]["trib_cancelabaixabanco"]:$this->trib_cancelabaixabanco);
+        $this->trib_retornaparcelamentos = ($this->trib_retornaparcelamentos == ""?@$GLOBALS["HTTP_POST_VARS"]["trib_retornaparcelamentos"]:$this->trib_retornaparcelamentos);
      }else{
        $this->codigo = ($this->codigo == ""?@$GLOBALS["HTTP_POST_VARS"]["codigo"]:$this->codigo);
      }
@@ -602,6 +590,19 @@ class cl_db_config {
        $this->erro_status = "0";
        return false;
      }
+     if($this->trib_transfdebitosentrecgm == null ){
+       $this->trib_transfdebitosentrecgm = "";
+     }
+     if($this->trib_excluirpgtoparcial == null ){
+       $this->trib_excluirpgtoparcial = "";
+     }
+     if($this->trib_cancelabaixabanco == null ){
+       $this->trib_cancelabaixabanco = "";
+     }
+     if($this->trib_retornaparcelamentos == null ){
+        $this->trib_retornaparcelamentos = "";
+      }
+
      if($codigo == "" || $codigo == null ){
        $result = db_query("select nextval('db_config_codigo_seq')");
        if($result==false){
@@ -686,6 +687,10 @@ class cl_db_config {
                                       ,db21_codtj
                                       ,db21_habitantes
                                       ,db21_datalimiteportal
+                                      ,trib_transfdebitosentrecgm
+                                      ,trib_excluirpgtoparcial
+                                      ,trib_cancelabaixabanco
+                                      ,trib_retornaparcelamentos
                        )
                 values (
                                 $this->codigo
@@ -739,6 +744,10 @@ class cl_db_config {
                                ,$this->db21_codtj
                                ,$this->db21_habitantes
                                ,".($this->db21_datalimiteportal == "null" || $this->db21_datalimiteportal == ""?"null":"'".$this->db21_datalimiteportal."'")."
+                               ,'$this->trib_transfdebitosentrecgm'
+                               ,'$this->trib_excluirpgtoparcial'
+                               ,'$this->trib_cancelabaixabanco'
+                               ,'$this->trib_retornaparcelamentos'
                       )"; 
      $result = db_query($sql);
      if($result==false){
@@ -765,7 +774,7 @@ class cl_db_config {
      $this->erro_status = "1";
      $this->numrows_incluir= pg_affected_rows($result);
      $resaco = $this->sql_record($this->sql_query_file($this->codigo));
-     if(($resaco!=false)||($this->numrows!=0)){
+     if(($resaco!=false)||($this->numrows!=0)){      
        $resac = db_query("select nextval('db_acount_id_acount_seq') as acount");
        $acount = pg_result($resac,0,0);
        $resac = db_query("insert into db_acountacesso values($acount,".db_getsession("DB_acessado").")");
@@ -819,6 +828,11 @@ class cl_db_config {
        $resac = db_query("insert into db_acount values($acount,83,17759,'','".AddSlashes(pg_result($resaco,0,'db21_tipopoder'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
        $resac = db_query("insert into db_acount values($acount,83,18161,'','".AddSlashes(pg_result($resaco,0,'db21_codtj'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
        $resac = db_query("insert into db_acount values($acount,83,18161,'','".AddSlashes(pg_result($resaco,0,'db21_habitantes'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+       $resac = db_query("insert into db_acount values($acount,83,18700,'','".AddSlashes(pg_result($resaco,0,'db21_datalimiteportal'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");       
+       $resac = db_query("insert into db_acount values($acount,83, " . $this->oDaoCampo->buscaCodCam('trib_transfdebitosentrecgm') . ", '', '" . AddSlashes(pg_result($resaco, 0, 'trib_transfdebitosentrecgm')) . "', " . db_getsession('DB_datausu') . ", " . db_getsession('DB_id_usuario') . ")");
+       $resac = db_query("insert into db_acount values($acount,83, " . $this->oDaoCampo->buscaCodCam('trib_excluirpgtoparcial') . ", '', '" . AddSlashes(pg_result($resaco, 0, 'trib_excluirpgtoparcial')) . "', " . db_getsession('DB_datausu') . ", " . db_getsession('DB_id_usuario') . ")");
+       $resac = db_query("insert into db_acount values($acount,83, " . $this->oDaoCampo->buscaCodCam('trib_cancelabaixabanco') . ", '', '" . AddSlashes(pg_result($resaco, 0, 'trib_cancelabaixabanco')) . "', " . db_getsession('DB_datausu') . ", " . db_getsession('DB_id_usuario') . ")");
+       $resac = db_query("insert into db_acount values($acount,83, " . $this->oDaoCampo->buscaCodCam('trib_retornaparcelamentos') . ", '', '" . AddSlashes(pg_result($resaco, 0, 'trib_retornaparcelamentos')) . "', " . db_getsession('DB_datausu') . ", " . db_getsession('DB_id_usuario') . ")");
      }
      return true;
    }
@@ -1331,6 +1345,22 @@ class cl_db_config {
         $virgula = ",";
       }
     }
+     if(trim($this->trib_transfdebitosentrecgm)!="" || isset($GLOBALS["HTTP_POST_VARS"]["trib_transfdebitosentrecgm"])){
+       $sql  .= $virgula." trib_transfdebitosentrecgm = '$this->trib_transfdebitosentrecgm' ";
+       $virgula = ",";
+     }
+     if(trim($this->trib_cancelabaixabanco)!="" || isset($GLOBALS["HTTP_POST_VARS"]["trib_cancelabaixabanco"])){
+       $sql  .= $virgula." trib_cancelabaixabanco = '$this->trib_cancelabaixabanco' ";
+       $virgula = ",";
+     }
+     if(trim($this->trib_retornaparcelamentos)!="" || isset($GLOBALS["HTTP_POST_VARS"]["trib_retornaparcelamentos"])){
+       $sql  .= $virgula." trib_retornaparcelamentos = '$this->trib_retornaparcelamentos' ";
+       $virgula = ",";
+     }  
+     if(trim($this->trib_excluirpgtoparcial)!="" || isset($GLOBALS["HTTP_POST_VARS"]["trib_excluirpgtoparcial"])){
+       $sql  .= $virgula." trib_excluirpgtoparcial = '$this->trib_excluirpgtoparcial' ";
+       $virgula = ",";
+     }     
      if(trim($this->db21_criacao)!="" || isset($GLOBALS["HTTP_POST_VARS"]["db21_criacao_dia"]) &&  ($GLOBALS["HTTP_POST_VARS"]["db21_criacao_dia"] !="") ){
        $sql  .= $virgula." db21_criacao = '$this->db21_criacao' ";
        $virgula = ",";
@@ -1504,6 +1534,14 @@ class cl_db_config {
            $resac = db_query("insert into db_acount values($acount,83,18161,'".AddSlashes(pg_result($resaco,$conresaco,'db21_codtj'))."','$this->db21_codtj',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
          if(isset($GLOBALS["HTTP_POST_VARS"]["db21_habitantes"]) || $this->db21_habitantes != "")
            $resac = db_query("insert into db_acount values($acount,83,18161,'".AddSlashes(pg_result($resaco,$conresaco,'db21_habitantes'))."','$this->db21_habitantes',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         if(isset($GLOBALS["HTTP_POST_VARS"]["trib_transfdebitosentrecgm"]) || $this->trib_transfdebitosentrecgm != "")
+           $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_transfdebitosentrecgm') . ",'".AddSlashes(pg_result($resaco,$conresaco,'trib_transfdebitosentrecgm'))."','$this->trib_transfdebitosentrecgm',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         if(isset($GLOBALS["HTTP_POST_VARS"]["trib_excluirpgtoparcial"])|| $this->trib_excluirpgtoparcial != "")
+           $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_excluirpgtoparcial') . ",'".AddSlashes(pg_result($resaco,$conresaco,'trib_excluirpgtoparcial'))."','$this->trib_excluirpgtoparcial',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         if(isset($GLOBALS["HTTP_POST_VARS"]["trib_cancelabaixabanco"])|| $this->trib_cancelabaixabanco != "")
+           $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_cancelabaixabanco') . ",'".AddSlashes(pg_result($resaco,$conresaco,'trib_cancelabaixabanco'))."','$this->trib_cancelabaixabanco',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         if(isset($GLOBALS["HTTP_POST_VARS"]["trib_retornaparcelamentos"])|| $this->trib_retornaparcelamentos != "")
+           $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_retornaparcelamentos') . ",'".AddSlashes(pg_result($resaco,$conresaco,'trib_retornaparcelamentos'))."','$this->trib_retornaparcelamentos',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
        }
      }
      $result = db_query($sql);
@@ -1635,6 +1673,10 @@ class cl_db_config {
          $resac = db_query("insert into db_acount values($acount,83,17759,'','".AddSlashes(pg_result($resaco,$iresaco,'db21_tipopoder'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
          $resac = db_query("insert into db_acount values($acount,83,18161,'','".AddSlashes(pg_result($resaco,$iresaco,'db21_codtj'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
          $resac = db_query("insert into db_acount values($acount,83,18161,'','".AddSlashes(pg_result($resaco,$iresaco,'db21_habitantes'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_transfdebitosentrecgm') . ",'','".AddSlashes(pg_result($resaco,$iresaco,'trib_transfdebitosentrecgm'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_excluirpgtoparcial') . ",'','".AddSlashes(pg_result($resaco,$iresaco,'trib_excluirpgtoparcial'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+         $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_cancelabaixabanco') . ",'','".AddSlashes(pg_result($resaco,$iresaco,'trib_cancelabaixabanco'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
+          $resac = db_query("insert into db_acount values($acount,83," . $this->oDaoCampo->buscaCodCam('trib_retornaparcelamentos') . ",'','".AddSlashes(pg_result($resaco,$iresaco,'trib_retornaparcelamentos'))."',".db_getsession('DB_datausu').",".db_getsession('DB_id_usuario').")");
        }
      }
      $sql = " delete from db_config

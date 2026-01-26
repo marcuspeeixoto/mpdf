@@ -322,6 +322,7 @@ db_postmemory($HTTP_POST_VARS);
 
     let criterio = oRetorno.criterio;
     let proposta = oRetorno.proposta;
+    let possuiProposta = oRetorno.possuiProposta;
     document.getElementById('l224_codigo').value = oRetorno.proposta;
     let tipojulg = oRetorno.tipojulg;
     let taxa = oRetorno.pc01_taxa;
@@ -329,9 +330,9 @@ db_postmemory($HTTP_POST_VARS);
     let precoreferencia = oRetorno.preco; // Array de preços
 
     document.getElementById('id-lote').style.display = tipojulg == 3 ? '' : 'none';
-    document.getElementById('incluirB').style.display = proposta ? 'none' : '';
-    document.getElementById('excluirB').style.display = proposta ? '' : 'none';
-    document.getElementById('alterarB').style.display = proposta ? '' : 'none';
+    document.getElementById('incluirB').style.display = possuiProposta ? 'none' : '';
+    document.getElementById('excluirB').style.display = possuiProposta ? '' : 'none';
+    document.getElementById('alterarB').style.display = possuiProposta ? '' : 'none';
 
     let aItens = oRetorno.itens;
     let tableBody = document.querySelector('#tabelaItens tbody');
@@ -394,7 +395,7 @@ db_postmemory($HTTP_POST_VARS);
         <input type="text" class="form-control" style="text-align: center" name="vlrunitario_${item.pc01_codmater+item.l21_ordem}"
             value="${item.vlr_unitario ? item.vlr_unitario.replace(',', '.') : ''}"
             oninput="validarCampoNumerico(this);"
-            onchange="this.value = js_formatar(this.value,'f',4);js_somaTotal('${item.pc01_codmater+item.l21_ordem}');"
+            onchange="js_somaTotal('${item.pc01_codmater+item.l21_ordem}');"
             ${((item.l20_criterioadjudicacao == 1 || item.l20_criterioadjudicacao == 2) && (item.pc01_taxa == '1' || item.pc01_tabela =='1')) ? 'readonly tabindex="-1" style="text-align: center; background-color: #DEB887;"' : ''}>
     </td>
     <td class="linhagrid coluna_vlrtotal">
@@ -478,6 +479,12 @@ function validarCampoNumerico(campo) {
         if (valorAnterior.indexOf('.') === -1) {
             alert("Este campo deve ser preenchido somente com números decimais.");
         }
+    }
+
+    if (campo.value.includes('.')) {
+        let partes = campo.value.split('.');
+        partes[1] = partes[1].substring(0, 4);
+        campo.value = partes.join('.');
     }
 }
 
@@ -908,6 +915,7 @@ function vincularEventos() {
         item.l224_valor = row.querySelector(`input[name="vlrtotal_${oItem}"]`).value;
         item.l224_porcent = row.querySelector(`input[name="percentual_${oItem}"]`).value;
         item.l224_marca = row.querySelector(`input[name="marca_${oItem}"]`).value;
+        item.l224_forne = document.getElementById('l224_forne').value;
 
         // Verifica se o campo l224_valor está vazio
         if (item.l224_valor === "") {

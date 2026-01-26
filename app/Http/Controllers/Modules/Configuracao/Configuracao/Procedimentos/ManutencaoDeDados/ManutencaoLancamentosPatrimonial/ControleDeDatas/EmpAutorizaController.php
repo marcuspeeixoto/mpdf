@@ -46,9 +46,13 @@ class EmpAutorizaController extends Controller
             // Decodificar o JSON
             $dados = json_decode($dadosJson, true);
 
-            $this->empAutorizaService->updateDateByIds($dados);
+            $retorno = $this->empAutorizaService->updateDateByIds($dados);
+            
+            if ($retorno !== '') {
+                return response()->json(['responseMessage' => $retorno], 500);
+            }
 
-            return response()->json(['responseMessage' => mb_convert_encoding('Usuário: Data(s) atualizada(s) com sucesso', 'UTF-8', 'ISO-8859-1')], 200);
+            return response()->json(['responseMessage' => mb_convert_encoding('Datas atualizadas com sucesso', 'UTF-8', 'ISO-8859-1')], 200);
         } catch (\Exception $e) {
             return response()->json(['responseMessage' => 'Erro ao atualizar registros: '.$e->getMessage()], 500);
         }

@@ -62,10 +62,16 @@ class SendPlanoContratacaoItemRemoved extends BasePNCP{
         if(!in_array($response->getStatusCode(), [200, 201])){
             if(!empty($body['erros'])){
                 $error = array_column($body['erros'], 'mensagem');
-                $errorList = 'Erros: <br>';
+                $errorList = 'Erros: <br><li><b>';
+                $arrayMessage = [];
                 foreach($error as $key => $value){
-                    $errorList .= '<li><b>'.utf8_decode($value).'</b></li>';
+                    if(!in_array($value, $arrayMessage)){
+                        $arrayMessage[] = utf8_decode($value);
+                    }
                 }
+
+                $errorList .= join('</b></li><li><b>', array_unique($arrayMessage));
+                $errorList .= '</b></li>';
                 return [
                     'status' => $response->getStatusCode(),
                     'message' => $errorList

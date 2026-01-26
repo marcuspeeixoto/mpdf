@@ -19,6 +19,7 @@ class cl_publicacaoeperiodicidadergf {
     var $c221_localpublicacaorgf = 0;
     var $c221_tpperiodo = 0;
     var $c221_exerciciotpperiodo = 0;
+    var $c221_linkpublicacaorgf = "";
     // cria propriedade com as variaveis do arquivo
     var $campos = "
                  c221_dadoscomplementareslrf = int4 = Sequencial DCLRF
@@ -27,6 +28,7 @@ class cl_publicacaoeperiodicidadergf {
                  c221_localpublicacaorgf = int4 = Local da Publicação da RGF
                  c221_tpperiodo = int4 = Periodo a que se refere a data de public
                  c221_exerciciotpperiodo = int4 = Exercício a que se refere o período
+                 c221_linkpublicacaorgf = varchar(255) = Link da publicação do RGF
                  ";
     //funcao construtor da classe
     function cl_publicacaoeperiodicidadergf() {
@@ -52,6 +54,7 @@ class cl_publicacaoeperiodicidadergf {
             $this->c221_localpublicacaorgf = ($this->c221_localpublicacaorgf == ""?@$GLOBALS["HTTP_POST_VARS"]["c221_localpublicacaorgf"]:$this->c221_localpublicacaorgf);
             $this->c221_tpperiodo = ($this->c221_tpperiodo == ""?@$GLOBALS["HTTP_POST_VARS"]["c221_tpperiodo"]:$this->c221_tpperiodo);
             $this->c221_exerciciotpperiodo = ($this->c221_exerciciotpperiodo == ""?@$GLOBALS["HTTP_POST_VARS"]["c221_exerciciotpperiodo"]:$this->c221_exerciciotpperiodo);
+            $this->c221_linkpublicacaorgf = ($this->c221_linkpublicacaorgf == ""?@$GLOBALS["HTTP_POST_VARS"]["c221_linkpublicacaorgf"]:$this->c221_linkpublicacaorgf);
         }else{
         }
     }
@@ -80,6 +83,9 @@ class cl_publicacaoeperiodicidadergf {
         if($this->c221_exerciciotpperiodo == null || $this->c221_exerciciotpperiodo == ""){
             $this->c221_exerciciotpperiodo = 'null';
         }
+        if($this->c221_linkpublicacaorgf == null ){
+          $this->c221_linkpublicacaorgf = '';
+        }
 
         $sql ="insert into publicacaoeperiodicidadergf(
                                        c221_dadoscomplementareslrf
@@ -88,6 +94,7 @@ class cl_publicacaoeperiodicidadergf {
                                       ,c221_localpublicacaorgf
                                       ,c221_tpperiodo
                                       ,c221_exerciciotpperiodo
+                                      ,c221_linkpublicacaorgf
                        )
                 values (
                                 $this->c221_dadoscomplementareslrf
@@ -96,6 +103,7 @@ class cl_publicacaoeperiodicidadergf {
                                ,'$this->c221_localpublicacaorgf'
                                ,$this->c221_tpperiodo
                                ,$this->c221_exerciciotpperiodo
+                               ,'$this->c221_linkpublicacaorgf'
                       )";
 
         $result = db_query($sql);
@@ -195,6 +203,14 @@ class cl_publicacaoeperiodicidadergf {
                 $sql .= $virgula . " c221_exerciciotpperiodo = null";
             }else {
                 $sql .= $virgula . " c221_exerciciotpperiodo = $this->c221_exerciciotpperiodo ";
+            }
+            $virgula = ",";
+        }
+        if($this->c221_linkpublicacaorgf || $this->c221_linkpublicacaorgf == null){
+            if(trim($this->c221_linkpublicacaorgf) == "" || $this->c221_linkpublicacaorgf == null){
+                $sql  .= $virgula." c221_linkpublicacaorgf = null";
+            }else{
+                $sql  .= $virgula." c221_linkpublicacaorgf = '$this->c221_linkpublicacaorgf' ";
             }
             $virgula = ",";
         }

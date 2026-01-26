@@ -1270,14 +1270,14 @@ if ($aParametrosRetorno['status'] === true) {
                         Swal.fire({
                             icon: 'success',
                             title: 'Sucesso!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                         js_imprimirEmpenhos(oRetorno.empenhos);
                     } else {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Atenção!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                         if (oRetorno.empenhos) {
                             js_imprimirEmpenhos(oRetorno.empenhos);
@@ -1352,7 +1352,7 @@ if ($aParametrosRetorno['status'] === true) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Atenção!',
-                            text: oRetorno.message,
+                            html: oRetorno.message,
                         });
                     }
                 },

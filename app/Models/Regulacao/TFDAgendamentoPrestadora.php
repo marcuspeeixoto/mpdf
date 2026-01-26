@@ -30,6 +30,7 @@ class TFDAgendamentoPrestadora extends LegacyModel
         'tf16_c_horasistema',
         'tf16_sala',
         'tf16_sequencia',
+        'tf16_c_nomeprestadora'
     ];
 
     public function prestadoraCentralAgend()

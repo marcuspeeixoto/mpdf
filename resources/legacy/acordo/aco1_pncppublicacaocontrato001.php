@@ -24,7 +24,7 @@
     <body bgcolor=#CCCCCC>
         <form action="">
             <fieldset style="margin-top:50px;">
-                <legend>Publiï¿½ï¿½o Contratos PNCP</legend>
+                <legend>Publicação dos Contratos PNCP</legend>
                 <table style="width:100%">
                     <tr>
                         <td colspan="2">

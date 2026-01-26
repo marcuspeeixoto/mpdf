@@ -460,13 +460,24 @@ class cl_bemmanutencao
     $oDaoBensDepreciacao         = db_utils::getDao("bensdepreciacao");
     $oDaoBensHistoricoCalculo    = db_utils::getDao("benshistoricocalculo");
     $oDaoBensHistoricoCalculoBem = db_utils::getDao("benshistoricocalculobem");
+    $oDaoBens = db_utils::getDao("bens");
+    
+    $rsBemManutencao = db_utils::fieldsMemory(db_query("select * from bemmanutencao where t98_sequencial = $t98_sequencial;"), 0);
+    $rsBem = db_utils::fieldsMemory($oDaoBens->sql_record($oDaoBens->sql_query_file_clabens(null, "*", null, "t52_bem = " . $rsBemManutencao->t98_bem)), 0);
 
     db_inicio_transacao();
 
     $rsBensDepreciacao = $oDaoBensDepreciacao->sql_record($oDaoBensDepreciacao->sql_query(null, "t44_sequencial,t44_valorresidual,t44_vidautil,t44_valoratual", null, "t44_bens = $this->t98_bem"));
     $oDaoBensDepreciacao->t44_sequencial =  db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_sequencial;
-    $oDaoBensDepreciacao->t44_valoratual = $this->calculoValorManutencao($this->t98_vlrmanut, $this->t98_tipo, db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual);
-    $oDaoBensDepreciacao->t44_ultimaavaliacao = implode('-', array_reverse(explode('/', $this->t98_data)));
+    
+    if($rsBem->t64_bemtipos == 2){
+      $oDaoBensDepreciacao->t44_valoratual = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual;
+      $oDaoBensDepreciacao->t44_valorresidual = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual + $this->t98_vlrmanut;
+    } else {
+      $oDaoBensDepreciacao->t44_valoratual = $this->calculoValorManutencao($this->t98_vlrmanut, $this->t98_tipo, db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual);
+    }
+
+    $oDaoBensDepreciacao->t44_ultimaavaliacao = date('Y-m-d');
     $oDaoBensDepreciacao->alterar($oDaoBensDepreciacao->t44_sequencial);
 
 
@@ -487,6 +498,7 @@ class cl_bemmanutencao
     $oDaoBensHistoricoCalculo->t57_processado        = "true";
     $oDaoBensHistoricoCalculo->t57_tipoprocessamento = 2;
     $oDaoBensHistoricoCalculo->t57_ativo             = "true";
+    $oDaoBensHistoricoCalculo->t57_bemmanutencao     = $t98_sequencial;
     $oDaoBensHistoricoCalculo->incluir(null);
 
     if ($oDaoBensHistoricoCalculo->erro_status == "0") {
@@ -517,10 +529,16 @@ class cl_bemmanutencao
     $oDaoBensHistoricoCalculoBem->t58_benstipodepreciacao   = 6;
     $oDaoBensHistoricoCalculoBem->t58_benshistoricocalculo  = $oDaoBensHistoricoCalculo->t57_sequencial;
     $oDaoBensHistoricoCalculoBem->t58_bens                  = $this->t98_bem;
-    $oDaoBensHistoricoCalculoBem->t58_valorresidual         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual;
-    $oDaoBensHistoricoCalculoBem->t58_valoratual            = $this->calculoValorManutencao($this->t98_vlrmanut, $this->t98_tipo, db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual);
+    if($rsBem->t64_bemtipos == 2){
+      $oDaoBensHistoricoCalculoBem->t58_valorresidual         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual + $this->t98_vlrmanut;
+      $oDaoBensHistoricoCalculoBem->t58_valoranterior         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual;
+      $oDaoBensHistoricoCalculoBem->t58_valoratual            = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual;
+    } else {
+      $oDaoBensHistoricoCalculoBem->t58_valorresidual         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual;
+      $oDaoBensHistoricoCalculoBem->t58_valoranterior         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual;
+      $oDaoBensHistoricoCalculoBem->t58_valoratual            = $this->calculoValorManutencao($this->t98_vlrmanut, $this->t98_tipo, db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual);
+    }
     $oDaoBensHistoricoCalculoBem->t58_valorcalculado        = $valorCalculado;
-    $oDaoBensHistoricoCalculoBem->t58_valoranterior         = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valoratual;
     $oDaoBensHistoricoCalculoBem->t58_vidautilanterior      = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_vidautil;
     $oDaoBensHistoricoCalculoBem->t58_valorresidualanterior = db_utils::fieldsMemory($rsBensDepreciacao, 0)->t44_valorresidual;
 
@@ -619,6 +637,7 @@ class cl_bemmanutencao
     $oDaoBensHistoricoCalculo->t57_processado         = "false";
     $oDaoBensHistoricoCalculo->t57_tipoprocessamento  = 2;
     $oDaoBensHistoricoCalculo->t57_ativo              = "true";
+    $oDaoBensHistoricoCalculo->t57_bemmanutencao      = $t98_sequencial;
     $oDaoBensHistoricoCalculo->incluir(null);
 
     if ($oDaoBensHistoricoCalculo->erro_status == "0") {

@@ -22,4 +22,12 @@ class PcTipoProdutoRepository implements PcTipoProdutoRepositoryInterface{
         return $result;
     }
 
+    public function getTipos(){
+        return $this->model
+            ->select('mpc05_codigo', 'mpc05_pcdesc')
+            ->orderby('mpc05_codigo', 'asc')
+            ->pluck('mpc05_pcdesc', 'mpc05_codigo')
+            ->toArray();
+    }
+
 }

@@ -110,7 +110,8 @@ function impPaciente($oPdf, $oPaciente) {
   $oPdf->cell( 55, 4, limitaString( $oPaciente->z01_v_nome, 28 ),        1, 0, "L", 1 );
   $oPdf->cell( 66, 4, limitaString( $oPaciente->tf19_c_localsaida, 100 ), 1, 0, "L", 1 );
   $oPdf->cell( 20, 4, limitaString( $oPaciente->tf03_c_descr, 20 ),     1, 0, "L", 1 );
-  $oPdf->cell( 58, 4, limitaString( $oPaciente->nomeempresa, 36 ),          1, 0, "L", 1 );
+
+  $oPdf->cell( 58, 4, limitaString( $oPaciente->nomeempresa ? $oPaciente->nomeempresa : $oPaciente->tf16_c_nomeprestadora, 36 ),          1, 0, "L", 1 );
   $oPdf->cell( 10, 4, $oPaciente->tf16_c_horaagendamento,               1, 0, "L", 1 );
   $oPdf->cell( 30, 4, $oPaciente->telefone,                             1, 0, "L", 1 );
   $oPdf->cell( 15, 4, $oPaciente->direcao,                              1, 1, "L", 1 );
@@ -125,7 +126,7 @@ function impPaciente($oPdf, $oPaciente) {
     $aContatos[] = $oAcompanhante->getCelular();
     $aContatos   = array_filter( $aContatos );
 
-    $oPdf->cell( 25, 4, $oAcompanhante->getCartaoSus()[0] ? $oAcompanhante->getCartaoSus()[0] : $oAcompanhante->getCpf() , 1, 0, "C", 1 );
+    $oPdf->cell( 25, 4, empty($oAcompanhante->getCartaoSus()) > 0 ? $oAcompanhante->getCartaoSus()[0] : $oAcompanhante->getCpf() , 1, 0, "C", 1 );
     $oPdf->cell( 55, 4, "+AC - " . $oAcompanhante->getNome(), 1, 0, "L", 1 );
     $oPdf->cell( 66, 4, '', 1, 0, "L", 1 );
     $oPdf->cell( 20, 4, '', 1, 0, "L", 1 );
@@ -200,7 +201,7 @@ if (isset($iChavePesquisa) && ! empty($iChavePesquisa)) {
 $sWhere .= ' and tf19_i_tipopassageiro = 1';
 $sWhere .= ' and tf01_i_situacao = 1 ';
 
-$sCampos   = ' tf01_i_codigo, z01_i_cgsund, z01_v_nome, tf16_c_horaagendamento, a.z01_nome, tf19_c_localsaida, z01_c_cartaosus, ';
+$sCampos   = ' tf01_i_codigo, z01_i_cgsund, z01_v_nome, tf16_c_horaagendamento, a.z01_nome, tf19_c_localsaida, z01_c_cartaosus, tf16_c_nomeprestadora, ';
 $sCampos  .= " z01_v_telcel as telefone, a.z01_munic||' - '||a.z01_uf as cidadeempresa, ";
 $sCampos  .= 've01_placa, tf18_d_datasaida, tf18_c_horasaida, tf03_c_descr,  ';
 $sCampos  .= 'tf18_i_veiculo, tf17_c_localsaida, tf18_i_codigo, z01_v_cgccpf, ';

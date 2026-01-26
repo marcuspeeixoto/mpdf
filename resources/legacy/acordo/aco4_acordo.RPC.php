@@ -25,6 +25,9 @@
  *                                licenca/licenca_pt.txt
  */
 
+use App\Models\AcordoResponsavel;
+use Carbon\Carbon;
+
 require_once("libs/db_stdlib.php");
 require_once("libs/db_conecta.php");
 require_once("libs/db_sessoes.php");
@@ -307,16 +310,37 @@ try {
 
             $cl_acordo = db_utils::getDao('acordo');
 
+            $oRetorno->erro = false;
+
             $sSqlAcordo = $cl_acordo->sql_query($oParam->sequencial, 'ac16_valor');
             $rsAcordo = $cl_acordo->sql_record($sSqlAcordo);
             $oAcordo = db_utils::fieldsMemory($rsAcordo, 0);
+
+            $dtMovimentacao = Carbon::createFromFormat('d/m/Y', $oParam->dtmovimentacao)->format('Y-m-d');
+
+            if ($dtMovimentacao >= '2026-01-01') {
+
+                $iAcordo = (int) $oParam->sequencial;
+
+                $acordoResponsavel = AcordoResponsavel::where('ar101_acordo', $iAcordo)
+                    ->where('ar101_tipo', 1)
+                    ->whereDate('ar101_datainicial', '<=', $dtMovimentacao)
+                    ->whereDate('ar101_datafinal', '>=', $dtMovimentacao)
+                    ->exists();
+
+                if (!$acordoResponsavel) {
+                    $oRetorno->message = urlencode(
+                        'Para a assinatura do contrato é necessário informar o FISCAL DO CONTRATO - Menu Procedimentos > Atribuição de Responsáveis.'
+                    );
+                    $oRetorno->erro = true;
+                }
+            }
 
             $cl_acordoitemdotacao = db_utils::getDao('acordoitemdotacao');
             $sSqlItensDotados = $cl_acordoitemdotacao->sql_buscaSomaItens('sum(ac22_valor) as valor', null, "ac16_sequencial = $oParam->sequencial and ac26_acordoposicaotipo = 1");
             $rsItensDotados = $cl_acordoitemdotacao->sql_record($sSqlItensDotados);
             $oItensDotados = db_utils::fieldsMemory($rsItensDotados, 0);
 
-            $oRetorno->erro = false;
 
             // if($oAcordo->ac16_valor != $oItensDotados->valor || (!$oAcordo->ac16_valor && !$oItensDotados->valor)){
             //   $oRetorno->message = urlencode('Existem itens sem dotações, realize as alterações e tente novamente!');

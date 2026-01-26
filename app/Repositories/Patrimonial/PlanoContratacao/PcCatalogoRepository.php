@@ -22,4 +22,12 @@ class PcCatalogoRepository implements PcCatalogoRepositoryInterface{
         return $result;
     }
 
+    public function getCatalogos(){
+        return $this->model
+                ->select('mpc04_codigo', 'mpc04_pcdesc')
+                ->orderby('mpc04_codigo', 'asc')
+                ->pluck('mpc04_pcdesc', 'mpc04_codigo')
+                ->toArray();
+    }
+
 }
