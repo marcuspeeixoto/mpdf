@@ -202,7 +202,7 @@ class SicomLicitacaoService
             throw new Exception(
                 "Usuário: Para gerar os arquivos das licitações (" .
                 implode(', ', $licitacoesSemParecer) .
-                "), é necessário cadastrar pelo menos um parecer do tipo 2 ? Jurídico ? Edital."
+                "), é necessário cadastrar pelo menos um parecer do tipo 2 - Jurídico - Edital."
             );
         }
     }

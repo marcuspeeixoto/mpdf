@@ -412,7 +412,7 @@ class ArquivoAberlicRepository
     public function getDadosRegistro20($licitacoes){
         $sql = "
             SELECT 
-                DISTINCT ON (l20_codigo, db150_sequencial)
+                DISTINCT '20' as tipoRegistro,
                 public.infocomplementaresinstit.si09_codorgaotce AS codOrgaoResp,
                 db150_sequencial AS sequencialendereco,
                 CASE
@@ -532,7 +532,7 @@ class ArquivoAberlicRepository
                 AND l03_pctipocompratribunal in (48,49,50,51,52,53,54,110) 
                 AND l20_codigo in ($licitacoes)
             ORDER BY 
-                order by liclicitem.l21_codigo";
+                liclicitem.l21_codigo";
                 
         return DB::select($sql);
     }
