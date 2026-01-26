@@ -100,7 +100,7 @@ class AtribuicaoDeResponsaveisController extends DataGridController
                 ->join('protocolo.cgm', 'acordo.ac16_contratado', '=', 'cgm.z01_numcgm')
                 ->join('acordos.acordosituacao', 'acordo.ac16_acordosituacao', '=', 'acordosituacao.ac17_sequencial')
                 ->where('ac16_instit', $instituicao)
-                ->where('situacao.ac17_ativo', 1)
+                ->where('ac17_ativo', true)
                 ->first();
 
             if (!$oAcordo) {
