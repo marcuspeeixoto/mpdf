@@ -167,7 +167,13 @@ class AtribuicaoDeResponsaveisController extends DataGridController
             'cgm.z01_numcgm'
         );
 
-        $query->where('ac16_acordosituacao', 1);
+        $query->join(
+            'acordos.acordosituacao',
+            'acordo.ac16_acordosituacao',
+            '=',
+            'acordosituacao.ac17_sequencial'
+        );
+
 
         // Ordenação
         $this->order($request, $query);
