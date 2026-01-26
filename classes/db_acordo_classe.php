@@ -2698,7 +2698,6 @@ class cl_acordo
                     WHERE ac16_instit = " . db_getsession('DB_instit') . "
                     AND ac16_acordosituacao in (4,2)
                     $whereCustomParam
-                    AND ac16_anousu = " . db_getsession('DB_anousu') . "
         union
                     SELECT DISTINCT ac16_sequencial,
                             ac213_numerocontrolepncp,
@@ -2746,7 +2745,6 @@ class cl_acordo
                     WHERE ac16_instit = " . db_getsession('DB_instit') . "
                     AND ac16_acordosituacao in (4,2)
                     $whereCustomParam
-                    AND ac16_anousu = " . db_getsession('DB_anousu') . "
                     AND pc80_dispvalor = 't'
         union
                     SELECT DISTINCT ac16_sequencial,
@@ -2803,7 +2801,6 @@ class cl_acordo
                     WHERE ac16_instit = " . db_getsession('DB_instit') . "
                     AND ac16_acordosituacao in (4,2)
                     $whereCustomParam
-                    AND ac16_anousu = " . db_getsession('DB_anousu') . "
                         AND solicita.pc10_solicitacaotipo IN (5)
                     ) AS X ORDER BY ac16_sequencial DESC
         ";

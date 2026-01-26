@@ -254,8 +254,10 @@ class ConlancamRepository implements ConlancamRepositoryInterface
             ->leftJoinSub($queryRetencoes, 'x', function ($join) {
                 $join->on('x.e27_empagemov', '=', 'k12_codmov');
             })
+            ->leftJoin('empagemovforma', 'k12_codmov', '=', 'e97_codmov')
             ->select(
                 'k12_codmov as movimento',
+                'e97_codmov as configurado',
                 DB::raw('round(SUM(c70_valor), 2) as valor_excluido'),
                 'e81_valor as valor_mov',
                 DB::raw('
@@ -277,7 +279,8 @@ class ConlancamRepository implements ConlancamRepositoryInterface
                 'e81_valor',
                 'e81_cancelado',
                 'valor_retencao',
-                'x.e23_ativo'
+                'x.e23_ativo',
+                'e97_codmov'
             )
             ->get()->toArray();
 

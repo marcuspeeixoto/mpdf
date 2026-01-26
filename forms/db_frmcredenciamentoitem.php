@@ -86,6 +86,7 @@ $clrotulo->label("pc01_descrmater");
                         <th data-orderable="false">Qtd. a Autorizar</th>
                         <th data-orderable="false">Vlr. Total</th>
                         <th data-orderable="false" style="display: none;">Serviço Quantidade.</th>
+                        <th data-orderable="false" style="display: none;">Cor.</th>
                     </tr>
                 </thead>
             </table>
@@ -131,10 +132,22 @@ $clrotulo->label("pc01_descrmater");
                 { width: "40px" },
                 { width: "40px" },
                 { width: "40px" },  
-                null   
+                null,
+                null      
             ],
             columnDefs: [
-                { targets: 11, visible: false },
+                {
+                    targets: 11,
+                    createdCell: function (td) {
+                        $(td).css('display', 'none');
+                    }
+                },
+                {
+                    targets: 12,
+                    createdCell: function (td) {
+                        $(td).css('display', 'none');
+                    }
+                },
                 { targets: [1, 2], className: "dt-center" },
                 { targets: "_all", className: "dt-nowrap" }
             ],
