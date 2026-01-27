@@ -284,8 +284,7 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
          * Fun��o do sql Reg10:
          * Consultar contas com movimento e/ou com saldo anterior.
          */
-        $sqlReg10 = $obalancete10->sql_query_reg10(null, $whereNumRegistro, null, db_getsession("DB_anousu"), $nMes, db_getsession("DB_instit"));
-        $rsReg10 = db_query($sqlReg10) or die("Erro 20 ".$sqlReg10);
+        $rsReg10 = $obalancete10->sql_query_reg10(null, $whereNumRegistro, null, db_getsession("DB_anousu"), $nMes, db_getsession("DB_instit"));
 
         $aDadosAgrupados10 = array();
 
@@ -294,13 +293,11 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
          */
         $sCodFundo = $this->getCodFundo();
 
-        for ($iCont = 0; $iCont < pg_num_rows($rsReg10); $iCont++) {
+        foreach ($rsReg10 as $aReg10) {
 
-            $oReg10 = db_utils::fieldsMemory($rsReg10, $iCont);
-
-            $nSaldoInicial = $oReg10->saldoinicialano;
-            $nCreditos = $oReg10->credito;
-            $nDebitos = $oReg10->debito;
+            $nSaldoInicial = $aReg10->saldoinicialano;
+            $nCreditos = $aReg10->credito;
+            $nDebitos = $aReg10->debito;
             /*
              * Verifica se � Janeiro. Caso n�o seja, o saldo inicial, debito e credito do mes de referencia � buscado pelo SQL abaixo.
              */
@@ -338,7 +335,7 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
                                        LEFT OUTER JOIN consistema ON c60_codsis = c52_codsis
                                        WHERE c62_anousu = " . db_getsession('DB_anousu') . "
                                          AND c61_instit IN (" . db_getsession('DB_instit') . ")
-						 AND c61_codcon = {$oReg10->codcon} ) AS x) as y group by 1,2";
+						 AND c61_codcon = {$aReg10->codcon} ) AS x) as y group by 1,2";
 
                 $rsSaldoAnt = db_query($sSqlSaldoAnt) or die("erro 21".pg_last_error());
 
@@ -366,7 +363,7 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
 						inner join conplanoreduz on c61_codcon = c60_codcon and c61_anousu = c60_anousu and c61_instit = " . db_getsession("DB_instit") . "
                         inner join conplanoexe on c62_reduz = c61_reduz and c61_anousu = c62_anousu
                         left join vinculopcasptce on substr(c60_estrut,1,9) = c209_pcaspestrut
-                             where c60_anousu = " . db_getsession("DB_anousu") . " AND c61_codcon = {$oReg10->codcon}) as x
+                             where c60_anousu = " . db_getsession("DB_anousu") . " AND c61_codcon = {$aReg10->codcon}) as x
                         where debito != 0 or credito != 0 or saldoinicialano != 0 order by contacontabil";
                     $rsSqlSaldoAntEncerramento = db_query($sSqlSaldoAntEncerramento) or die("erro 22".pg_last_error());
 
@@ -385,7 +382,7 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
             /*
              * Cria o $sHash para agrupar as contas e realizar o somat�rio.
              */
-            $sHash = $oReg10->contacontabil;
+            $sHash = $aReg10->contacontabil;
 
             /*
              * Guarda os dados agrupados no array $aDadosAgrupados10. Caso j� exista, faz apenas a atualiza��o da soma dos saldos
@@ -395,7 +392,7 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
                 $obalancete = new stdClass();
 
                 $obalancete->si177_tiporegistro = "10";
-                $obalancete->si177_contacontaabil = $oReg10->contacontabil;
+                $obalancete->si177_contacontaabil = $aReg10->contacontabil;
                 $obalancete->si177_codfundo = $sCodFundo;
                 $obalancete->si177_saldoinicial = (float)($sNaturezaSaldoIni == 'C' ? $nSaldoInicial * -1 : $nSaldoInicial);
                 $obalancete->si177_totaldebitos = $nDebitos;
@@ -409,10 +406,10 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
                 $obalancete->si177_saldofinal = ($obalancete->si177_saldoinicial + $nDebitos) - $nCreditos;
                 $obalancete->si177_mes = $this->sDataFinal['5'] . $this->sDataFinal['6'];
                 $obalancete->si177_instit = db_getsession("DB_instit");
-                $obalancete->nregobrig = $oReg10->c60_nregobrig;
-                $obalancete->codcon = $oReg10->codcon;
-                $obalancete->identificadorfinanceiro = $oReg10->c60_identificadorfinanceiro;
-                $obalancete->naturezasaldo = $oReg10->c60_naturezasaldo;
+                $obalancete->nregobrig = $aReg10->c60_nregobrig;
+                $obalancete->codcon = $aReg10->codcon;
+                $obalancete->identificadorfinanceiro = $aReg10->c60_identificadorfinanceiro;
+                $obalancete->naturezasaldo = $aReg10->c60_naturezasaldo;
                 $obalancete->contas = array();
                 $obalancete->reg11 = array();
                 $obalancete->reg12 = array();
@@ -426,11 +423,11 @@ class SicomArquivoBalanceteEncerramento extends SicomArquivoBase implements iPad
                 $obalancete->reg20 = array();
                 $obalancete->reg21 = array();
                 $obalancete->reg22 = array();
-                $obalancete->contas[] = $oReg10->c61_reduz;
+                $obalancete->contas[] = $aReg10->c61_reduz;
                 $aDadosAgrupados10[$sHash] = $obalancete;
 
             } else {
-                $obalancete->contas[] = $oReg10->c61_reduz;
+                $obalancete->contas[] = $aReg10->c61_reduz;
                 $aDadosAgrupados10[$sHash]->si177_saldoinicial += ($sNaturezaSaldoIni == 'C' ? $nSaldoInicial * -1 : $nSaldoInicial);
                 $aDadosAgrupados10[$sHash]->si177_totaldebitos += $nDebitos;
                 $aDadosAgrupados10[$sHash]->si177_totalcreditos += $nCreditos;
