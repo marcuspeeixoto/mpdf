@@ -333,7 +333,7 @@ class ArquivoDispensaService extends GerarAM
                     $oDados15->coditem = substr($dadoReg15->coditem, 0, 15);
                     $oDados15->vlcotprecosunitario = $this->sicomNumberReal($dadoReg15->vlcotprecosunitario, 4);
                     $oDados15->quantidade = $dadoReg15->quantidade;
-                    $oDados15->percentual = in_array($aCSV10['tipocriterio'],[1,2]) ? $this->sicomNumberReal($dadoReg15->percentual, 4) : '';
+                    $oDados15->percentual = in_array($aCSV10['tipocriterio'],[1,2]) ? $this->sicomNumberReal($dadoReg15->percentual, 4) : $this->sicomNumberReal(0, 2);
                     $aDadosAgrupados15[$sHash15] = $oDados15;
 
                 } else {
