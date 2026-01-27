@@ -128,6 +128,16 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
+        <tr>
+            <td nowrap title="<?=@$Tc218_vldotinicialincentivocontrib?>">
+                <b>Valor dotação inicial de incentivo  a contribuinte:</b>
+            </td>
+            <td align="right">
+                <?
+                db_input('c218_vldotinicialincentivocontrib',10,$Ic218_vldotinicialincentivocontrib,true,'text',$db_opcao,"")
+                ?>
+            </td>
+        </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vldotatualizadaincentcontrib?>">
                 <b>Valor da dotação atualizada de Incentivo a Contribuinte:</b>
@@ -145,6 +155,16 @@ $cldadoscomplementareslrf->rotulo->label();
             <td align="right">
                 <?
                 db_input('c218_vlempenhadoicentcontrib',10,$Ic218_vlempenhadoicentcontrib,true,'text',$db_opcao,"")
+                ?>
+            </td>
+        </tr>
+        <tr>
+            <td nowrap title="<?=@$Tc218_vldotincentconcedinstfinanc?>">
+                <b>Valor da dotação inicial de Incentivo concedido por Instituição Financeira:</b>
+            </td>
+            <td align="right">
+                <?
+                db_input('c218_vldotincentconcedinstfinanc',10,$Ic218_vldotincentconcedinstfinanc,true,'text',$db_opcao,"")
                 ?>
             </td>
         </tr>
@@ -170,7 +190,7 @@ $cldadoscomplementareslrf->rotulo->label();
         </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlliqincentcontrib?>">
-                <b>Valor Liquidado de Incentivo:</b>
+                <b>Valor Liquidado de Incentivo a Contribuinte:</b>
             </td>
             <td align="right">
                 <?
@@ -180,7 +200,7 @@ $cldadoscomplementareslrf->rotulo->label();
         </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlliqincentinstfinanc?>">
-                <b>Valor concedido por Instituição</b>
+                <b>Valor Liquidado de Incentivo concedido por Instituição Financeira:</b>
             </td>
             <td align="right">
                 <?
@@ -190,7 +210,7 @@ $cldadoscomplementareslrf->rotulo->label();
         </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlirpnpincentcontrib?>">
-                <b>Valor Inscrito em RP Não Processados:</b>
+                <b>Valor Inscrito em Restos a Pagar Não Processados de Incentivo a Contribuinte:</b>
             </td>
             <td align="right">
                 <?
@@ -200,7 +220,7 @@ $cldadoscomplementareslrf->rotulo->label();
         </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vlirpnpincentinstfinanc?>">
-                <b>Valor Inscrito em RP Não Processados IF:</b>
+                <b>Valor Inscrito em Restos a Pagar Não Processados de Incentivo concedido por Instituição Financeira:</b>
             </td>
             <td align="right">
                 <?
@@ -228,9 +248,30 @@ $cldadoscomplementareslrf->rotulo->label();
                 ?>
             </td>
         </tr>
+        <tr>
+            <td nowrap title="<?=@$Tc218_vlajustesrelativosrpps?>">
+                <b>Receitas e despesas do RPPS impactem o resultado primário:</b>
+            </td>
+            <td align="right">
+                <?
+                db_input('c218_vlajustesrelativosrpps',10,$Ic218_vlajustesrelativosrpps,true,'text',$db_opcao,"")
+                ?>
+            </td>
+        </tr>
+        </tr>
+         <tr <?php if(db_getsession('DB_anousu') < 2026): ?> style="display:none;" <?php endif;?>>
+            <td nowrap title="<?=@$Tc218_variacaodemaisobrigacoesintegrantesdc?>">
+                <b>Variação do saldo das Demais obrigações integrantes da DC:</b>
+            </td>
+            <td align="right">
+                <?
+                db_input('c218_variacaodemaisobrigacoesintegrantesdc',10,$Ic218_variacaodemaisobrigacoesintegrantesdc,true,'text',$db_opcao,"")
+                ?>
+            </td>
+        </tr>
         <tr <?php if($tipoInstint == 1): ?> style="display:none;" <?php endif;?>>
             <td nowrap title="<?=@$Tc218_vloutrosajustes?>">
-                <b>Valor de outros ajustes não considerados:</b>
+                <b>Valores não considerados nos outros campos do quadro "Ajuste Metodológico" do Resultado Nominal:</b>
             </td>
             <td align="right">
                 <?
@@ -285,48 +326,6 @@ $cldadoscomplementareslrf->rotulo->label();
                     ?>
                 </fieldset>
             </td>
-
-        </tr>
-        <tr>
-            <td nowrap title="<?=@$Tc218_vldotinicialincentivocontrib?>">
-                <b>Valor dotação inicial de incentivo  a contribuinte:</b>
-            </td>
-            <td align="right">
-                <?
-                db_input('c218_vldotinicialincentivocontrib',10,$Ic218_vldotinicialincentivocontrib,true,'text',$db_opcao,"")
-                ?>
-            </td>
-        </tr>
-        <tr>
-            <td nowrap title="<?=@$Tc218_vldotincentconcedinstfinanc?>">
-                <b>Valor dotação de incentivo concedido por instituição financeira:</b>
-            </td>
-            <td align="right">
-                <?
-                db_input('c218_vldotincentconcedinstfinanc',10,$Ic218_vldotincentconcedinstfinanc,true,'text',$db_opcao,"")
-                ?>
-            </td>
-        </tr>
-        <tr>
-            <td nowrap title="<?=@$Tc218_vlajustesrelativosrpps?>">
-                <b>Valor de ajustes relativos ao rpps:</b>
-            </td>
-            <td align="right">
-                <?
-                db_input('c218_vlajustesrelativosrpps',10,$Ic218_vlajustesrelativosrpps,true,'text',$db_opcao,"")
-                ?>
-            </td>
-        </tr>
-         <tr <?php if(db_getsession('DB_anousu') < 2026): ?> style="display:none;" <?php endif;?>>
-            <td nowrap title="<?=@$Tc218_variacaodemaisobrigacoesintegrantesdc?>">
-                <b>Variação do saldo das Demais obrigações integrantes da DC:</b>
-            </td>
-            <td align="right">
-                <?
-                db_input('c218_variacaodemaisobrigacoesintegrantesdc',10,$Ic218_variacaodemaisobrigacoesintegrantesdc,true,'text',$db_opcao,"")
-                ?>
-            </td>
-        </tr>
         <tr>
             <td colspan="2">
                 <center>
