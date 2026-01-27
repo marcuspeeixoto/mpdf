@@ -97,9 +97,10 @@ class AtribuicaoDeResponsaveisController extends DataGridController
             $instituicao = Session::get('DB_instit');
 
             $oAcordo = Acordo::where('ac16_sequencial', $acordoCodigo)
-                ->where('ac16_instit', $instituicao)
-                ->where('ac16_acordosituacao', 1)
                 ->join('protocolo.cgm', 'acordo.ac16_contratado', '=', 'cgm.z01_numcgm')
+                ->join('acordos.acordosituacao', 'acordo.ac16_acordosituacao', '=', 'acordosituacao.ac17_sequencial')
+                ->where('ac16_instit', $instituicao)
+                ->where('ac17_ativo', true)
                 ->first();
 
             if (!$oAcordo) {
@@ -166,8 +167,15 @@ class AtribuicaoDeResponsaveisController extends DataGridController
             '=',
             'cgm.z01_numcgm'
         );
+        
+        $query->join(
+            'acordos.acordosituacao',
+            'acordo.ac16_acordosituacao',
+            '=',
+            'acordosituacao.ac17_sequencial'
+        );
 
-        $query->where('ac16_acordosituacao', 1);
+        $query->where('ac17_ativo', true);
 
         // Ordenação
         $this->order($request, $query);
@@ -208,8 +216,9 @@ class AtribuicaoDeResponsaveisController extends DataGridController
                     'acordo.ac16_sequencial as id',
                     DB::raw("CONCAT(ac16_numero, '/', ac16_anousu) AS name")
                 )
+                ->join('acordos.acordosituacao', 'acordo.ac16_acordosituacao', '=', 'acordosituacao.ac17_sequencial')
                 ->where('ac16_instit', $instituicao)
-                ->where('ac16_acordosituacao', 1)
+                ->where('ac17_ativo', true)
                 ->where(function ($query) use ($q) {
                     $query->where('acordo.ac16_numero', 'ILIKE', "%{$q}%")
                         ->orWhere('acordo.ac16_anousu', 'ILIKE', "%{$q}%");
