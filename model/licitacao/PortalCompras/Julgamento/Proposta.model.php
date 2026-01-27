@@ -23,14 +23,14 @@ class Proposta
     private string $idFornecedor;
 
     /**
-     * @var string $modelo
+     * @var ?string $modelo
      */
-    private string $modelo;
+    private ?string $modelo = null;
 
     /**
-     * @var string $marca
+     * @var ?string $marca
      */
-    private string $marca;
+    private ?string $marca = null;
 
     /**
      * @var string $fabricante
@@ -53,9 +53,9 @@ class Proposta
     private int    $quantidade;
 
     /**
-     * @var float  $valorDesconto
+     * @var ?float  $valorDesconto
      */
-    private float  $valorDesconto = 0.0;
+    private ?float $valorDesconto = null;
 
     /**
      * @var float  $valorUnitario
@@ -148,7 +148,7 @@ class Proposta
     /**
      * Get the value of marca
      */
-    public function getMarca(): string
+    public function getMarca(): ?string
     {
         return $this->marca;
     }
@@ -156,7 +156,7 @@ class Proposta
     /**
      * Set the value of marca
      */
-    public function setMarca(string $marca): self
+    public function setMarca(?string $marca): self
     {
         $this->marca = $marca;
 
@@ -220,7 +220,7 @@ class Proposta
     /**
      * Get the value of valorDesconto
      */
-    public function getValorDesconto(): float
+    public function getValorDesconto(): ?float
     {
         return $this->valorDesconto;
     }
@@ -228,7 +228,7 @@ class Proposta
     /**
      * Set the value of valorDesconto
      */
-    public function setValorDesconto(float $valorDesconto): self
+    public function setValorDesconto(?float $valorDesconto): self
     {
         $this->valorDesconto = $valorDesconto;
 
@@ -292,7 +292,7 @@ class Proposta
     /**
      * Get the value of modelo
      */
-    public function getModelo(): string
+    public function getModelo(): ?string
     {
         return $this->modelo;
     }
@@ -300,7 +300,7 @@ class Proposta
     /**
      * Set the value of modelo
      */
-    public function setModelo(string $modelo): self
+    public function setModelo(?string $modelo): self
     {
         $this->modelo = $modelo;
 
