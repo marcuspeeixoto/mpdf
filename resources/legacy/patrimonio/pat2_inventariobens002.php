@@ -46,6 +46,7 @@ $campos = 't52_ident AS placa,
     t52_dtaqu AS dataaquisicao,
     t52_valaqu AS vlraquisicao,
     t44_valoratual AS vlratual,
+    t44_valorresidual AS vlrresidual,
     descrdepto AS local,
     nomeresponsavel AS responsavel,
     t30_descr AS divisao,
@@ -396,13 +397,13 @@ foreach ($aResultado as $resultado) {
     $pdf->cell(16, $altura, $resultado["conservacao"], "RBLT", 0, "C", 0);
     $pdf->cell(20, $altura, $data_formatada, "RBLT", 0, "C", 0);
     $pdf->cell(22, $altura, db_formatar($resultado["vlraquisicao"], 'f'), "RBLT", 0, "C", 0);
-    $pdf->cell(22, $altura, db_formatar($resultado["vlratual"], 'f'), "RBLT", 0, "C", 0);
+    $pdf->cell(22, $altura, db_formatar(($resultado["vlratual"] + $resultado["vlrresidual"]), 'f'), "RBLT", 0, "C", 0);
 
     $placa = $resultado['placa'];
     $identificador = $resultado['identificador'];
 
     $total++;
-    $totalvalor += $resultado["vlratual"];
+    $totalvalor += ($resultado["vlratual"] + $resultado["vlrresidual"]);
     $totalvalor_aquisicao += $resultado["vlraquisicao"];
 
     $pdf->Ln();
