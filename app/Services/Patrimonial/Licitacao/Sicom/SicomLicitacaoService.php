@@ -157,6 +157,56 @@ class SicomLicitacaoService
         
     }
 
+    public function validacaoParecer(Request $request)
+    {
+        parse_str($request->getContent(), $params);
+        $processos = json_decode($params['processos'], true);
+
+        // IDs das licitações enviadas
+        $licitacoes = array_map(function ($processo) {
+            return $processo['l227_licitacao'];
+        }, $processos);
+
+        if (empty($licitacoes)) {
+            return;
+        }
+
+        // Cria placeholders (?, ?, ?)
+        $placeholders = implode(',', array_fill(0, count($licitacoes), '?'));
+
+        $resultado = DB::select("
+            SELECT liclicita.l20_codigo
+            FROM liclicita
+            INNER JOIN cflicita 
+                ON cflicita.l03_codigo = liclicita.l20_codtipocom
+            WHERE cflicita.l03_pctipocompratribunal IN (48,49,50,51,52,53,54,110)
+            AND liclicita.l20_statusenviosicom = 1
+            AND liclicita.l20_licsituacao = 0
+            AND liclicita.l20_codigo IN ($placeholders)
+            AND NOT EXISTS (
+                SELECT 1
+                FROM parecerlicitacao p2
+                WHERE p2.l200_licitacao = liclicita.l20_codigo
+                    AND p2.l200_tipoparecer = 2
+            )
+        ", $licitacoes);
+
+        if (!empty($resultado)) {
+
+            // Extrai os códigos das licitações inválidas
+            $licitacoesSemParecer = array_map(
+                fn ($row) => $row->l20_codigo,
+                $resultado
+            );
+
+            throw new Exception(
+                "Usuário: Para gerar os arquivos das licitações (" .
+                implode(', ', $licitacoesSemParecer) .
+                "), é necessário cadastrar pelo menos um parecer do tipo 2 - Jurídico - Edital."
+            );
+        }
+    }
+
     public function salvarRemessa(Request $request){
 
         parse_str($request->getContent(), $params);

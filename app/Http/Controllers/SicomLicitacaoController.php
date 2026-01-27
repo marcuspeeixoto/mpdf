@@ -61,6 +61,15 @@ class SicomLicitacaoController extends Controller
         }
     }
 
+    public function validacaoParecer(Request $request){
+        try {
+            $this->sicomLicitacaoService->validacaoParecer($request);
+            return response()->json(['responseMessage' => mb_convert_encoding('Validacação fornecedores habilitados concluida com sucesso.', 'UTF-8', 'ISO-8859-1')], 200);
+        } catch (Exception $e) {
+            return response()->json(['responseMessage' => mb_convert_encoding($e->getMessage(),'UTF-8','ISO-8859-1')], 500);
+        }
+    }
+
     public function gerarArquivos(Request $request)
     {
         $sicomManagerService = new SicomManagerService();
