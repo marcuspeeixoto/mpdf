@@ -111,6 +111,7 @@ class GerarOPS extends GerarAM
             $aCSVOPS11['si133_valorfonte']          = $this->sicomNumberReal($aOPS11['si133_valorfonte'], 2);
             $aCSVOPS11['si133_tipodocumentocredor'] = $this->padLeftZero($aOPS11['si133_tipodocumentocredor'], 1);
             $aCSVOPS11['si133_nrodocumento']        = substr($aOPS11['si133_nrodocumento'], 0, 14);
+            $aCSVOPS11['si133_credorestrangeiro']   = $aOPS11['si133_credorestrangeiro'] ?? ' ';
             $aCSVOPS11['si133_codorgaoempop']       = " ";
             $aCSVOPS11['si133_codunidadeempop']     = " ";
 

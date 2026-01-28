@@ -30,6 +30,8 @@ class cl_orgao102026
   var $si14_nrodocumentoassessoria = null;
   var $si14_mes = 0;
   var $si14_instit = 0;
+  var $si14_assessoriaestrangeiro = null;
+  var $si14_fornecedorestrangeiro = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si14_sequencial = int8 = sequencial
@@ -193,6 +195,7 @@ class cl_orgao102026
                                       ,si14_assessoriacontabil
                                       ,si14_tipodocumentoassessoria
                                       ,si14_nrodocumentoassessoria
+                                      ,si14_assessoriaestrangeiro
                        )
                 values (
                                 $this->si14_sequencial
@@ -208,6 +211,7 @@ class cl_orgao102026
                                ,$this->si14_assessoriacontabil
                                ,".($this->si14_tipodocumentoassessoria == '' ? "null": $this->si14_tipodocumentoassessoria)."
                                ,".($this->si14_nrodocumentoassessoria == '' ? "null" : "'" . $this->si14_nrodocumentoassessoria . "'")."
+                               ,'$this->si14_assessoriaestrangeiro'
                       )";
 
     $result = db_query($sql);
@@ -317,6 +321,11 @@ class cl_orgao102026
       $sql .= $virgula . " si14_nrodocumentoassessoria = '$this->si14_nrodocumentoassessoria' ";
       $virgula = ",";
     }
+    if (trim($this->si14_assessoriaestrangeiro) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si14_assessoriaestrangeiro"])) {
+      $sql .= $virgula . " si14_assessoriaestrangeiro = '$this->si14_assessoriaestrangeiro' ";
+      $virgula = ",";
+    }
+
     if (trim($this->si14_mes) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si14_mes"])) {
       $sql .= $virgula . " si14_mes = $this->si14_mes ";
       $virgula = ",";

@@ -26,6 +26,7 @@ class cl_dclrf302026 {
     var $si192_mes = 0;
     var $si192_instit = 0;
     var $si192_reg10 = 0;
+    var $si192_linkpublicrreo = null;
     // cria propriedade com as variaveis do arquivo
     var $campos = "
    				 si192_sequencial = int8 = Sequencial
@@ -165,6 +166,7 @@ class cl_dclrf302026 {
                                       ,si192_mes
                                       ,si192_instit
                                       ,si192_reg10
+                                      ,si192_linkpublicrreo
                        )
                 values (
                                $this->si192_sequencial
@@ -177,6 +179,7 @@ class cl_dclrf302026 {
                                ,$this->si192_mes
                                ,$this->si192_instit
                                ,$this->si192_reg10
+                               ,'$this->si192_linkpublicrreo'
                       )";
 //        die($sql);
         $result = db_query($sql);
@@ -315,12 +318,14 @@ class cl_dclrf302026 {
             $sql .= $virgula . " si47_reg10 = $this->si47_reg10 ";
             $virgula = ",";
         }
+        if(trim($this->si192_linkpublicrreo)!="" || isset($GLOBALS["HTTP_POST_VARS"]["si192_linkpublicrreo"])){
+            $sql  .= $virgula." si192_linkpublicrreo = '$this->si192_linkpublicrreo' ";
+            $virgula = ",";
+        }
         $sql .= " where ";
         if($si192_sequencial != null) {
             $sql .= " si192_sequencial = $this->si192_sequencial";
         }
-        print_r($sql);die();
-//     	si192_reg10 = $si192_reg10 ";
         $result = @pg_exec($sql);
         if($result==false){
             $this->erro_banco = str_replace("\n","",@pg_last_error());

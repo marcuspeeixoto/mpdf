@@ -26,6 +26,7 @@ class cl_dclrf402026 {
 	var $si193_mes = 0;
 	var $si193_instit = 0;
 	var $si193_reg10 = 0;
+  var $si193_linkpublicrgf = null;
 	// cria propriedade com as variaveis do arquivo
    var $campos = "
    				 si193_sequencial = int8 = sequencial
@@ -160,6 +161,7 @@ class cl_dclrf402026 {
                                       ,si193_mes
                                       ,si193_instit
                                       ,si193_reg10
+                                      ,si193_linkpublicrgf
                        )
                 values (
                                 $this->si193_sequencial
@@ -172,6 +174,7 @@ class cl_dclrf402026 {
                                ,$this->si193_mes
                                ,$this->si193_instit
                                ,$this->si193_reg10
+                               ,'$this->si193_linkpublicrgf'
                       )";
 //	   die($sql);
        $result = db_query($sql);
@@ -324,6 +327,10 @@ class cl_dclrf402026 {
          $this->erro_status = "0";
          return false;
        }
+     }
+     if(trim($this->si193_linkpublicrgf)!="" || isset($GLOBALS["HTTP_POST_VARS"]["si193_linkpublicrgf"])){
+       $sql  .= $virgula." si193_linkpublicrgf = '$this->si193_linkpublicrgf' ";
+       $virgula = ",";
      }
      $sql .= " where ";
      $sql .= " si193_sequencial = $si193_sequencial ";

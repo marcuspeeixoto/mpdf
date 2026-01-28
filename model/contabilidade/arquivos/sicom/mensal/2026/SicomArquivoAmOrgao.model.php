@@ -151,6 +151,7 @@ class SicomArquivoAmOrgao extends SicomArquivoBase implements iPadArquivoBaseCSV
       $clorgao10->si14_nrodocumentoassessoria = $oDados10->nrodocumentoassessoria;
       $clorgao10->si14_cnpjorgao = $oDados10->cnpjmunicipio;
       $clorgao10->si14_mes = $this->sDataFinal['5'] . $this->sDataFinal['6'];
+      $clorgao10->si14_assessoriaestrangeiro = ' ';
       $clorgao10->si14_instit = db_getsession("DB_instit");
 
       $clorgao10->incluir(null);

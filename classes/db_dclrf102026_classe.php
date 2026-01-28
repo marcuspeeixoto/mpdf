@@ -39,6 +39,7 @@ class cl_dclrf102026 {
 	var $si157_dscmedidasadotadas = null;
 	var $si157_mes = 0;
 	var $si157_instit = 0;
+  var $si157_vlvariacaodc = 0;
    // cria propriedade com as variaveis do arquivo
    var $campos = "
                  si157_sequencial = int4 = Sequencial DCLRF
@@ -364,6 +365,16 @@ class cl_dclrf102026 {
          $this->si157_sequencial = $si157_sequencial;
        }
      }
+
+     if($this->si157_vlvariacaodc === null ){
+      $this->erro_sql = " Campo Valor da variação dos dados complementares nao Informado.";
+      $this->erro_campo = "si157_vlvariacaodc";
+      $this->erro_banco = "";
+      $this->erro_msg   = "Usuário: \\n\\n ".$this->erro_sql." \\n\\n";
+      $this->erro_msg   .=  str_replace('"',"",str_replace("'","",  "Administrador: \\n\\n ".$this->erro_banco." \\n"));
+      $this->erro_status = "0";
+      return false;
+     }
        $sql = "insert into dclrf102026(
                                        si157_sequencial
                                       ,si157_codorgao
@@ -390,6 +401,7 @@ class cl_dclrf102026 {
                                       ,si157_tiporegistro
                                       ,si157_mes
                                       ,si157_instit
+                                      ,si157_vlvariacaodc
                        )
                 values (
                                 $this->si157_sequencial
@@ -417,6 +429,7 @@ class cl_dclrf102026 {
                                ,$this->si157_tiporegistro
                                ,$this->si157_mes
                                ,$this->si157_instit
+                               ,$this->si157_vlvariacaodc
                       )";
 //     die($sql);
        $result = db_query($sql);
@@ -756,6 +769,19 @@ class cl_dclrf102026 {
          $this->erro_campo = "si157_instit";
          $this->erro_banco = "";
          $this->erro_msg   = "Usuï¿½rio: \\n\\n ".$this->erro_sql." \\n\\n";
+         $this->erro_msg   .=  str_replace('"',"",str_replace("'","",  "Administrador: \\n\\n ".$this->erro_banco." \\n"));
+         $this->erro_status = "0";
+         return false;
+       }
+     }
+     if(trim($this->si157_vlvariacaodc)!="" || isset($GLOBALS["HTTP_POST_VARS"]["si157_vlvariacaodc"])){
+       $sql  .= $virgula." si157_vlvariacaodc = $this->si157_vlvariacaodc ";
+       $virgula = ",";
+       if(trim($this->si157_vlvariacaodc) == null ){
+         $this->erro_sql = " Campo Valor da variação dos dados complementares nao Informado.";
+         $this->erro_campo = "si157_vlvariacaodc";
+         $this->erro_banco = "";
+         $this->erro_msg   = "Usuário: \\n\\n ".$this->erro_sql." \\n\\n";
          $this->erro_msg   .=  str_replace('"',"",str_replace("'","",  "Administrador: \\n\\n ".$this->erro_banco." \\n"));
          $this->erro_status = "0";
          return false;
