@@ -186,4 +186,5 @@ class AddUserDolContass extends Migration
     {
         //
     }
+
 }
