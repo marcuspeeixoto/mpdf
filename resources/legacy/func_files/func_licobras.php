@@ -104,22 +104,19 @@ $cllicobras = new cl_licobras;
                     THEN l20_edital 
                     ELSE obr07_processo
                    END                         AS l20_edital, 
-                  CASE WHEN l03_descr IS NOT NULL
-                    THEN l03_descr 
-                    ELSE l44_descricao
-                   END                         AS l03_descr,
+                  case
+                    when l44_descricao is not null then l44_descricao
+                    else l03_descr
+                  end as l03_descr,
                   CASE WHEN l20_numero IS NOT NULL
                    THEN l20_numero 
                    ELSE obr07_modalidade
                   END                         AS l20_numero,
-                  CASE WHEN obr08_acordo IS NULL
-                   THEN obr08_acordo
-                   ELSE ac16_sequencial
-                  END                         AS ac16_sequencial,
-                  CASE WHEN obr08_acordo IS NULL
-                   THEN null
-                   ELSE ac16_dataassinatura
-                  END AS ac16_dataassinatura,
+                  case
+                    when obr08_acordo is not null then obr08_acordo
+                    else ac16_sequencial
+                  end as ac16_sequencial,
+                  ac16_dataassinatura,
                   CASE WHEN l20_objeto IS NOT NULL
                     THEN l20_objeto 
                     ELSE obr07_objeto
