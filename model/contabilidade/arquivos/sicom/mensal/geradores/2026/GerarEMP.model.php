@@ -87,6 +87,7 @@ class GerarEMP extends GerarAM
 
         $aCSVEMP10['si106_despdecconvenioconge']          = $this->padLeftZero($aEMP10['si106_despdecconvenioconge'], 1); // campo 26
         $aCSVEMP10['si106_nroconvenioconge']              = $aEMP10['si106_nroconvenioconge'] == 0 ? ' ' : substr($aEMP10['si106_nroconvenioconge'], 0, 30); // campo 27
+        $aCSVEMP10['si106_tipoinstrumento']               = $aEMP10['si106_tipoinstrumento'] ?? ' ';
         $aCSVEMP10['si106_dataassinaturaconvenioconge']   = $aEMP10['si106_dataassinaturaconvenioconge'] == 0 ? ' ' : substr($aEMP10['si106_dataassinaturaconvenioconge'], 0, 30); // campo 28
 
         $aCSVEMP10['si106_despdeclicitacao']              = $this->padLeftZero($aEMP10['si106_despdeclicitacao'], 1);
@@ -101,6 +102,7 @@ class GerarEMP extends GerarAM
         $aCSVEMP10['si106_exercicioprocessolicitatorio']  = $aEMP10['si106_exercicioprocessolicitatorio'] == 0 ? ' ' : $this->padLeftZero($aEMP10['si106_exercicioprocessolicitatorio'], 4);
         $aCSVEMP10['si106_tipoprocesso']                  = $aEMP10['si106_tipoprocesso'] == 0 ? ' ' : $this->padLeftZero($aEMP10['si106_tipoprocesso'], 1);
         $aCSVEMP10['si106_cpfordenador']                  = $this->padLeftZero($aEMP10['si106_cpfordenador'], 11);
+        $aCSVEMP10['si106_emendamunicipalimpositiva']     = $aEMP10['si106_emendamunicipalimpositiva'];
 
         $this->sLinha = $aCSVEMP10;
         $this->adicionaLinha();
@@ -134,6 +136,7 @@ class GerarEMP extends GerarAM
             $aCSVEMP12['si108_nroempenho']    = substr($aEMP12['si108_nroempenho'], 0, 22);
             $aCSVEMP12['si108_tipodocumento'] = $this->padLeftZero($aEMP12['si108_tipodocumento'], 1);
             $aCSVEMP12['si108_nrodocumento']  = substr($aEMP12['si108_nrodocumento'], 0, 14);
+            $aCSVEMP12['si108_credorestrangeiro'] = $aEMP12['si108_credorestrangeiro'] ?? ' ';
 
             $this->sLinha = $aCSVEMP12;
             $this->adicionaLinha();
@@ -163,6 +166,7 @@ class GerarEMP extends GerarAM
         $aCSVEMP30['si206_nroconvenio']                   = $aEMP30['si206_nroconvenio'] == 0 ? ' ' : substr($aEMP30['si206_nroconvenio'], 0, 30);  // campo 24
         $aCSVEMP30['si206_dtassinaturaconvenio']          = $aEMP30['si206_dtassinaturaconvenio'] == '' ? ' ' : $this->sicomDate($aEMP30['si206_dtassinaturaconvenio']);  // campo 25
         $aCSVEMP30['si206_nroconvenioconge']              = $aEMP30['si206_nroconvenioconge'] == 0 ? ' ' : substr($aEMP30['si206_nroconvenioconge'], 0, 30); // campo 27
+        $aCSVEMP30['si206_tipoinstrumento']               = $aEMP30['si206_tipoinstrumento'] ?? ' ';
         $aCSVEMP30['si206_dtassinaturaconge']             = $aEMP30['si206_dtassinaturaconge'] == 0 ? ' ' : substr($aEMP30['si206_dtassinaturaconge'], 0, 30); // campo 28
 
         $this->sLinha = $aCSVEMP30;

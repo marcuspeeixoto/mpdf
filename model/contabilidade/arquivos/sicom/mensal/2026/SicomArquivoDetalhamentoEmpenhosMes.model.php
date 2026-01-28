@@ -401,7 +401,8 @@ class SicomArquivoDetalhamentoEmpenhosMes extends SicomArquivoBase implements iP
         ac16_origem,
         ac16_anousu AS exerciciocontrato,
         e54_codlicitacao,
-        e100_sequencial
+        e100_sequencial,
+        e60_emendaimpositiva
 
         FROM empempenho
         JOIN orcdotacao ON e60_coddot = o58_coddot
@@ -722,6 +723,8 @@ class SicomArquivoDetalhamentoEmpenhosMes extends SicomArquivoBase implements iP
         $oDadosEmpenho10->si106_exercicioprocessolicitatorio = '';
         $oDadosEmpenho10->si106_tipoprocesso = '';
       }
+
+      $oDadosEmpenho10->si106_emendamunicipalimpositiva = $oEmpenho10->e60_emendaimpositiva == 't' ? 1 : 2;
 
       $oDadosEmpenho10->incluir(null);
       if ($oDadosEmpenho10->erro_status == 0) {

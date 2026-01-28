@@ -25,6 +25,7 @@ class cl_rsp122026
   var $si114_mes = 0;
   var $si114_reg10 = 0;
   var $si114_instit = 0;
+  var $si114_credorestrangeiro = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si114_sequencial = int8 = sequencial
@@ -161,6 +162,7 @@ class cl_rsp122026
                                       ,si114_mes
                                       ,si114_reg10
                                       ,si114_instit
+                                      ,si114_credorestrangeiro
                        )
                 values (
                                 $this->si114_sequencial
@@ -171,6 +173,7 @@ class cl_rsp122026
                                ,$this->si114_mes
                                ,$this->si114_reg10
                                ,$this->si114_instit
+                               ,'$this->si114_credorestrangeiro'
                       )";
     $result = db_query($sql);
     if ($result == false) {
@@ -296,6 +299,10 @@ class cl_rsp122026
 
         return false;
       }
+    }
+    if (trim($this->si114_credorestrangeiro) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si114_credorestrangeiro"])) {
+      $sql .= $virgula . " si114_credorestrangeiro = $this->si114_credorestrangeiro ";
+      $virgula = ",";
     }
     $sql .= " where ";
     if ($si114_sequencial != null) {

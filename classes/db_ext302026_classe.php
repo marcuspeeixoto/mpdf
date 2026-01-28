@@ -35,6 +35,7 @@ class cl_ext302026
   var $si126_mes = 0;
   var $si126_instit = 0;
   var $si126_codunidadesub = 0;
+  var $si126_credorestrangeiro = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si126_sequencial = int8 = sequencial
@@ -261,6 +262,7 @@ class cl_ext302026
                                       ,si126_cpfresppgto
                                       ,si126_mes
                                       ,si126_instit
+                                      ,si126_credorestrangeiro
                        )
                 values (
                                 $this->si126_sequencial
@@ -278,6 +280,7 @@ class cl_ext302026
                                ,'$this->si126_cpfresppgto'
                                ,$this->si126_mes
                                ,$this->si126_instit
+                               ,'$this->si126_credorestrangeiro'
                       )";
     $result = db_query($sql);
     if ($result == false) {
@@ -447,6 +450,10 @@ class cl_ext302026
 
         return false;
       }
+    }
+    if (trim($this->si126_credorestrangeiro) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si126_credorestrangeiro"])) {
+      $sql .= $virgula . " si126_credorestrangeiro = '$this->si126_credorestrangeiro' ";
+      $virgula = ",";
     }
     $sql .= " where ";
     if ($si126_sequencial != null) {

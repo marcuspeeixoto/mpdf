@@ -26,6 +26,7 @@ class cl_emp122026
   var $si108_mes = 0;
   var $si108_reg10 = 0;
   var $si108_instit = 0;
+  var $si108_credorestrangeiro = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si108_sequencial = int8 = sequencial
@@ -165,6 +166,7 @@ class cl_emp122026
                                       ,si108_mes
                                       ,si108_reg10
                                       ,si108_instit
+                                      ,si108_credorestrangeiro
                        )
                 values (
                                 $this->si108_sequencial
@@ -176,6 +178,7 @@ class cl_emp122026
                                ,$this->si108_mes
                                ,$this->si108_reg10
                                ,$this->si108_instit
+                               ,'$this->si108_credorestrangeiro'
                       )";
     $result = db_query($sql);
     if ($result == false) {
@@ -306,6 +309,10 @@ class cl_emp122026
 
         return false;
       }
+    }
+    if (trim($this->si108_credorestrangeiro) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si108_credorestrangeiro"])) {
+      $sql .= $virgula . " si108_credorestrangeiro = '$this->si108_credorestrangeiro' ";
+      $virgula = ",";
     }
     $sql .= " where ";
     if ($si108_sequencial != null) {
