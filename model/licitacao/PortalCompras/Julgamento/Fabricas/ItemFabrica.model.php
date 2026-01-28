@@ -82,8 +82,7 @@ class ItemFabrica
 
             $propostasFiltradas = array_filter($item['Propostas'], function ($proposta) use ($aForneInabilitadosUnic) {
                 return
-                    $proposta['Valido'] === true
-                    && !in_array($proposta['IdFornecedor'], $aForneInabilitadosUnic, true);
+                   !in_array($proposta['IdFornecedor'], $aForneInabilitadosUnic, true);
             });
 
             $item['Propostas'] = $propostasFiltradas;
@@ -93,6 +92,12 @@ class ItemFabrica
             if($item['Lances'] == null){
                 $item['Lances'] = $dados['Lances'];
             }
+
+            $lancesValidos = array_filter($item['Lances'], function ($lance) {
+                return !empty($lance['Valido']);
+            });
+
+            $item['Lances'] = $lancesValidos;
 
             $listaItens[] = $this->criar($item);
         }
