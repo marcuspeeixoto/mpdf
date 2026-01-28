@@ -65,6 +65,8 @@ class cl_emp102026
   var $si106_mes = 0;
   var $si106_instit = 0;
   var $si106_exerciciocontrato = null;
+  var $si106_tipoinstrumento = null;
+  var $si106_emendamunicipalimpositiva = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si106_sequencial = int8 = sequencial
@@ -342,6 +344,8 @@ class cl_emp102026
                                       ,si106_exerciciocontrato
                                       ,si106_mes
                                       ,si106_instit
+                                      ,si106_tipoinstrumento
+                                      ,si106_emendamunicipalimpositiva
                        )
                 values (
                                 $this->si106_sequencial
@@ -382,7 +386,10 @@ class cl_emp102026
                                ,". ($this->si106_exerciciocontrato == "null" || $this->si106_exerciciocontrato == "" ? "null" : $this->si106_exerciciocontrato ). "
                                ,$this->si106_mes
                                ,$this->si106_instit
+                               ,". ($this->si106_tipoinstrumento == "null" || $this->si106_tipoinstrumento == "" ? "null" : $this->si106_tipoinstrumento ). "
+                               ,$this->si106_emendamunicipalimpositiva
                       )";
+                      
     $result = db_query($sql);
     if ($result == false) {
       $this->erro_banco = str_replace("
@@ -679,6 +686,14 @@ class cl_emp102026
 
         return false;
       }
+    }
+    if (trim($this->si106_tipoinstrumento) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si106_tipoinstrumento"])) {
+      $sql .= $virgula . " si106_tipoinstrumento = '$this->si106_tipoinstrumento' ";
+      $virgula = ",";
+    }
+    if (trim($this->si106_emendamunicipalimpositiva) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si106_emendamunicipalimpositiva"])) {
+      $sql .= $virgula . " si106_emendamunicipalimpositiva = '$this->si106_emendamunicipalimpositiva' ";
+      $virgula = ",";
     }
     $sql .= " where ";
     if ($si106_sequencial != null) {

@@ -56,6 +56,7 @@ class GerarNTF extends GerarAM
         $aCSVNTF10['si143_nfserie']               = $aNTF10['si143_nfserie'] == '' || $aNTF10['si143_nfserie'] == '0' ? ' ' : substr($aNTF10['si143_nfserie'], 0, 8);
         $aCSVNTF10['si143_tipodocumento']         = $this->padLeftZero($aNTF10['si143_tipodocumento'], 1);
         $aCSVNTF10['si143_nrodocumento']          = substr($aNTF10['si143_nrodocumento'], 0, 14);
+        $aCSVNTF10['si143_credorestrangeiro']     = $aNTF10['si143_credorestrangeiro'] ?? ' ';
         $aCSVNTF10['si143_nroinscestadual']       = substr($aNTF10['si143_nroinscestadual'], 0, 30);
         $aCSVNTF10['si143_nroinscmunicipal']      = substr($aNTF10['si143_nroinscmunicipal'], 0, 30);
         $aCSVNTF10['si143_nomemunicipio']         = substr($aNTF10['si143_nomemunicipio'], 0, 120);
@@ -104,6 +105,7 @@ class GerarNTF extends GerarAM
             $aCSVNTF20['si145_nfserie']       = substr($aNTF20['si145_nfserie'], 0, 8) == '0' ? ' ' : substr($aNTF20['si145_nfserie'], 0, 8);
             $aCSVNTF20['si145_tipodocumento'] = $this->padLeftZero($aNTF20['si145_tipodocumento'], 1);
             $aCSVNTF20['si145_nrodocumento']  = substr($aNTF20['si145_nrodocumento'], 0, 14);
+            $aCSVNTF20['si145_credorestrangeiro'] = $aNTF20['si145_credorestrangeiro'] ?? ' ';
             $aCSVNTF20['si145_chaveacesso']   = $aNTF20['si145_chaveacesso'] == 0 ? ' ' : $this->padLeftZero($aNTF20['si145_chaveacesso'], 44);
             $aCSVNTF20['si145_dtemissaonf']   = $this->sicomDate($aNTF20['si145_dtemissaonf']);
             $aCSVNTF20['si145_codunidadesub'] = $this->padLeftZero($aNTF20['si145_codunidadesub'], 5);

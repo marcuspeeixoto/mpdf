@@ -47,10 +47,12 @@ class GerarORGAO extends GerarAM
         $aCSVORGAO10['si14_cnpjorgao']                  = $this->padLeftZero($aORGAO10['si14_cnpjorgao'], 14);
         $aCSVORGAO10['si14_tipodocumentofornsoftware']  = $this->padLeftZero($aORGAO10['si14_tipodocumentofornsoftware'], 1);
         $aCSVORGAO10['si14_nrodocumentofornsoftware']   = $this->padLeftZero($aORGAO10['si14_nrodocumentofornsoftware'], 14);
+        $aCSVORGAO10['si14_fornecedorestrangeiro']      = $aORGAO10['si14_fornecedorestrangeiro'] ?? ' ';
         $aCSVORGAO10['si14_versaosoftware']             = substr($aORGAO10['si14_versaosoftware'], 0, 50);
         $aCSVORGAO10['si14_assessoriacontabil']         = $this->padLeftZero($aORGAO10['si14_assessoriacontabil'], 1);
         $aCSVORGAO10['si14_tipodocumentoassessoria']    = $aORGAO10['si14_tipodocumentoassessoria'];
         $aCSVORGAO10['si14_nrodocumentoassessoria']     = substr($aORGAO10['si14_nrodocumentoassessoria'], 0, 14);
+        $aCSVORGAO10['si14_assessoriaestrangeiro']      = $aORGAO10['si14_assessoriaestrangeiro'] ?? ' ';
 
         $this->sLinha = $aCSVORGAO10;
         $this->adicionaLinha();

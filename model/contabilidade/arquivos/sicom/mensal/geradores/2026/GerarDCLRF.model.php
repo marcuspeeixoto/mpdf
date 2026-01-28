@@ -54,10 +54,10 @@ class GerarDCLRF extends GerarAM {
                 if($this->iTipoIntint == 2):
                     $aCSVDCLRF10['si157_tiporegistro']                      = str_pad($aDCLRF['si157_tiporegistro'], 2, "0", STR_PAD_LEFT);
                     $aCSVDCLRF10['si157_codorgao']                          = str_pad((int)$aDCLRF['si157_codorgao'], 2, "0", STR_PAD_LEFT);
-                    $aCSVDCLRF10['si157_vlsaldoatualconcgarantiainterna']   = number_format($aDCLRF['si157_vlsaldoatualconcgarantiainterna'], 2, ",", "");
-                    $aCSVDCLRF10['si157_vlsaldoatualconcgarantia']          = number_format($aDCLRF['si157_vlsaldoatualconcgarantia'], 2, ",", "");
-                    $aCSVDCLRF10['si157_vlsaldoatualcontragarantiainterna'] = number_format($aDCLRF['si157_vlsaldoatualcontragarantiainterna'], 2, ",", "");
-                    $aCSVDCLRF10['si157_vlsaldoatualcontragarantiaexterna'] = number_format($aDCLRF['si157_vlsaldoatualcontragarantiaexterna'], 2, ",", "");
+                    // $aCSVDCLRF10['si157_vlsaldoatualconcgarantiainterna']   = number_format($aDCLRF['si157_vlsaldoatualconcgarantiainterna'], 2, ",", "");
+                    // $aCSVDCLRF10['si157_vlsaldoatualconcgarantia']          = number_format($aDCLRF['si157_vlsaldoatualconcgarantia'], 2, ",", "");
+                    // $aCSVDCLRF10['si157_vlsaldoatualcontragarantiainterna'] = number_format($aDCLRF['si157_vlsaldoatualcontragarantiainterna'], 2, ",", "");
+                    // $aCSVDCLRF10['si157_vlsaldoatualcontragarantiaexterna'] = number_format($aDCLRF['si157_vlsaldoatualcontragarantiaexterna'], 2, ",", "");
                     $aCSVDCLRF10['si157_medidascorretivas']                 = $aDCLRF['si157_medidascorretivas'] == '' ? ' ': substr($aDCLRF['si157_medidascorretivas'], 0, 4000) ;
                     // $aCSVDCLRF10['si157_recalieninvpermanente']             = number_format($aDCLRF['si157_recalieninvpermanente'], 2, ",", "");
                     $aCSVDCLRF10['si157_vldotinicialincentcontrib']         = number_format($aDCLRF['si157_vldotinicialincentcontrib'], 2, ",", "");
@@ -72,6 +72,7 @@ class GerarDCLRF extends GerarAM {
                     $aCSVDCLRF10['si157_vlirpnpincentinstfinanc']           = number_format($aDCLRF['si157_vlirpnpincentinstfinanc'], 2, ",", "");
                     $aCSVDCLRF10['si157_vlapropiacaodepositosjudiciais']    = number_format($aDCLRF['si157_vlapropiacaodepositosjudiciais'], 2, ",", "");
                     $aCSVDCLRF10['si157_vlajustesrelativosrpps']            = number_format($aDCLRF['si157_vlajustesrelativosrpps'], 2, ",", "");
+                    $aCSVDCLRF10['si157_vlvariacaodc']                      = number_format($aDCLRF['si157_vlvariacaodc'], 2, ",", "");
                     $aCSVDCLRF10['si157_vloutrosajustes']                   = number_format($aDCLRF['si157_vloutrosajustes'], 2, ",", "");
                     $aCSVDCLRF10['si157_metarrecada']                       = ($aDCLRF['si157_metarrecada'] == 0 || $aDCLRF['si157_metarrecada'] == "") ? ' ' : $aDCLRF['si157_metarrecada'] ;
 //                    $aCSVDCLRF10['si157_dscmedidasadotadas']                = $aDCLRF['si157_dscmedidasadotadas'] == '' ? ' ' : substr($aDCLRF['si157_dscmedidasadotadas'], 0, 4000);
@@ -120,6 +121,7 @@ class GerarDCLRF extends GerarAM {
                     $aCSVDCLRF30['si192_localpublicacao']           = $aDCLRF['si192_localpublicacao'] == '' ? ' ': substr($aDCLRF['si192_localpublicacao'], 0, 1000);
                     $aCSVDCLRF30['si192_tpbimestre']                = $aDCLRF['si192_tpbimestre'] == 0 ? ' ' : $aDCLRF['si192_tpbimestre'] ;
                     $aCSVDCLRF30['si192_exerciciotpbimestre']       = $aDCLRF['si192_exerciciotpbimestre'] == 0 ? ' ' : substr($aDCLRF['si192_exerciciotpbimestre'], 0, 4) ;
+                    $aCSVDCLRF30['si192_linkpublicrreo']            = $aDCLRF['si192_linkpublicrreo'] ?? ' ';
                     $this->sLinha = $aCSVDCLRF30;
                     $this->adicionaLinha();
                 }
@@ -131,6 +133,7 @@ class GerarDCLRF extends GerarAM {
                     $aCSVDCLRF40['si193_localpublicacaorgf']        = $aDCLRF['si193_localpublicacaorgf'] == '' ? ' ': substr($aDCLRF['si193_localpublicacaorgf'], 0, 1000);
                     $aCSVDCLRF40['si193_tpperiodo']                 = $aDCLRF['si193_tpperiodo'] == 0 ? ' ' : $aDCLRF['si193_tpperiodo'] ;
                     $aCSVDCLRF40['si193_exerciciotpperiodo']        = $aDCLRF['si193_exerciciotpperiodo'] == 0 ? ' ' : substr($aDCLRF['si193_exerciciotpperiodo'], 0, 4) ;
+                    $aCSVDCLRF40['si193_linkpublicrgf']             = $aDCLRF['si193_linkpublicrgf'] ?? ' ';
                     $this->sLinha = $aCSVDCLRF40;
                     $this->adicionaLinha();
                 }

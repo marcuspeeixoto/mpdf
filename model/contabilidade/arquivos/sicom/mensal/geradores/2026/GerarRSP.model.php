@@ -154,6 +154,7 @@ class GerarRSP extends GerarAM
             $aCSVRSP12['si114_codreduzidorsp']  = substr($aRSP12['si114_codreduzidorsp'], 0, 15);
             $aCSVRSP12['si114_tipodocumento']   = $this->padLeftZero($aRSP12['si114_tipodocumento'], 1);
             $aCSVRSP12['si114_nrodocumento']    = substr($aRSP12['si114_nrodocumento'], 0, 14);
+            $aCSVRSP12['si114_credorestrangeiro'] = $aRSP12['si114_credorestrangeiro'] ?? ' ';
 
             $this->sLinha = $aCSVRSP12;
             $this->adicionaLinha();
@@ -227,6 +228,7 @@ class GerarRSP extends GerarAM
             $aCSVRSP22['si117_codreduzidomov']  = substr($aRSP22['si117_codreduzidomov'], 0, 15);
             $aCSVRSP22['si117_tipodocumento']   = $this->padLeftZero($aRSP22['si117_tipodocumento'], 1);
             $aCSVRSP22['si117_nrodocumento']    = substr($aRSP22['si117_nrodocumento'], 0, 14);
+            $aCSVRSP22['si117_credorestrangeiro'] = $aRSP22['si117_credorestrangeiro'] ?? ' ';
 
             $this->sLinha = $aCSVRSP22;
             $this->adicionaLinha();

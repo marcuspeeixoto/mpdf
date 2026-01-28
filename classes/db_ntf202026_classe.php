@@ -42,6 +42,7 @@ class cl_ntf202026
   var $si145_mes = 0;
   var $si145_reg10 = 0;
   var $si145_instit = 0;
+  var $si145_credorestrangeiro = null;
   // cria propriedade com as variaveis do arquivo
   var $campos = "
                  si145_sequencial = int8 = sequencial
@@ -250,6 +251,7 @@ class cl_ntf202026
                                       ,si145_mes
                                       ,si145_reg10
                                       ,si145_instit
+                                      ,si145_credorestrangeiro
                        )
                 values (
                                 $this->si145_sequencial
@@ -268,6 +270,7 @@ class cl_ntf202026
                                ,$this->si145_mes
                                ,$this->si145_reg10
                                ,$this->si145_instit
+                               ,'$this->si145_credorestrangeiro'
                       )";
     $result = db_query($sql);
     if ($result == false) {
@@ -459,6 +462,10 @@ class cl_ntf202026
 
         return false;
       }
+    }
+    if (trim($this->si145_credorestrangeiro) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si145_credorestrangeiro"])) {
+      $sql .= $virgula . " si145_credorestrangeiro = '$this->si145_credorestrangeiro' ";
+      $virgula = ",";
     }
     $sql .= " where ";
     if ($si145_sequencial != null) {
