@@ -46,20 +46,20 @@ class ItemFabrica
     public function criarLista(array $itens, array $dados): array
     {
         $listaItens = [];
+        $aInabilitados = $dados['Inabilitados'];
+        $aForneInabilitadosUnic = array_column($aInabilitados, 'IdFornecedor');
+        $aForneInabilitadosUnic = array_unique($aForneInabilitadosUnic); // Remove duplicatas
 
         foreach($itens as $item) {
 
-            $aInabilitados = $dados['Inabilitados'];
             $aRankings = $item['Ranking'];
-            $aForneInabilitadosUnic = array_column($aInabilitados, 'IdFornecedor');
-            $aForneInabilitadosUnic = array_unique($aForneInabilitadosUnic); // Remove duplicatas
 
             $prioritarios = [];
             $posteriores = [];
 
             foreach ($aRankings as $rank) {
                 if (in_array($rank['IdFornecedor'], $aForneInabilitadosUnic)) {
-                    $posteriores[] = $rank;
+                    continue;
                 } else {
                     $prioritarios[] = $rank;
                 }
@@ -71,7 +71,7 @@ class ItemFabrica
                 $forne['Posicao'] = $index + 1;
             }
             unset($forne);
-
+            
             if($item['PropostasReadequadas']){
                 $item['Propostas'] = $item['PropostasReadequadas'];
             }
@@ -79,6 +79,14 @@ class ItemFabrica
             if($item['Propostas'] == null){
                 continue;
             }
+
+            $propostasFiltradas = array_filter($item['Propostas'], function ($proposta) use ($aForneInabilitadosUnic) {
+                return
+                    $proposta['Valido'] === true
+                    && !in_array($proposta['IdFornecedor'], $aForneInabilitadosUnic, true);
+            });
+
+            $item['Propostas'] = $propostasFiltradas;
 
             $item['Ranking'] = $aForneReordenados;
 
