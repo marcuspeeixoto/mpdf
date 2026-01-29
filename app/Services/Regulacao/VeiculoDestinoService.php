@@ -100,6 +100,7 @@ class VeiculoDestinoService
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
+                    ->where('tf19_i_fica', $dados['fica'])
                     ->where(function ($q) use ($dados) {
                         if (!empty($dados['cgs_id'])) {
                             $q->orWhere('tf19_i_cgsund', $dados['cgs_id']);
@@ -111,7 +112,7 @@ class VeiculoDestinoService
                     ->exists();
 
                 if ($duplicado) {
-                    Log::warning('Erro de validação antes de lançar exceção 1', $dados);
+                    Log::warning('Erro de validação antes de lançar exceção', $dados);
                     throw ValidationException::withMessages([
                         'cgs_id' => ['Esse passageiro ou acompanhante já está vinculado a este destino e data.'],
                     ]);
@@ -122,6 +123,7 @@ class VeiculoDestinoService
                 $duplicadoDestino = DB::table('tfd_passageiroveiculo')
                     ->join('tfd_veiculodestino', 'tfd_passageiroveiculo.tf19_i_veiculodestino', '=', 'tfd_veiculodestino.tf18_i_codigo')
                     ->whereDate('tfd_veiculodestino.tf18_d_datasaida', '=', $dados['tf18_d_datasaida']) // $data no formato Y-m-d
+                    ->where('tf19_i_fica', $dados['fica'])
                     ->where(function ($q) use ($dados) {
                         if (!empty($dados['cgs_id'])) {
                             $q->orWhere('tf19_i_cgsund', $dados['cgs_id']);
@@ -563,9 +565,11 @@ class VeiculoDestinoService
                         'tf18_c_horaretorno' => $dados['tf18_c_horaretorno'] ?? null,
                     ]);
                 }
+
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
+                    ->where('tf19_i_fica', $dados['fica'])
                     ->where(function ($q) use ($dados) {
                         if (!empty($dados['cgs_id'])) {
                             $q->orWhere('tf19_i_cgsund', $dados['cgs_id']);
@@ -587,6 +591,7 @@ class VeiculoDestinoService
                 $duplicadoDestino = DB::table('tfd_passageiroveiculo')
                     ->join('tfd_veiculodestino', 'tfd_passageiroveiculo.tf19_i_veiculodestino', '=', 'tfd_veiculodestino.tf18_i_codigo')
                     ->whereDate('tfd_veiculodestino.tf18_d_datasaida', '=', $dados['tf18_d_datasaida']) // $data no formato Y-m-d
+
                     ->where(function ($q) use ($dados) {
                         if (!empty($dados['cgs_id'])) {
                             $q->orWhere('tf19_i_cgsund', $dados['cgs_id']);

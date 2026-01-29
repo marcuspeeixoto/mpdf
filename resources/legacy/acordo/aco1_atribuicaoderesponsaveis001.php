@@ -258,7 +258,7 @@
             </div>
         </div>
 
-        <?php $component->render('tables/gridJs/serverSideGrid', [
+        <?php $component->render('tables/gridJs/serverSideGridTmp', [
             'id'                            => 'licitacoes0789676811132',
             'emptyTableFirstLoadMessage'    => 'Selecione um acordo.',
             'search'                        => true,

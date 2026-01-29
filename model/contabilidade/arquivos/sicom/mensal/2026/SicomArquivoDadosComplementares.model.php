@@ -153,6 +153,7 @@ class SicomArquivoDadosComplementares extends SicomArquivoBase implements iPadAr
             $cldclrf10->si157_dscmedidasadotadas                = $this->removeCaracteres($dados->c218_dscmedidasadotadas);//OC8680
             $cldclrf10->si157_instit                            = db_getsession("DB_instit");
             $cldclrf10->si157_mes                               = $dados->c218_mesusu;
+            $cldclrf10->si157_vlvariacaodc                      = $dados->c218_variacaodemaisobrigacoesintegrantesdc;
 
             $cldclrf10->incluir(null);
             if ($cldclrf10->erro_status == 0) {
@@ -220,6 +221,7 @@ class SicomArquivoDadosComplementares extends SicomArquivoBase implements iPadAr
                 $cldclrf30->si192_reg10 = $cldclrf10->si157_sequencial;
                 $cldclrf30->si192_mes = $dados->c218_mesusu;
                 $cldclrf30->si192_instit = db_getsession("DB_instit");
+                $cldclrf30->si192_linkpublicrreo = $dados->c220_linkpublicacaorreo;
 //                echo"<pre>"; print_r($cldclrf30);exit;
                 $cldclrf30->incluir(null);
                 if ($cldclrf30->erro_status == 0) {
@@ -237,6 +239,7 @@ class SicomArquivoDadosComplementares extends SicomArquivoBase implements iPadAr
             $cldclrf40->si193_exerciciotpperiodo = $dados->c221_exerciciotpperiodo;
             $cldclrf40->si193_mes = $dados->c218_mesusu;
             $cldclrf40->si193_instit = db_getsession("DB_instit");
+            $cldclrf40->si193_linkpublicrgf = $dados->c221_linkpublicacaorgf;
             $cldclrf40->incluir(null);
             if ($cldclrf40->erro_status == 0) {
                 throw new Exception($cldclrf40->erro_msg);

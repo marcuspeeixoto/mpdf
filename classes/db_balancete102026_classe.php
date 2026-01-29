@@ -690,7 +690,16 @@ class cl_balancete102026
     return $sSql;
   }
 
-  function sql_query_reg10($debugEstrut=null, $whereNumRegistro=null, $sWhere10=null, $nAnoUsu, $nMes, $iInstit)
+    /**
+     * @param $debugEstrut
+     * @param $whereNumRegistro
+     * @param $sWhere10
+     * @param $nAnoUsu
+     * @param $nMes
+     * @param $iInstit
+     * @return array|null
+     */
+    function sql_query_reg10($debugEstrut=null, $whereNumRegistro=null, $sWhere10=null, $nAnoUsu, $nMes, $iInstit) : array
   {
     $aResultados = null;
     DB::transaction(function () use (&$aResultados, $nAnoUsu, $nMes, $iInstit, $debugEstrut, $whereNumRegistro, $sWhere10) {

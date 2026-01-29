@@ -47,6 +47,7 @@
 		var $si206_exerciciocontrato = null;
     var $si206_mes = 0;
 		var $si206_instit = 0;
+		var $si206_tipoinstrumento = null;
 		// cria propriedade com as variaveis do arquivo
 		var $campos = "
                  si206_sequencial = int8 = sequencial
@@ -272,6 +273,7 @@
                                       ,si206_dtassinaturaconge
                                       ,si206_mes
                                       ,si206_instit
+									  ,si206_tipoinstrumento
                        )
                 values (
                                 $this->si206_sequencial
@@ -291,6 +293,7 @@
                                ," . ($this->si206_dtassinaturaconge == "null" || $this->si206_dtassinaturaconge == "" ? "null" : "'" . $this->si206_dtassinaturaconge . "'") . "
                                ,$this->si206_mes
                                ,$this->si206_instit
+							   ,'$this->si206_tipoinstrumento'
                       )";
 
 			$result = db_query($sql);
@@ -497,6 +500,10 @@
 
 					return false;
 				}
+			}
+			if (trim($this->si206_tipoinstrumento) != "" || isset($GLOBALS["HTTP_POST_VARS"]["si206_tipoinstrumento"])) {
+				$sql .= $virgula . " si206_tipoinstrumento = '$this->si206_tipoinstrumento' ";
+				$virgula = ",";
 			}
 			$sql .= " where ";
 			if ($si206_sequencial != null) {

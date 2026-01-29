@@ -165,6 +165,7 @@ class GerarEXT extends GerarAM
         $aCSVEXT30['si126_dtpagamento']         = $this->sicomDate($aEXT30['si126_dtpagamento']);
         $aCSVEXT30['si126_tipodocumentocredor'] = $this->padLeftZero($aEXT30['si126_tipodocumentocredor'], 1);
         $aCSVEXT30['si126_nrodocumentocredor']  = substr($aEXT30['si126_nrodocumentocredor'], 0, 14);
+        $aCSVEXT30['si126_credorestrangeiro']   = $aEXT30['si126_credorestrangeiro'] ?? ' ';
         $aCSVEXT30['si126_vlop']                = $this->sicomNumberReal(abs($aEXT30['si126_vlop']), 2);
         $aCSVEXT30['si126_especificacaoop']     = substr($aEXT30['si126_especificacaoop'], 0, 200);
         $aCSVEXT30['si126_cpfresppgto']         = substr($aEXT30['si126_cpfresppgto'], 0, 11);
