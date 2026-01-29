@@ -484,7 +484,19 @@ class cl_licobras
     $sql .= " left join licobraslicitacao on obr07_sequencial = obr01_licitacao";
     $sql .= " left join pctipocompratribunal on obr07_tipoprocesso = l44_sequencial";
     $sql .= " left join acordoobra on obr08_licobras = obr01_sequencial ";
-    $sql .= " left join acordo on ac16_licitacao = l20_codigo ";
+    $sql .= "
+        LEFT JOIN acordo
+            ON (
+                  obr08_acordo IS NOT NULL
+              AND ac16_sequencial = obr08_acordo
+              )
+            OR (
+                  obr08_acordo IS NULL
+              AND l20_codigo IS NOT NULL
+              AND ac16_licitacao = l20_codigo
+              )
+    ";
+
     if ($dbwhere == "") {
       if ($obr01_sequencial != "" && $obr01_sequencial != null) {
         $sql .= " where obr01_sequencial = $obr01_sequencial";
