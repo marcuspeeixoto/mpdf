@@ -18,12 +18,12 @@ class PropostaFabrica
         $proposta->setData($dados['Data']);
         $proposta->setHoras($dados['Hora']);
         $proposta->setIdFornecedor($dados['IdFornecedor']);
-        $proposta->setModelo($dados['Modelo']);
-        $proposta->setMarca($dados['Marca']);
+        $proposta->setModelo($dados['Modelo'] ?? null);
+        $proposta->setMarca($dados['Marca'] ?? null);
         $proposta->setFabricante($dados['Fabricante']);
         $proposta->setDetalhamento($dados['IdFornecedor']);
         $proposta->setValidadeProposta($dados['ValidadeProposta']);
-        $proposta->setValorDesconto($dados['ValorDesconto']);
+        $proposta->setValorDesconto($dados['ValorDesconto'] ?? null);
         $proposta->setQuantidade($dados['Quantidade']);
         $proposta->setValorUnitario($dados['ValorUnitario']);
         $proposta->setValorTotal($dados['ValorTotal']);

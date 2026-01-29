@@ -90,7 +90,8 @@ class InsereJulgamento
                             $proposta,
                             $ranking,
                             $idPcorcamitem,
-                            $idPcorcamforne
+                            $idPcorcamforne,
+                            $item
                         );
                     }
                 }
@@ -319,13 +320,21 @@ class InsereJulgamento
      * @return void
      * @throws Exception
      */
-    private function lidaPcorcamjulg(Proposta $proposta, Array $ranking, int $idPcorcamitem, int $idPcorcamforne): void
+    private function lidaPcorcamjulg(Proposta $proposta, Array $ranking, int $idPcorcamitem, int $idPcorcamforne,$item): void
     {
         $cnpj            = $proposta->getIdFornecedor();
-        $rankingFiltrado = array_filter($ranking, function(Ranking $posicao) use($cnpj) {
+
+        $rankingFiltrado = array_filter($ranking, function (Ranking $posicao) use ($cnpj) {
             return $posicao->getIdFornecedor() == $cnpj;
         });
-        $posicaoFiltrada = (reset($rankingFiltrado))->getPosicao();
+
+        $primeiro = reset($rankingFiltrado);
+
+        if ($primeiro === false) {
+            throw new Exception("Fornecedor {$cnpj} não encontrado no ranking");
+        }
+
+        $posicaoFiltrada = $primeiro->getPosicao();
 
         $clpcorcamjulg                  = new cl_pcorcamjulg;
         $clpcorcamjulg->pc24_pontuacao  = $posicaoFiltrada;
