@@ -578,6 +578,7 @@ class VeiculoDestinoService
 
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
+
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
                     ->where('tf19_i_fica', $dados['fica'])
                     ->where(function ($q) use ($dados) {
@@ -600,6 +601,7 @@ class VeiculoDestinoService
                 // 5. Antes de criar passageiro, valida duplicidade no mesmo destino para mesma data
                 $duplicadoDestino = DB::table('tfd_passageiroveiculo')
                     ->join('tfd_veiculodestino', 'tfd_passageiroveiculo.tf19_i_veiculodestino', '=', 'tfd_veiculodestino.tf18_i_codigo')
+                    ->where('tf19_i_fica', $dados['fica'])
                     ->whereDate('tfd_veiculodestino.tf18_d_datasaida', '=', $dados['tf18_d_datasaida']) // $data no formato Y-m-d
 
                     ->where(function ($q) use ($dados) {
