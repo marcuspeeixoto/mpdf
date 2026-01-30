@@ -5,6 +5,7 @@ use App\Models\Regulacao\TFDAcompanhante;
 use App\Models\Regulacao\TfdAgendasaida;
 use App\Models\Regulacao\TfdPedidoTfd;
 use App\Models\Regulacao\TfdPrestadoraCentralAgend;
+use App\Models\Regulacao\TFDSituacaoPedidoTFD;
 use App\Models\Regulacao\VeiculoDestino;
 use App\Models\Regulacao\PassageiroVeiculo;
 use App\Models\Regulacao\TFDAgendamentoPrestadora;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
 
 class VeiculoDestinoService
 {
@@ -503,6 +504,7 @@ class VeiculoDestinoService
                     throw new \Exception("O campo obrigatório '{$campo}' não foi informado.");
                 }
             }
+
             $pedido = TfdPedidoTfd::create([
                 'tf01_i_cgsund'            => $dados['tf01_i_cgsund'],
                 'tf01_i_tipotransporte'    => 1,
@@ -510,17 +512,25 @@ class VeiculoDestinoService
                 'tf01_d_datapedido'        => $dados['tf01_d_datapedido'] ?? $dataSistema,
                 'tf01_d_datapreferencia'   => $dados['tf01_d_datapreferencia'] ?? $dataSistema,
                 'tf01_i_depto'             => 1,
-                'tf01_i_situacao'          => 1,
+                'tf01_i_situacao'          => 5,
                 'tf01_i_tipotratamento'    => 1,
                 'tf01_i_emergencia'        => $dados['tf01_i_emergencia'] ?? 0,
                 'tf01_c_passagemplaca'     => $dados['tf01_c_passagemplaca'] ?? null,
                 'tf01_d_datasistema'       => $dataSistema,
                 'tf01_c_horasistema'       => $horaSistema,
-                'tf01_i_login'             => 1,
+                'tf01_i_login'             => Auth::user()->id_usuario,
                 'tf01_t_obs'               => 'PEDIDO CRIADO PARA CONTROLE DE VIAGENS',
                 'tf01_i_profissionalsolic' => $dados['tf01_i_profissionalsolic'] ?? null,
                 'tf01_complespec'          => $dados['tf01_complespec'] ?? null,
                 'tf01_rhcbosolicitante'    => 11893,
+            ]);
+            TFDSituacaoPedidoTFD::create([
+                'tf28_i_situacao' => 5,
+                'tf28_i_pedidotfd' => $pedido->tf01_i_codigo,
+                'tf28_d_datasistema' => date('y-m-d'),
+                'tf28_c_horasistema' => date('H:i'),
+                'tf28_c_obs' => 'Pedido feito pelo modulo de controle de viagens',
+                'tf28_i_login' => Auth::user()->id_usuario,
             ]);
 
             return $pedido;
@@ -568,6 +578,7 @@ class VeiculoDestinoService
 
                 Log::info('Passo 2: destino obtido', ['id' => $destino->tf18_i_codigo]);
                 // 4. Antes de criar passageiro, valida duplicidade no mesmo destino
+
                 $duplicado = PassageiroVeiculo::where('tf19_i_veiculodestino', $destino->tf18_i_codigo)
                     ->where('tf19_i_fica', $dados['fica'])
                     ->where(function ($q) use ($dados) {
@@ -590,6 +601,7 @@ class VeiculoDestinoService
                 // 5. Antes de criar passageiro, valida duplicidade no mesmo destino para mesma data
                 $duplicadoDestino = DB::table('tfd_passageiroveiculo')
                     ->join('tfd_veiculodestino', 'tfd_passageiroveiculo.tf19_i_veiculodestino', '=', 'tfd_veiculodestino.tf18_i_codigo')
+                    ->where('tf19_i_fica', $dados['fica'])
                     ->whereDate('tfd_veiculodestino.tf18_d_datasaida', '=', $dados['tf18_d_datasaida']) // $data no formato Y-m-d
 
                     ->where(function ($q) use ($dados) {

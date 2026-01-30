@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Repositories\Saude\TFD\RegulacaoRepository;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 
@@ -28,6 +29,7 @@ class RegulacaoTFDController extends Controller
         $this->selectStatus =  [
             new StatusPedidoRegulacaoDTO(3, "Pedidos Agendados"),
             new StatusPedidoRegulacaoDTO(2, "Pedidos SEM Agendamento"),
+            new StatusPedidoRegulacaoDTO(4, "Encerradas"),
             new StatusPedidoRegulacaoDTO(1, "Todos Pedidos"),
         ];
     }
@@ -52,11 +54,13 @@ class RegulacaoTFDController extends Controller
         $selectTiposProcedimentos = $this->regulacaoRepository->getTipoTratamento();
         $selectProcedimentos = $this->regulacaoRepository->getProcedimento();
         $selectEspecialidades = $this->regulacaoRepository->getEspecialidade();
+        $selectSituacaoPedido = $this->regulacaoRepository->getSituacaoPedido();
+
         $selectStatusPedido = $this->selectStatus;
 
         return view(
             'regulacaotfd.relatorio-pedidos',
-            compact('selectTiposProcedimentos', 'selectProcedimentos', 'selectEspecialidades' , 'selectStatusPedido')
+            compact('selectTiposProcedimentos', 'selectProcedimentos', 'selectEspecialidades' , 'selectStatusPedido', 'selectSituacaoPedido')
         );
     }
 
@@ -69,10 +73,20 @@ class RegulacaoTFDController extends Controller
         return response()->json($this->regulacaoRepository->getProcedimentoBucar($query));
     }
 
+    public function buscaEspecialidades(Request $request)
+    {
+        $query = $request->query('query', '');
+        if (empty($query)) {
+            return response()->json([]);
+        }
+        return response()->json($this->regulacaoRepository->getEspecialidadeBucar($query));
+    }
+
     public function buscarPrestadoras(Request $request)
     {
 
         $query = $request->query('query', '');
+
 
         if (empty($query)) {
             return response()->json([]);
@@ -106,7 +120,9 @@ class RegulacaoTFDController extends Controller
                 $request->status_pedido ?? null,
                 $dataAgendamentoInicial,
                 $dataAgendamentoFinal,
-                $request->cgs_id);
+                $request->cgs_id,
+                $request->especialidades_id ?? null,
+                $request->situacao_pedido ?? null);
 
 
             $selectStatusPedido = collect($this->selectStatus)->where('codigo', $request->status_pedido)->first();

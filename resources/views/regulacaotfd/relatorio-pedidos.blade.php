@@ -57,13 +57,20 @@
                     size="2 p-1"
                     :options="$selectStatusPedido"
                 />
+                <x-select
+                    id="situacao_pedido"
+                    name="situacao_pedido"
+                    label="Situação Pedido"
+                    size="2 p-1"
+                    :options="$selectSituacaoPedido"
+                />
                 <x-autocomplete
                     id="cgs"
                     nameField="cgs_nome"
                     idField="cgs_id"
                     name="cgs_id"
                     label="Paciente"
-                    size="10 p-1"
+                    size="8 p-1"
                     placeholder="Digite aqui para buscar..."
                     endpoint="{{ url('/web/regulacao/veiculos/cgs/buscar') }}"
                     autofocus
@@ -92,12 +99,24 @@
             </div>
             <div class="form-group row">
                 <x-autocomplete
+                    id="especialidades"
+                    nameField="especialidades_nome"
+                    idField="especialidades_id"
+                    name="especialidades_id"
+                    label="Especialidades"
+                    size="12 p-1"
+                    placeholder="Digite aqui para buscar..."
+                    endpoint="{{ url('/web/regulacao/especialidades/buscar') }}"
+                />
+            </div>
+            <div class="form-group row">
+                <x-autocomplete
                     id="prestadores"
                     nameField="prestadores_nome"
                     idField="prestadores_id"
                     name="prestadores_id"
                     label="Prestadores"
-                    size="12"
+                    size="12 p-1"
                     placeholder="Digite aqui para buscar..."
                     endpoint="{{ url('/web/regulacao/prestadoras/buscar') }}"
                 />

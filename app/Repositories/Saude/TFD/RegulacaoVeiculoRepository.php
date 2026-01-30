@@ -138,7 +138,7 @@ class RegulacaoVeiculoRepository
             've22_descr',
             'tf03_c_descr',
         )->orderBy('tf18_d_datasaida')
-            ->paginate(10)
+            ->paginate(200)
             ->appends(['abaTabela' => 'abaVeiculos']);
     }
 
@@ -190,7 +190,7 @@ class RegulacaoVeiculoRepository
                 've01_quantcapacidad',
                 've22_descr'
             )
-            ->paginate(10);
+            ->paginate(1000);
         return $veiculos;
     }
 

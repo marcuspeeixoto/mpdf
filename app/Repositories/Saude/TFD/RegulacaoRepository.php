@@ -175,10 +175,45 @@ class RegulacaoRepository
             ->get();
     }
 
+    public function getEspecialidadeBucar($query)
+    {
+        // Se for apenas números, considera ID
+        if (ctype_digit($query)) {
+
+            $procedimento = DB::table('pessoal.rhcbo')
+                ->select('rh70_descr', 'rh70_sequencial')
+                ->where('rh70_sequencial', '=', $query)
+                ->first();
+
+            if ($procedimento) {
+                return [
+                    'id' => $procedimento->rh70_sequencial,
+                    'descr' => $procedimento->rh70_descr,
+                ];
+            } else {
+                return [];
+            }
+        }
+
+        $query = strtolower(trim($query));
+
+        return DB::table('pessoal.rhcbo')
+            ->select('rh70_descr as descr', 'rh70_sequencial as id')
+            ->whereRaw("unaccent(lower(rh70_descr)) LIKE unaccent(lower(?))", ["%{$query}%"])
+            ->orderBy('rh70_descr')
+            ->get();
+    }
+
     public function getEspecialidade()
     {
         return DB::table('pessoal.rhcbo')
             ->select('rh70_descr')->get();
+    }
+
+    public function getSituacaoPedido()
+    {
+        return DB::table('tfd.tfd_situacaotfd')
+            ->select('tf26_i_codigo as codigo', 'tf26_c_descr as descr')->get();
     }
 
     public function getPrestadoras($query)
@@ -226,7 +261,9 @@ class RegulacaoRepository
                                           $status_pedido,
                                           ?string $dataAgendamentoInicial = null,
                                           ?string $dataAgendamentoFinal = null,
-                                          ?string $cgs_id = null)
+                                          ?string $cgs_id = null,
+                                          $especialidades_id,
+                                          $situacao_pedido_id)
     {
 
         return  DB::table('tfd.tfd_pedidotfd as ped')
@@ -238,6 +275,7 @@ class RegulacaoRepository
             ->leftJoin('tfd.tfd_prestadoracentralagend', 'tf16_i_prestcentralagend', '=', 'tf10_i_codigo')
             ->leftJoin('tfd.tfd_prestadora', 'tfd_prestadora.tf25_i_codigo', '=', 'tfd.tfd_prestadoracentralagend.tf10_i_prestadora')
             ->leftJoin('protocolo.cgm', 'cgm.z01_numcgm', '=', 'tfd.tfd_prestadora.tf25_i_cgm')
+            ->leftjoin('tfd.tfd_situacaopedidotfd', 'ped.tf01_i_codigo', '=', 'tfd.tfd_situacaopedidotfd.tf28_i_pedidotfd')
             ->when($dataInicial && $dataFinal, function ($q) use ($dataInicial, $dataFinal) {
                 $q->whereBetween('tf01_d_datapedido', [$dataInicial, $dataFinal]);
             })
@@ -250,6 +288,8 @@ class RegulacaoRepository
             ->when($prestadoras_id, fn($q) => $q->where('tf10_i_prestadora', $prestadoras_id))
             ->when($status_pedido == 3, fn($q) => $q->whereNotNull('tf16_d_dataagendamento'))
             ->when($status_pedido == 2, fn($q) => $q->whereNull('tf16_d_dataagendamento'))
+            ->when($especialidades_id, fn($q) => $q->where('rh70_sequencial', $especialidades_id))
+            ->when($situacao_pedido_id, fn($q) => $q->where('tf28_i_situacao', $situacao_pedido_id))
             ->select('proc.sd63_c_nome AS procedimento', 'cbo.rh70_descr AS especialidade', 'tf01_i_codigo as codigo', 'tf01_i_cgsund as cgs',
                 'z01_v_nome as nomepaciente', 'tf01_d_datapedido as datapedido',
                 'tf01_t_obs as obs', 'tf01_i_emergencia as emergencia' , 'cgm.z01_nome as nomeprest', 'tf16_d_dataagendamento as data_agendamento',

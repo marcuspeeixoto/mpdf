@@ -89,6 +89,7 @@ Route::group(['middleware' => ['legacySession', 'authEcidadeUser', 'auth.basic']
     Route::prefix('regulacao')->group(function () {
         Route::get('/relatorio/pedidos', [ RegulacaoTFDController::class, 'relatorioPedidos' ]);
         Route::get('/procedimentos/buscar', [ RegulacaoTFDController::class, 'buscaProcedimentos' ]);
+        Route::get('/especialidades/buscar', [ RegulacaoTFDController::class, 'buscaEspecialidades' ]);
         Route::get('/prestadoras/buscar', [ RegulacaoTFDController::class, 'buscarPrestadoras' ]);
         Route::get('/relatorio/pedidos/emitir', [ RegulacaoTFDController::class, 'emitirRelatorioPedidos' ]);
         Route::get('/veiculo/saida', [ RegulacaoVeiculoController::class, 'index' ]);
