@@ -504,6 +504,7 @@ class VeiculoDestinoService
                     throw new \Exception("O campo obrigatório '{$campo}' não foi informado.");
                 }
             }
+
             $pedido = TfdPedidoTfd::create([
                 'tf01_i_cgsund'            => $dados['tf01_i_cgsund'],
                 'tf01_i_tipotransporte'    => 1,
@@ -517,20 +518,19 @@ class VeiculoDestinoService
                 'tf01_c_passagemplaca'     => $dados['tf01_c_passagemplaca'] ?? null,
                 'tf01_d_datasistema'       => $dataSistema,
                 'tf01_c_horasistema'       => $horaSistema,
-                'tf01_i_login'             => Auth::user()->id,
+                'tf01_i_login'             => Auth::user()->id_usuario,
                 'tf01_t_obs'               => 'PEDIDO CRIADO PARA CONTROLE DE VIAGENS',
                 'tf01_i_profissionalsolic' => $dados['tf01_i_profissionalsolic'] ?? null,
                 'tf01_complespec'          => $dados['tf01_complespec'] ?? null,
                 'tf01_rhcbosolicitante'    => 11893,
             ]);
-
             TFDSituacaoPedidoTFD::create([
                 'tf28_i_situacao' => 5,
                 'tf28_i_pedidotfd' => $pedido->tf01_i_codigo,
                 'tf28_d_datasistema' => date('y-m-d'),
-                'tf28_c_horasistema' => date('hhH:i'),
+                'tf28_c_horasistema' => date('H:i'),
                 'tf28_c_obs' => 'Pedido feito pelo modulo de controle de viagens',
-                'tf28_i_login' => Auth::user()->id,
+                'tf28_i_login' => Auth::user()->id_usuario,
             ]);
 
             return $pedido;

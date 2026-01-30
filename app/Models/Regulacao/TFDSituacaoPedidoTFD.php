@@ -13,12 +13,14 @@ class TFDSituacaoPedidoTFD extends LegacyModel
     /**
      * Nome da tabela com schema PostgreSQL.
      */
-    protected $table = 'tfd.tfd_situacaotfd';
+    protected $table = 'tfd.tfd_situacaopedidotfd';
 
     /**
      * Chave primária da tabela.
      */
-    protected $primaryKey = 'tf26_i_codigo';
+    protected $primaryKey = 'tf28_i_codigo';
+    public $incrementing = true;
+    protected $sequence = 'tfd_situacaopedidotfd_tf28_i_codigo_seq';
 
     /**
      * A tabela não possui timestamps (created_at / updated_at).
@@ -37,19 +39,4 @@ class TFDSituacaoPedidoTFD extends LegacyModel
         'tf28_i_login'
     ];
 
-    /**
-     * Relacionamento: Destino pode ter várias Prestadoras vinculadas.
-     */
-    public function prestadoras()
-    {
-        return $this->hasMany(TfdPrestadora::class, 'tf25_i_destino', 'tf03_i_codigo');
-    }
-
-    /**
-     * Relacionamento: Destino pode estar vinculado a várias viagens de veículo.
-     */
-    public function veiculosDestino()
-    {
-        return $this->hasMany(VeiculoDestino::class, 'tf18_i_destino', 'tf03_i_codigo');
-    }
 }
