@@ -100,7 +100,7 @@ $clrotulo->label("z01_v_nome");
   </tr>
 </table>
 </center>
-<input name="<?=($db_opcao==1?"incluir":($db_opcao==2||$db_opcao==22?"alterar":"excluir"))?>" type="submit" id="db_opcao" value="<?=($db_opcao==1?"Incluir":($db_opcao==2||$db_opcao==22?"Alterar":"Excluir"))?>" <?=($db_botao==false?"disabled":"")?>>
+<input name="alterar" type="submit" id="db_opcao" value="Alterar" <?=($db_botao==false?"disabled":"")?>>
 <input name="cancelar" type="button" id="cancelar" value="Cancelar" onclick="js_cancelar();" <?=(!isset($opcao)?"disabled":"")?> >
 <input name="fechar" type="button" id="fechar" value="Fechar" onclick="parent.db_iframe_situacao.hide();">
 </form>
@@ -166,12 +166,12 @@ $clrotulo->label("z01_v_nome");
   }
 ?>
 
-function js_desabilitaAlteracao() {
-
-  document.getElementById('db_opcao').disabled = true;
-  alert('Somente o usário que lançou este registro pode alterá-lo.');
-
-}
+// function js_desabilitaAlteracao() {
+//
+//   document.getElementById('db_opcao').disabled = true;
+//   alert('Somente o usário que lançou este registro pode alterá-lo.');
+//
+// }
 
 function js_cancelar() {
 

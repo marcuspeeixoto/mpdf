@@ -5,6 +5,7 @@ use App\Models\Regulacao\TFDAcompanhante;
 use App\Models\Regulacao\TfdAgendasaida;
 use App\Models\Regulacao\TfdPedidoTfd;
 use App\Models\Regulacao\TfdPrestadoraCentralAgend;
+use App\Models\Regulacao\TFDSituacaoPedidoTFD;
 use App\Models\Regulacao\VeiculoDestino;
 use App\Models\Regulacao\PassageiroVeiculo;
 use App\Models\Regulacao\TFDAgendamentoPrestadora;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
 
 class VeiculoDestinoService
 {
@@ -510,17 +511,26 @@ class VeiculoDestinoService
                 'tf01_d_datapedido'        => $dados['tf01_d_datapedido'] ?? $dataSistema,
                 'tf01_d_datapreferencia'   => $dados['tf01_d_datapreferencia'] ?? $dataSistema,
                 'tf01_i_depto'             => 1,
-                'tf01_i_situacao'          => 1,
+                'tf01_i_situacao'          => 5,
                 'tf01_i_tipotratamento'    => 1,
                 'tf01_i_emergencia'        => $dados['tf01_i_emergencia'] ?? 0,
                 'tf01_c_passagemplaca'     => $dados['tf01_c_passagemplaca'] ?? null,
                 'tf01_d_datasistema'       => $dataSistema,
                 'tf01_c_horasistema'       => $horaSistema,
-                'tf01_i_login'             => 1,
+                'tf01_i_login'             => Auth::user()->id,
                 'tf01_t_obs'               => 'PEDIDO CRIADO PARA CONTROLE DE VIAGENS',
                 'tf01_i_profissionalsolic' => $dados['tf01_i_profissionalsolic'] ?? null,
                 'tf01_complespec'          => $dados['tf01_complespec'] ?? null,
                 'tf01_rhcbosolicitante'    => 11893,
+            ]);
+
+            TFDSituacaoPedidoTFD::create([
+                'tf28_i_situacao' => 5,
+                'tf28_i_pedidotfd' => $pedido->tf01_i_codigo,
+                'tf28_d_datasistema' => date('y-m-d'),
+                'tf28_c_horasistema' => date('hhH:i'),
+                'tf28_c_obs' => 'Pedido feito pelo modulo de controle de viagens',
+                'tf28_i_login' => Auth::user()->id,
             ]);
 
             return $pedido;
